@@ -36,6 +36,8 @@ Referencias: WPF -> Negocio -> Datos -> Entidades. La interfaz nunca habla direc
 
 Script vigente: `BaseDeDatos/Aguas_para_el_Pueblo_v3.sql` (13 tablas). Reemplaza a la v2.
 
+**Nombre de la base de datos: `Aguas_para_el_Pueblo2`.** Es el nombre oficial y todo el equipo debe usar exactamente ese: el script de creación, los archivos de procedimientos (`USE Aguas_para_el_Pueblo2;`) y la cadena de conexión de la capa de datos. El nombre del archivo del script (`..._v3.sql`) no es el de la base de datos.
+
 Reglas de diseño:
 
 - Llave primaria de cada tabla: `Codigo<Tabla>` (por ejemplo `CodigoProyecto`). Las llaves foráneas llevan el mismo nombre que la llave a la que apuntan. Los códigos los genera el sistema (autoincrementales); el usuario nunca los escribe. Excepción: `Configuracion`, cuya llave es `NombreCompania`.
