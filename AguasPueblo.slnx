@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="AguasPueblo.Datos/AguasPueblo.Datos.csproj" Id="41daba1b-3b5a-44b7-80c4-da966efaf9e8" />
+  <Project Path="AguasPueblo.Entidades/AguasPueblo.Entidades.csproj" Id="40a55bd1-d808-4aa9-b115-99420a2cfe8f" />
+  <Project Path="AguasPueblo.Negocio/AguasPueblo.Negocio.csproj" Id="da79ab31-955f-487f-acfd-6241973160bf" />
+  <Project Path="AguasPueblo.WPF/AguasPueblo.WPF.csproj" Id="e6f494e7-8c56-4b67-ad0e-f2cb567691e3" />
+</Solution>
