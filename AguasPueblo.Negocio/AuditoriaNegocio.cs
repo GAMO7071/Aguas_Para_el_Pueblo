@@ -5,14 +5,65 @@ namespace AguasPueblo.Negocio;
 public class AuditoriaNegocio
 {
     // Textos fijos de la auditoría: se definen aquí y los demás módulos los reutilizan.
+    // Nadie escribe estos textos a mano en otro lugar. Van sin tildes y con un máximo de 50 caracteres.
     public static class Acciones
     {
+        // Acceso
         public const string InicioSesion = "Inicio de sesion";
+
+        // Usuarios
+        public const string CrearUsuario = "Creacion de usuario";
+        public const string ModificarUsuario = "Modificacion de usuario";
+        public const string DesactivarUsuario = "Desactivacion de usuario";
+        public const string ReactivarUsuario = "Reactivacion de usuario";
+
+        // Categorías
+        public const string CrearCategoria = "Creacion de categoria";
+        public const string ModificarCategoria = "Modificacion de categoria";
+        public const string DesactivarCategoria = "Desactivacion de categoria";
+        public const string ReactivarCategoria = "Reactivacion de categoria";
+
+        // Proveedores
+        public const string CrearProveedor = "Creacion de proveedor";
+        public const string ModificarProveedor = "Modificacion de proveedor";
+        public const string DesactivarProveedor = "Desactivacion de proveedor";
+        public const string ReactivarProveedor = "Reactivacion de proveedor";
+
+        // Proyectos
+        public const string CrearProyecto = "Creacion de proyecto";
+        public const string ModificarProyecto = "Modificacion de proyecto";
+
+        // Subproyectos
+        public const string CrearSubproyecto = "Creacion de subproyecto";
+        public const string ModificarSubproyecto = "Modificacion de subproyecto";
+
+        // Presupuesto
+        public const string AsignarPresupuesto = "Asignacion de presupuesto";
+
+        // Ingresos
+        public const string RegistrarIngreso = "Registro de ingreso";
+        public const string ModificarIngreso = "Modificacion de ingreso";
+
+        // Egresos
+        public const string RegistrarEgreso = "Registro de egreso";
+        public const string ModificarEgreso = "Modificacion de egreso";
+
+        // Reportes
+        public const string GenerarReporte = "Generacion de reporte";
     }
 
     public static class Modulos
     {
         public const string Acceso = "Acceso";
+        public const string Usuarios = "Usuarios";
+        public const string Categorias = "Categorias";
+        public const string Proveedores = "Proveedores";
+        public const string Proyectos = "Proyectos";
+        public const string Subproyectos = "Subproyectos";
+        public const string Presupuesto = "Presupuesto";
+        public const string Ingresos = "Ingresos";
+        public const string Egresos = "Egresos";
+        public const string Reportes = "Reportes";
     }
 
     private readonly AuditoriaDatos _auditoriaDatos = new AuditoriaDatos();
