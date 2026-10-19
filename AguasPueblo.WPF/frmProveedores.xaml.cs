@@ -7,7 +7,7 @@ using System.Windows.Media.TextFormatting;
 
 namespace AguasPueblo.WPF;
 
-public partial class frmProveedores : Window
+public partial class frmProveedores : UserControl
 {
     private readonly ProveedorNegocio _proveedorNegocio = new ProveedorNegocio();
     private int _codigoSeleccionado = 0;          // 0 = proveedor nuevo
