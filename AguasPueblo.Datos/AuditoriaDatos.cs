@@ -10,19 +10,29 @@ public class AuditoriaDatos
     {
         try
         {
-            using SqlConnection conexion = Conexion.Crear();
-            using SqlCommand comando = new SqlCommand("Auditoria_Insertar", conexion)
+            using (SqlConnection conexion = Conexion.Crear())
             {
-                CommandType = CommandType.StoredProcedure
-            };
-            comando.Parameters.Add("@CodigoUsuario", SqlDbType.Int).Value = codigoUsuario;
-            comando.Parameters.Add("@Accion", SqlDbType.VarChar, 50).Value = accion;
-            comando.Parameters.Add("@Modulo", SqlDbType.VarChar, 50).Value = modulo;
-            comando.Parameters.Add("@CodigoProyecto", SqlDbType.Int).Value =
-                (object?)codigoProyecto ?? DBNull.Value;
+                using (SqlCommand comando = new SqlCommand("Auditoria_Insertar", conexion))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@CodigoUsuario", SqlDbType.Int).Value = codigoUsuario;
+                    comando.Parameters.Add("@Accion", SqlDbType.VarChar, 50).Value = accion;
+                    comando.Parameters.Add("@Modulo", SqlDbType.VarChar, 50).Value = modulo;
 
-            conexion.Open();
-            comando.ExecuteNonQuery();
+                    SqlParameter parametroProyecto = comando.Parameters.Add("@CodigoProyecto", SqlDbType.Int);
+                    if (codigoProyecto == null)
+                    {
+                        parametroProyecto.Value = DBNull.Value;
+                    }
+                    else
+                    {
+                        parametroProyecto.Value = codigoProyecto.Value;
+                    }
+
+                    conexion.Open();
+                    comando.ExecuteNonQuery();
+                }
+            }
         }
         catch (SqlException ex)
         {

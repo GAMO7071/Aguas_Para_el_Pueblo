@@ -7,34 +7,33 @@ namespace AguasPueblo.Datos;
 public class UsuarioDatos
 {
     // Llama a Usuarios_ObtenerParaLogin. Devuelve null si el correo no existe.
+    // Es el único método que trae el hash de la contraseña.
     public Usuario? ObtenerParaLogin(string email)
     {
         try
         {
-            using SqlConnection conexion = Conexion.Crear();
-            using SqlCommand comando = new SqlCommand("Usuarios_ObtenerParaLogin", conexion)
+            using (SqlConnection conexion = Conexion.Crear())
             {
-                CommandType = CommandType.StoredProcedure
-            };
-            comando.Parameters.Add("@Email", SqlDbType.VarChar, 100).Value = email;
+                using (SqlCommand comando = new SqlCommand("Usuarios_ObtenerParaLogin", conexion))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@Email", SqlDbType.VarChar, 100).Value = email;
 
-            conexion.Open();
-            using SqlDataReader lector = comando.ExecuteReader();
+                    conexion.Open();
+                    using (SqlDataReader lector = comando.ExecuteReader())
+                    {
+                        if (!lector.Read())
+                        {
+                            return null;
+                        }
 
-            if (!lector.Read())
-            {
-                return null;
+                        Usuario usuario = LeerSinContrasena(lector);
+                        int posContrasena = lector.GetOrdinal("Contrasena");
+                        usuario.Contrasena = lector.GetString(posContrasena);
+                        return usuario;
+                    }
+                }
             }
-
-            return new Usuario
-            {
-                CodigoUsuario = lector.GetInt32(lector.GetOrdinal("CodigoUsuario")),
-                Nombre = lector.GetString(lector.GetOrdinal("Nombre")),
-                Email = lector.GetString(lector.GetOrdinal("Email")),
-                Perfil = lector.GetString(lector.GetOrdinal("Perfil")),
-                Contrasena = lector.GetString(lector.GetOrdinal("Contrasena")),
-                Estado = lector.GetString(lector.GetOrdinal("Estado"))
-            };
         }
         catch (SqlException ex)
         {
@@ -48,18 +47,22 @@ public class UsuarioDatos
     {
         try
         {
-            using SqlConnection conexion = Conexion.Crear();
-            using SqlCommand comando = new SqlCommand("Usuarios_Insertar", conexion)
+            using (SqlConnection conexion = Conexion.Crear())
             {
-                CommandType = CommandType.StoredProcedure
-            };
-            comando.Parameters.Add("@Nombre", SqlDbType.VarChar, 100).Value = usuario.Nombre;
-            comando.Parameters.Add("@Email", SqlDbType.VarChar, 100).Value = usuario.Email;
-            comando.Parameters.Add("@Perfil", SqlDbType.VarChar, 20).Value = usuario.Perfil;
-            comando.Parameters.Add("@Contrasena", SqlDbType.VarChar, 255).Value = contrasenaHash;
+                using (SqlCommand comando = new SqlCommand("Usuarios_Insertar", conexion))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@Nombre", SqlDbType.VarChar, 100).Value = usuario.Nombre;
+                    comando.Parameters.Add("@Email", SqlDbType.VarChar, 100).Value = usuario.Email;
+                    comando.Parameters.Add("@Perfil", SqlDbType.VarChar, 20).Value = usuario.Perfil;
+                    comando.Parameters.Add("@Contrasena", SqlDbType.VarChar, 255).Value = contrasenaHash;
 
-            conexion.Open();
-            return Convert.ToInt32(comando.ExecuteScalar());
+                    conexion.Open();
+                    object? resultado = comando.ExecuteScalar();
+                    int codigo = Convert.ToInt32(resultado);
+                    return codigo;
+                }
+            }
         }
         catch (SqlException ex)
         {
@@ -73,19 +76,22 @@ public class UsuarioDatos
     {
         try
         {
-            using SqlConnection conexion = Conexion.Crear();
-            using SqlCommand comando = new SqlCommand("Usuarios_Modificar", conexion)
+            using (SqlConnection conexion = Conexion.Crear())
             {
-                CommandType = CommandType.StoredProcedure
-            };
-            comando.Parameters.Add("@CodigoUsuario", SqlDbType.Int).Value = usuario.CodigoUsuario;
-            comando.Parameters.Add("@Nombre", SqlDbType.VarChar, 100).Value = usuario.Nombre;
-            comando.Parameters.Add("@Email", SqlDbType.VarChar, 100).Value = usuario.Email;
-            comando.Parameters.Add("@Perfil", SqlDbType.VarChar, 20).Value = usuario.Perfil;
-            comando.Parameters.Add("@Contrasena", SqlDbType.VarChar, 255).Value = (object?)contrasenaHash ?? DBNull.Value;
+                using (SqlCommand comando = new SqlCommand("Usuarios_Modificar", conexion))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@CodigoUsuario", SqlDbType.Int).Value = usuario.CodigoUsuario;
+                    comando.Parameters.Add("@Nombre", SqlDbType.VarChar, 100).Value = usuario.Nombre;
+                    comando.Parameters.Add("@Email", SqlDbType.VarChar, 100).Value = usuario.Email;
+                    comando.Parameters.Add("@Perfil", SqlDbType.VarChar, 20).Value = usuario.Perfil;
+                    comando.Parameters.Add("@Contrasena", SqlDbType.VarChar, 255).Value = ValorONulo(contrasenaHash);
 
-            conexion.Open();
-            return comando.ExecuteNonQuery();
+                    conexion.Open();
+                    int filas = comando.ExecuteNonQuery();
+                    return filas;
+                }
+            }
         }
         catch (SqlException ex)
         {
@@ -98,16 +104,19 @@ public class UsuarioDatos
     {
         try
         {
-            using SqlConnection conexion = Conexion.Crear();
-            using SqlCommand comando = new SqlCommand("Usuarios_CambiarEstado", conexion)
+            using (SqlConnection conexion = Conexion.Crear())
             {
-                CommandType = CommandType.StoredProcedure
-            };
-            comando.Parameters.Add("@CodigoUsuario", SqlDbType.Int).Value = codigoUsuario;
-            comando.Parameters.Add("@Estado", SqlDbType.VarChar, 10).Value = estado;
+                using (SqlCommand comando = new SqlCommand("Usuarios_CambiarEstado", conexion))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@CodigoUsuario", SqlDbType.Int).Value = codigoUsuario;
+                    comando.Parameters.Add("@Estado", SqlDbType.VarChar, 10).Value = estado;
 
-            conexion.Open();
-            return comando.ExecuteNonQuery();
+                    conexion.Open();
+                    int filas = comando.ExecuteNonQuery();
+                    return filas;
+                }
+            }
         }
         catch (SqlException ex)
         {
@@ -121,24 +130,28 @@ public class UsuarioDatos
     {
         try
         {
-            using SqlConnection conexion = Conexion.Crear();
-            using SqlCommand comando = new SqlCommand("Usuarios_Listar", conexion)
+            using (SqlConnection conexion = Conexion.Crear())
             {
-                CommandType = CommandType.StoredProcedure
-            };
-            comando.Parameters.Add("@Texto", SqlDbType.VarChar, 100).Value = (object?)texto ?? DBNull.Value;
-            comando.Parameters.Add("@Perfil", SqlDbType.VarChar, 20).Value = (object?)perfil ?? DBNull.Value;
-            comando.Parameters.Add("@Estado", SqlDbType.VarChar, 10).Value = (object?)estado ?? DBNull.Value;
+                using (SqlCommand comando = new SqlCommand("Usuarios_Listar", conexion))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@Texto", SqlDbType.VarChar, 100).Value = ValorONulo(texto);
+                    comando.Parameters.Add("@Perfil", SqlDbType.VarChar, 20).Value = ValorONulo(perfil);
+                    comando.Parameters.Add("@Estado", SqlDbType.VarChar, 10).Value = ValorONulo(estado);
 
-            conexion.Open();
-            using SqlDataReader lector = comando.ExecuteReader();
-
-            List<Usuario> lista = new List<Usuario>();
-            while (lector.Read())
-            {
-                lista.Add(LeerSinContrasena(lector));
+                    conexion.Open();
+                    using (SqlDataReader lector = comando.ExecuteReader())
+                    {
+                        List<Usuario> lista = new List<Usuario>();
+                        while (lector.Read())
+                        {
+                            Usuario usuario = LeerSinContrasena(lector);
+                            lista.Add(usuario);
+                        }
+                        return lista;
+                    }
+                }
             }
-            return lista;
         }
         catch (SqlException ex)
         {
@@ -151,21 +164,26 @@ public class UsuarioDatos
     {
         try
         {
-            using SqlConnection conexion = Conexion.Crear();
-            using SqlCommand comando = new SqlCommand("Usuarios_ObtenerPorCodigo", conexion)
+            using (SqlConnection conexion = Conexion.Crear())
             {
-                CommandType = CommandType.StoredProcedure
-            };
-            comando.Parameters.Add("@CodigoUsuario", SqlDbType.Int).Value = codigoUsuario;
+                using (SqlCommand comando = new SqlCommand("Usuarios_ObtenerPorCodigo", conexion))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@CodigoUsuario", SqlDbType.Int).Value = codigoUsuario;
 
-            conexion.Open();
-            using SqlDataReader lector = comando.ExecuteReader();
+                    conexion.Open();
+                    using (SqlDataReader lector = comando.ExecuteReader())
+                    {
+                        if (!lector.Read())
+                        {
+                            return null;
+                        }
 
-            if (!lector.Read())
-            {
-                return null;
+                        Usuario usuario = LeerSinContrasena(lector);
+                        return usuario;
+                    }
+                }
             }
-            return LeerSinContrasena(lector);
         }
         catch (SqlException ex)
         {
@@ -176,13 +194,29 @@ public class UsuarioDatos
     // Convierte la fila actual en un Usuario (sin contraseña: esos procedimientos no la devuelven).
     private static Usuario LeerSinContrasena(SqlDataReader lector)
     {
-        return new Usuario
+        int posCodigo = lector.GetOrdinal("CodigoUsuario");
+        int posNombre = lector.GetOrdinal("Nombre");
+        int posEmail = lector.GetOrdinal("Email");
+        int posPerfil = lector.GetOrdinal("Perfil");
+        int posEstado = lector.GetOrdinal("Estado");
+
+        Usuario usuario = new Usuario();
+        usuario.CodigoUsuario = lector.GetInt32(posCodigo);
+        usuario.Nombre = lector.GetString(posNombre);
+        usuario.Email = lector.GetString(posEmail);
+        usuario.Perfil = lector.GetString(posPerfil);
+        usuario.Estado = lector.GetString(posEstado);
+        return usuario;
+    }
+
+    // Si el texto es null devuelve DBNull.Value (lo que SQL Server entiende como "sin valor").
+    private static object ValorONulo(string? texto)
+    {
+        if (texto == null)
         {
-            CodigoUsuario = lector.GetInt32(lector.GetOrdinal("CodigoUsuario")),
-            Nombre = lector.GetString(lector.GetOrdinal("Nombre")),
-            Email = lector.GetString(lector.GetOrdinal("Email")),
-            Perfil = lector.GetString(lector.GetOrdinal("Perfil")),
-            Estado = lector.GetString(lector.GetOrdinal("Estado"))
-        };
+            return DBNull.Value;
+        }
+
+        return texto;
     }
 }

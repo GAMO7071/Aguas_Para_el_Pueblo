@@ -13,7 +13,13 @@ public class CategoriaNegocio
     {
         Usuario? actual = Sesion.UsuarioActual;
 
-        if (actual == null || !Permisos.PuedeVer(actual.Perfil, OpcionMenu.Categorias))
+        if (actual == null)
+        {
+            throw new NegocioException("No tiene permiso para gestionar categorías.");
+        }
+
+        bool puede = Permisos.PuedeVer(actual.Perfil, OpcionMenu.Categorias);
+        if (!puede)
         {
             throw new NegocioException("No tiene permiso para gestionar categorías.");
         }
@@ -100,9 +106,15 @@ public class CategoriaNegocio
             throw new NegocioException("La categoría ya no existe.");
         }
 
-        string accion = estado == Estados.Activo
-            ? AuditoriaNegocio.Acciones.ReactivarCategoria
-            : AuditoriaNegocio.Acciones.DesactivarCategoria;
+        string accion;
+        if (estado == Estados.Activo)
+        {
+            accion = AuditoriaNegocio.Acciones.ReactivarCategoria;
+        }
+        else
+        {
+            accion = AuditoriaNegocio.Acciones.DesactivarCategoria;
+        }
 
         _auditoriaNegocio.Registrar(actual.CodigoUsuario, accion, AuditoriaNegocio.Modulos.Categorias);
     }
@@ -112,9 +124,13 @@ public class CategoriaNegocio
     {
         ValidarPermiso();
 
+        string? textoLimpio = Vacio(texto);
+        string? tipoLimpio = Vacio(tipo);
+        string? estadoLimpio = Vacio(estado);
+
         try
         {
-            return _categoriaDatos.Listar(Vacio(texto), Vacio(tipo), Vacio(estado));
+            return _categoriaDatos.Listar(textoLimpio, tipoLimpio, estadoLimpio);
         }
         catch (DatosException ex)
         {
@@ -139,8 +155,18 @@ public class CategoriaNegocio
     // Valida los datos y devuelve una copia limpia (sin espacios sobrantes, vacíos como null).
     private static Categoria ValidarYLimpiar(Categoria categoria)
     {
-        string nombre = (categoria.Nombre ?? "").Trim();
-        string tipo = (categoria.Tipo ?? "").Trim();
+        string nombre = "";
+        if (categoria.Nombre != null)
+        {
+            nombre = categoria.Nombre.Trim();
+        }
+
+        string tipo = "";
+        if (categoria.Tipo != null)
+        {
+            tipo = categoria.Tipo.Trim();
+        }
+
         string? descripcion = Vacio(categoria.Descripcion);
 
         if (nombre == "")
@@ -160,18 +186,23 @@ public class CategoriaNegocio
             throw new NegocioException("La descripción no puede tener más de 255 caracteres.");
         }
 
-        return new Categoria
-        {
-            Nombre = nombre,
-            Tipo = tipo,
-            Descripcion = descripcion
-        };
+        Categoria limpia = new Categoria();
+        limpia.Nombre = nombre;
+        limpia.Tipo = tipo;
+        limpia.Descripcion = descripcion;
+        return limpia;
     }
 
     // Texto vacío o con solo espacios = null.
     private static string? Vacio(string? texto)
     {
-        return string.IsNullOrWhiteSpace(texto) ? null : texto.Trim();
+        if (string.IsNullOrWhiteSpace(texto))
+        {
+            return null;
+        }
+
+        string limpio = texto.Trim();
+        return limpio;
     }
 
     // En categorías lo único repetible que la base rechaza es el nombre.

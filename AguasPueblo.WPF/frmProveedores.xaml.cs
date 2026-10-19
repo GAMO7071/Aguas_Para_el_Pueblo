@@ -1,9 +1,8 @@
-﻿using AguasPueblo.Entidades;
-using AguasPueblo.Negocio;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.TextFormatting;
+using AguasPueblo.Entidades;
+using AguasPueblo.Negocio;
 
 namespace AguasPueblo.WPF;
 
@@ -27,7 +26,13 @@ public partial class frmProveedores : UserControl
         cmbFiltroEstado.SelectedIndex = 0;
 
         LimpiarFormulario();
-        Loaded += (s, e) => CargarLista();
+        Loaded += CargarPantalla;
+    }
+
+    // Se ejecuta cuando la pantalla termina de cargar.
+    private void CargarPantalla(object sender, RoutedEventArgs e)
+    {
+        CargarLista();
     }
 
     private void CargarLista()
@@ -35,9 +40,15 @@ public partial class frmProveedores : UserControl
         try
         {
             string texto = txtBuscar.Text;
-            string? estado = cmbFiltroEstado.SelectedIndex <= 0
-                ? null
-                : cmbFiltroEstado.SelectedItem as string;
+
+            string? estado = null;
+            if (cmbFiltroEstado.SelectedIndex > 0)
+            {
+                if (cmbFiltroEstado.SelectedItem != null)
+                {
+                    estado = cmbFiltroEstado.SelectedItem.ToString();
+                }
+            }
 
             dgvProveedores.ItemsSource = _proveedorNegocio.Listar(texto, estado);
         }
@@ -62,10 +73,18 @@ public partial class frmProveedores : UserControl
         dgvProveedores.UnselectAll();
     }
 
+    // Muestra el mensaje en rojo si es error y en verde si salió bien.
     private void MostrarMensaje(string mensaje, bool esError)
     {
-        lblMensaje.Foreground = esError ? new SolidColorBrush(Color.FromRgb(0xC6, 0x28, 0x28))
-                                        : new SolidColorBrush(Color.FromRgb(0x2E, 0x7D, 0x32));
+        if (esError)
+        {
+            lblMensaje.Foreground = new SolidColorBrush(Color.FromRgb(0xC6, 0x28, 0x28));
+        }
+        else
+        {
+            lblMensaje.Foreground = new SolidColorBrush(Color.FromRgb(0x2E, 0x7D, 0x32));
+        }
+
         lblMensaje.Text = mensaje;
     }
 
@@ -84,18 +103,36 @@ public partial class frmProveedores : UserControl
 
     private void dgvProveedores_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (dgvProveedores.SelectedItem is not Proveedor proveedor)
+        if (!(dgvProveedores.SelectedItem is Proveedor))
         {
             return;
         }
+
+        Proveedor proveedor = (Proveedor)dgvProveedores.SelectedItem;
 
         _codigoSeleccionado = proveedor.CodigoProveedor;
         _estadoOriginal = proveedor.Estado;
 
         txtNombre.Text = proveedor.Nombre;
         txtRTN.Text = proveedor.RTN;
-        txtTelefono.Text = proveedor.Telefono ?? "";
-        txtEmail.Text = proveedor.Email ?? "";
+
+        if (proveedor.Telefono != null)
+        {
+            txtTelefono.Text = proveedor.Telefono;
+        }
+        else
+        {
+            txtTelefono.Text = "";
+        }
+
+        if (proveedor.Email != null)
+        {
+            txtEmail.Text = proveedor.Email;
+        }
+        else
+        {
+            txtEmail.Text = "";
+        }
 
         rbActivo.IsChecked = proveedor.Estado == Estados.Activo;
         rbInactivo.IsChecked = proveedor.Estado == Estados.Inactivo;
@@ -108,14 +145,12 @@ public partial class frmProveedores : UserControl
     {
         lblMensaje.Text = "";
 
-        Proveedor proveedor = new Proveedor
-        {
-            CodigoProveedor = _codigoSeleccionado,
-            Nombre = txtNombre.Text,
-            RTN = txtRTN.Text,
-            Telefono = txtTelefono.Text,
-            Email = txtEmail.Text
-        };
+        Proveedor proveedor = new Proveedor();
+        proveedor.CodigoProveedor = _codigoSeleccionado;
+        proveedor.Nombre = txtNombre.Text;
+        proveedor.RTN = txtRTN.Text;
+        proveedor.Telefono = txtTelefono.Text;
+        proveedor.Email = txtEmail.Text;
 
         try
         {
@@ -127,7 +162,16 @@ public partial class frmProveedores : UserControl
             {
                 _proveedorNegocio.Modificar(proveedor);
 
-                string estadoNuevo = rbActivo.IsChecked == true ? Estados.Activo : Estados.Inactivo;
+                string estadoNuevo;
+                if (rbActivo.IsChecked == true)
+                {
+                    estadoNuevo = Estados.Activo;
+                }
+                else
+                {
+                    estadoNuevo = Estados.Inactivo;
+                }
+
                 if (estadoNuevo != _estadoOriginal)
                 {
                     _proveedorNegocio.CambiarEstado(_codigoSeleccionado, estadoNuevo);

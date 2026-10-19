@@ -36,7 +36,13 @@ public partial class frmCategorias : UserControl
         cmbFiltroEstado.SelectedIndex = 0;
 
         LimpiarFormulario();
-        Loaded += (s, e) => CargarLista();
+        Loaded += CargarPantalla;
+    }
+
+    // Se ejecuta cuando la pantalla termina de cargar.
+    private void CargarPantalla(object sender, RoutedEventArgs e)
+    {
+        CargarLista();
     }
 
     private void CargarLista()
@@ -44,12 +50,24 @@ public partial class frmCategorias : UserControl
         try
         {
             string texto = txtBuscar.Text;
-            string? tipo = cmbFiltroTipo.SelectedIndex <= 0
-                ? null
-                : cmbFiltroTipo.SelectedItem as string;
-            string? estado = cmbFiltroEstado.SelectedIndex <= 0
-                ? null
-                : cmbFiltroEstado.SelectedItem as string;
+
+            string? tipo = null;
+            if (cmbFiltroTipo.SelectedIndex > 0)
+            {
+                if (cmbFiltroTipo.SelectedItem != null)
+                {
+                    tipo = cmbFiltroTipo.SelectedItem.ToString();
+                }
+            }
+
+            string? estado = null;
+            if (cmbFiltroEstado.SelectedIndex > 0)
+            {
+                if (cmbFiltroEstado.SelectedItem != null)
+                {
+                    estado = cmbFiltroEstado.SelectedItem.ToString();
+                }
+            }
 
             dgvCategorias.ItemsSource = _categoriaNegocio.Listar(texto, tipo, estado);
         }
@@ -73,10 +91,18 @@ public partial class frmCategorias : UserControl
         dgvCategorias.UnselectAll();
     }
 
+    // Muestra el mensaje en rojo si es error y en verde si salió bien.
     private void MostrarMensaje(string mensaje, bool esError)
     {
-        lblMensaje.Foreground = esError ? new SolidColorBrush(Color.FromRgb(0xC6, 0x28, 0x28))
-                                        : new SolidColorBrush(Color.FromRgb(0x2E, 0x7D, 0x32));
+        if (esError)
+        {
+            lblMensaje.Foreground = new SolidColorBrush(Color.FromRgb(0xC6, 0x28, 0x28));
+        }
+        else
+        {
+            lblMensaje.Foreground = new SolidColorBrush(Color.FromRgb(0x2E, 0x7D, 0x32));
+        }
+
         lblMensaje.Text = mensaje;
     }
 
@@ -95,16 +121,27 @@ public partial class frmCategorias : UserControl
 
     private void dgvCategorias_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (dgvCategorias.SelectedItem is not Categoria categoria)
+        if (!(dgvCategorias.SelectedItem is Categoria))
         {
             return;
         }
+
+        Categoria categoria = (Categoria)dgvCategorias.SelectedItem;
 
         _codigoSeleccionado = categoria.CodigoCategoria;
         _estadoOriginal = categoria.Estado;
 
         txtNombre.Text = categoria.Nombre;
-        txtDescripcion.Text = categoria.Descripcion ?? "";
+
+        if (categoria.Descripcion != null)
+        {
+            txtDescripcion.Text = categoria.Descripcion;
+        }
+        else
+        {
+            txtDescripcion.Text = "";
+        }
+
         cmbTipo.SelectedItem = categoria.Tipo;
 
         rbActivo.IsChecked = categoria.Estado == Estados.Activo;
@@ -118,13 +155,17 @@ public partial class frmCategorias : UserControl
     {
         lblMensaje.Text = "";
 
-        Categoria categoria = new Categoria
+        string tipo = string.Empty;
+        if (cmbTipo.SelectedItem != null)
         {
-            CodigoCategoria = _codigoSeleccionado,
-            Nombre = txtNombre.Text,
-            Tipo = cmbTipo.SelectedItem as string ?? string.Empty,
-            Descripcion = txtDescripcion.Text
-        };
+            tipo = cmbTipo.SelectedItem.ToString();
+        }
+
+        Categoria categoria = new Categoria();
+        categoria.CodigoCategoria = _codigoSeleccionado;
+        categoria.Nombre = txtNombre.Text;
+        categoria.Tipo = tipo;
+        categoria.Descripcion = txtDescripcion.Text;
 
         try
         {
@@ -136,7 +177,16 @@ public partial class frmCategorias : UserControl
             {
                 _categoriaNegocio.Modificar(categoria);
 
-                string estadoNuevo = rbActivo.IsChecked == true ? Estados.Activo : Estados.Inactivo;
+                string estadoNuevo;
+                if (rbActivo.IsChecked == true)
+                {
+                    estadoNuevo = Estados.Activo;
+                }
+                else
+                {
+                    estadoNuevo = Estados.Inactivo;
+                }
+
                 if (estadoNuevo != _estadoOriginal)
                 {
                     _categoriaNegocio.CambiarEstado(_codigoSeleccionado, estadoNuevo);
