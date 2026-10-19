@@ -22,7 +22,7 @@ public partial class frmLogin : Window
         {
             _usuarioNegocio.IniciarSesion(txtEmail.Text, pwdContrasena.Password);
 
-            MainWindow principal = new MainWindow();
+            frmPrincipal principal = new frmPrincipal();
             Application.Current.MainWindow = principal;
             principal.Show();
             Close();
