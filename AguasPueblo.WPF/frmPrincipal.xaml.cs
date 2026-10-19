@@ -53,6 +53,10 @@ public partial class frmPrincipal : Window
                 pnlContenido.Content = new frmProveedores();
                 break;
 
+            case OpcionMenu.Usuarios:
+                pnlContenido.Content = new frmUsuarios();
+                break;
+
             default:
                 MessageBox.Show("Este módulo todavía no está disponible.",
                                 "Agua para el Pueblo",

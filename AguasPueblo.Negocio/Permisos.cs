@@ -2,10 +2,11 @@
 
 namespace AguasPueblo.Negocio;
 
-// Qué opciones del menú puede ver cada perfil (tabla de la sección 5 de CONTEXTO.md).
-// La tarjeta 22 reutilizará esta clase para el resto de los permisos.
+// Qué puede hacer cada perfil (tabla de la sección 5 de CONTEXTO.md).
+// La tarjeta 22 seguirá agregando aquí los demás permisos.
 public static class Permisos
 {
+    // Qué opciones del menú ve cada perfil.
     public static bool PuedeVer(string perfil, OpcionMenu opcion)
     {
         if (perfil != Perfiles.Gerente && perfil != Perfiles.Contador && perfil != Perfiles.Administrador)
@@ -30,5 +31,11 @@ public static class Permisos
                 // Ingresos, Egresos, Proyectos, Presupuestos, Proveedores y Categorias
                 return perfil == Perfiles.Gerente || perfil == Perfiles.Contador;
         }
+    }
+
+    // CU-02, CU-03 y CU-04: crear, modificar y desactivar usuarios.
+    public static bool PuedeGestionarUsuarios(string perfil)
+    {
+        return perfil == Perfiles.Gerente;
     }
 }
