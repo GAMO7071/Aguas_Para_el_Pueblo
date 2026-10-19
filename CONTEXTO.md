@@ -140,7 +140,7 @@ Reglas de diseño:
 - Auditoría siempre pertenece a un usuario existente.
 - Contraseñas: se guarda un **hash BCrypt** en `Usuarios.Contrasena` (VARCHAR 255). El hash se genera en la capa de negocio y nunca se guarda la contraseña en texto plano.
 - Inicios de sesión: no hay tabla propia. Cada inicio de sesión exitoso se registra en `Auditoria` con Accion = "Inicio de sesion" y Modulo = "Acceso" (así, sin tilde, es el texto exacto que guarda el código).
-- Auditoría: todo módulo que registra, modifica o desactiva información (ingresos, egresos, proyectos, usuarios, inicio de sesión, etc.) guarda una fila en `Auditoria` de forma automática, llamando al registro de auditoría reutilizable (tarjeta 15). Los textos de Accion y Modulo son predeterminados y están definidos en ese registro; ningún módulo los escribe a mano. La pantalla de Configuración no se audita (solo se actualiza). Solo el Gerente consulta la auditoría (permiso de la tarjeta 22).
+- Auditoría: todo módulo que registra, modifica o desactiva información (ingresos, egresos, proyectos, usuarios, inicio de sesión, etc.) guarda una fila en `Auditoria` de forma automática, llamando al registro de auditoría reutilizable (tarjeta 15). Los textos de Accion y Modulo son predeterminados y están definidos en ese registro; ningún módulo los escribe a mano. La pantalla de Configuración no se audita (solo se actualiza). El Gerente y el Administrador consultan la auditoría; el Contador no (permiso de la tarjeta 22).
 - Para evitar duplicados la base exige únicos: `Usuarios.Email`, `Proyecto.Nombre`, `Proveedores.RTN`, `Categoria.Nombre` y (`CodigoProyecto`, `Nombre`) en Subproyecto.
 - Configuracion tiene una sola fila (se crea en el script). La aplicación nunca hace INSERT en esa tabla; solo UPDATE de la fila existente.
 
@@ -241,9 +241,47 @@ Archivos en `BaseDeDatos/`, uno por semana. Nombre de cada procedimiento: `<Tabl
 | Proveedores | `Proveedores_Insertar`, `Proveedores_Modificar`, `Proveedores_CambiarEstado`, `Proveedores_Listar` (filtros: texto, estado), `Proveedores_ObtenerPorCodigo` |
 | Categoria | `Categoria_Insertar`, `Categoria_Modificar`, `Categoria_CambiarEstado`, `Categoria_Listar` (filtros: texto, tipo, estado), `Categoria_ObtenerPorCodigo` |
 
-## 5. Perfiles de usuario
+## 5. Perfiles de usuario y permisos
 
-Gerente, Contador, Administrador. Los permisos se controlan en la capa de negocio.
+Gerente, Contador, Administrador. Los permisos se controlan en la capa de negocio (tarjeta 22): cada método de `Negocio` revisa `Sesion.UsuarioActual.Perfil` contra esta tabla antes de actuar. La tabla sale de los casos de uso del proyecto (columna Actor).
+
+| CU | Caso de uso | Gerente | Contador | Administrador |
+|---|---|---|---|---|
+| CU-01 | Autenticar usuario / Iniciar sesión | Sí | Sí | Sí |
+| CU-02 | Crear usuario | Sí | - | - |
+| CU-03 | Modificar usuario | Sí | - | - |
+| CU-04 | Desactivar usuario | Sí | - | - |
+| CU-05 | Consultar usuarios | Sí | Sí | Sí |
+| CU-06 | Registrar ingreso | Sí | Sí | - |
+| CU-07 | Modificar ingreso | Sí | Sí | - |
+| CU-08 | Consultar historial de ingresos | Sí | Sí | - |
+| CU-09 | Eliminar ingreso | Sí | Sí | - |
+| CU-10 | Registrar egreso | Sí | Sí | - |
+| CU-11 | Modificar egreso | Sí | Sí | - |
+| CU-12 | Consultar egresos | Sí | Sí | - |
+| CU-13 | Eliminar egreso | Sí | Sí | - |
+| CU-14 | Gestionar proveedores | Sí | Sí | - |
+| CU-15 | Gestionar categorías | Sí | Sí | - |
+| CU-16 | Crear proyecto / Dar de alta frente de trabajo | Sí | Sí | - |
+| CU-17 | Modificar proyecto | Sí | Sí | - |
+| CU-18 | Agregar subproyecto | Sí | Sí | - |
+| CU-19 | Modificar subproyecto | Sí | Sí | - |
+| CU-20 | Consultar subproyectos | Sí | Sí | - |
+| CU-21 | Eliminar subproyecto | Sí | Sí | - |
+| CU-22 | Consultar proyecto / Obtener por ID | Sí | Sí | - |
+| CU-23 | Eliminar proyecto | Sí | - | - |
+| CU-24 | Asignar / Formular presupuesto | Sí | Sí | - |
+| CU-25 | Monitorear presupuesto (Verificar alertas) | Sí | Sí | - |
+| CU-26 | Generar reporte financiero | Sí | Sí | - |
+| CU-27 | Visualizar reportes (Solo lectura) | Sí | Sí | Sí |
+| CU-28 | Consultar historial de reportes | Sí | Sí | Sí |
+| CU-29 | Consultar auditoría | Sí | - | Sí |
+
+Resumen por perfil:
+
+- **Gerente:** puede realizar los 29 casos de uso. Es el único que crea, modifica y desactiva usuarios (CU-02 a CU-04) y el único que elimina proyectos (CU-23). Gestiona ingresos, egresos, proveedores, categorías, proyectos, subproyectos, presupuesto y reportes.
+- **Contador:** trabaja la parte financiera: ingresos, egresos, proveedores, categorías, proyectos y subproyectos, presupuesto, monitoreo de presupuesto y generación de reportes. No gestiona usuarios, no elimina proyectos ni consulta la auditoría (CU-29).
+- **Administrador:** perfil de consulta. Puede iniciar sesión (CU-01), consultar usuarios (CU-05), visualizar reportes en solo lectura (CU-27), consultar el historial de reportes (CU-28) y consultar la auditoría (CU-29). No registra ni modifica ingresos, egresos, proyectos ni presupuesto, y no gestiona usuarios.
 
 ## 6. Plan de trabajo (3 semanas: 12 oct - 1 nov 2026)
 
