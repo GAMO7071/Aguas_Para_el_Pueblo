@@ -59,8 +59,8 @@ public class CategoriaNegocio
         {
             int nuevoCodigo = _datos.Insertar(categoria);
 
-            // Registrar auditoría al crear usando las constantes existentes
-            AuditoriaNegocio.Registrar(
+            // Registrar auditoría al crear usando instancia
+            new AuditoriaNegocio().Registrar(
                 Sesion.UsuarioActual!.CodigoUsuario,
                 AuditoriaNegocio.Acciones.CrearCategoria,
                 AuditoriaNegocio.Modulos.Categorias
@@ -91,8 +91,8 @@ public class CategoriaNegocio
 
             if (exito)
             {
-                // Registrar auditoría al modificar
-                AuditoriaNegocio.Registrar(
+                // Registrar auditoría al modificar usando instancia
+                new AuditoriaNegocio().Registrar(
                     Sesion.UsuarioActual!.CodigoUsuario,
                     AuditoriaNegocio.Acciones.ModificarCategoria,
                     AuditoriaNegocio.Modulos.Categorias
@@ -127,8 +127,8 @@ public class CategoriaNegocio
 
             if (exito && nuevoEstado == Estados.Inactivo)
             {
-                // Registrar auditoría al desactivar
-                AuditoriaNegocio.Registrar(
+                // Registrar auditoría al desactivar usando instancia
+                new AuditoriaNegocio().Registrar(
                     Sesion.UsuarioActual!.CodigoUsuario,
                     AuditoriaNegocio.Acciones.DesactivarCategoria,
                     AuditoriaNegocio.Modulos.Categorias

@@ -10,5 +10,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         Title = $"Agua para el Pueblo - {Sesion.UsuarioActual?.Nombre} ({Sesion.UsuarioActual?.Perfil})";
+        frmCategorias ventana = new frmCategorias();
+        ventana.Show();
     }
 }
