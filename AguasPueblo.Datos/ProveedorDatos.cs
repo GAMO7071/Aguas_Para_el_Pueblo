@@ -11,18 +11,22 @@ public class ProveedorDatos
     {
         try
         {
-            using SqlConnection conexion = Conexion.Crear();
-            using SqlCommand comando = new SqlCommand("Proveedores_Insertar", conexion)
+            using (SqlConnection conexion = Conexion.Crear())
             {
-                CommandType = CommandType.StoredProcedure
-            };
-            comando.Parameters.Add("@Nombre", SqlDbType.VarChar, 100).Value = proveedor.Nombre;
-            comando.Parameters.Add("@RTN", SqlDbType.VarChar, 20).Value = proveedor.RTN;
-            comando.Parameters.Add("@Telefono", SqlDbType.VarChar, 15).Value = (object?)proveedor.Telefono ?? DBNull.Value;
-            comando.Parameters.Add("@Email", SqlDbType.VarChar, 100).Value = (object?)proveedor.Email ?? DBNull.Value;
+                using (SqlCommand comando = new SqlCommand("Proveedores_Insertar", conexion))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@Nombre", SqlDbType.VarChar, 100).Value = proveedor.Nombre;
+                    comando.Parameters.Add("@RTN", SqlDbType.VarChar, 20).Value = proveedor.RTN;
+                    comando.Parameters.Add("@Telefono", SqlDbType.VarChar, 15).Value = ValorONulo(proveedor.Telefono);
+                    comando.Parameters.Add("@Email", SqlDbType.VarChar, 100).Value = ValorONulo(proveedor.Email);
 
-            conexion.Open();
-            return Convert.ToInt32(comando.ExecuteScalar());
+                    conexion.Open();
+                    object? resultado = comando.ExecuteScalar();
+                    int codigo = Convert.ToInt32(resultado);
+                    return codigo;
+                }
+            }
         }
         catch (SqlException ex)
         {
@@ -35,19 +39,22 @@ public class ProveedorDatos
     {
         try
         {
-            using SqlConnection conexion = Conexion.Crear();
-            using SqlCommand comando = new SqlCommand("Proveedores_Modificar", conexion)
+            using (SqlConnection conexion = Conexion.Crear())
             {
-                CommandType = CommandType.StoredProcedure
-            };
-            comando.Parameters.Add("@CodigoProveedor", SqlDbType.Int).Value = proveedor.CodigoProveedor;
-            comando.Parameters.Add("@Nombre", SqlDbType.VarChar, 100).Value = proveedor.Nombre;
-            comando.Parameters.Add("@RTN", SqlDbType.VarChar, 20).Value = proveedor.RTN;
-            comando.Parameters.Add("@Telefono", SqlDbType.VarChar, 15).Value = (object?)proveedor.Telefono ?? DBNull.Value;
-            comando.Parameters.Add("@Email", SqlDbType.VarChar, 100).Value = (object?)proveedor.Email ?? DBNull.Value;
+                using (SqlCommand comando = new SqlCommand("Proveedores_Modificar", conexion))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@CodigoProveedor", SqlDbType.Int).Value = proveedor.CodigoProveedor;
+                    comando.Parameters.Add("@Nombre", SqlDbType.VarChar, 100).Value = proveedor.Nombre;
+                    comando.Parameters.Add("@RTN", SqlDbType.VarChar, 20).Value = proveedor.RTN;
+                    comando.Parameters.Add("@Telefono", SqlDbType.VarChar, 15).Value = ValorONulo(proveedor.Telefono);
+                    comando.Parameters.Add("@Email", SqlDbType.VarChar, 100).Value = ValorONulo(proveedor.Email);
 
-            conexion.Open();
-            return comando.ExecuteNonQuery();
+                    conexion.Open();
+                    int filas = comando.ExecuteNonQuery();
+                    return filas;
+                }
+            }
         }
         catch (SqlException ex)
         {
@@ -60,16 +67,19 @@ public class ProveedorDatos
     {
         try
         {
-            using SqlConnection conexion = Conexion.Crear();
-            using SqlCommand comando = new SqlCommand("Proveedores_CambiarEstado", conexion)
+            using (SqlConnection conexion = Conexion.Crear())
             {
-                CommandType = CommandType.StoredProcedure
-            };
-            comando.Parameters.Add("@CodigoProveedor", SqlDbType.Int).Value = codigoProveedor;
-            comando.Parameters.Add("@Estado", SqlDbType.VarChar, 10).Value = estado;
+                using (SqlCommand comando = new SqlCommand("Proveedores_CambiarEstado", conexion))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@CodigoProveedor", SqlDbType.Int).Value = codigoProveedor;
+                    comando.Parameters.Add("@Estado", SqlDbType.VarChar, 10).Value = estado;
 
-            conexion.Open();
-            return comando.ExecuteNonQuery();
+                    conexion.Open();
+                    int filas = comando.ExecuteNonQuery();
+                    return filas;
+                }
+            }
         }
         catch (SqlException ex)
         {
@@ -82,23 +92,27 @@ public class ProveedorDatos
     {
         try
         {
-            using SqlConnection conexion = Conexion.Crear();
-            using SqlCommand comando = new SqlCommand("Proveedores_Listar", conexion)
+            using (SqlConnection conexion = Conexion.Crear())
             {
-                CommandType = CommandType.StoredProcedure
-            };
-            comando.Parameters.Add("@Texto", SqlDbType.VarChar, 100).Value = (object?)texto ?? DBNull.Value;
-            comando.Parameters.Add("@Estado", SqlDbType.VarChar, 10).Value = (object?)estado ?? DBNull.Value;
+                using (SqlCommand comando = new SqlCommand("Proveedores_Listar", conexion))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@Texto", SqlDbType.VarChar, 100).Value = ValorONulo(texto);
+                    comando.Parameters.Add("@Estado", SqlDbType.VarChar, 10).Value = ValorONulo(estado);
 
-            conexion.Open();
-            using SqlDataReader lector = comando.ExecuteReader();
-
-            List<Proveedor> lista = new List<Proveedor>();
-            while (lector.Read())
-            {
-                lista.Add(Leer(lector));
+                    conexion.Open();
+                    using (SqlDataReader lector = comando.ExecuteReader())
+                    {
+                        List<Proveedor> lista = new List<Proveedor>();
+                        while (lector.Read())
+                        {
+                            Proveedor proveedor = Leer(lector);
+                            lista.Add(proveedor);
+                        }
+                        return lista;
+                    }
+                }
             }
-            return lista;
         }
         catch (SqlException ex)
         {
@@ -111,21 +125,26 @@ public class ProveedorDatos
     {
         try
         {
-            using SqlConnection conexion = Conexion.Crear();
-            using SqlCommand comando = new SqlCommand("Proveedores_ObtenerPorCodigo", conexion)
+            using (SqlConnection conexion = Conexion.Crear())
             {
-                CommandType = CommandType.StoredProcedure
-            };
-            comando.Parameters.Add("@CodigoProveedor", SqlDbType.Int).Value = codigoProveedor;
+                using (SqlCommand comando = new SqlCommand("Proveedores_ObtenerPorCodigo", conexion))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@CodigoProveedor", SqlDbType.Int).Value = codigoProveedor;
 
-            conexion.Open();
-            using SqlDataReader lector = comando.ExecuteReader();
+                    conexion.Open();
+                    using (SqlDataReader lector = comando.ExecuteReader())
+                    {
+                        if (!lector.Read())
+                        {
+                            return null;
+                        }
 
-            if (!lector.Read())
-            {
-                return null;
+                        Proveedor proveedor = Leer(lector);
+                        return proveedor;
+                    }
+                }
             }
-            return Leer(lector);
         }
         catch (SqlException ex)
         {
@@ -136,17 +155,43 @@ public class ProveedorDatos
     // Convierte la fila actual del lector en un Proveedor.
     private static Proveedor Leer(SqlDataReader lector)
     {
+        int posCodigo = lector.GetOrdinal("CodigoProveedor");
+        int posNombre = lector.GetOrdinal("Nombre");
+        int posRtn = lector.GetOrdinal("RTN");
         int posTelefono = lector.GetOrdinal("Telefono");
         int posEmail = lector.GetOrdinal("Email");
+        int posEstado = lector.GetOrdinal("Estado");
 
-        return new Proveedor
+        string? telefono = null;
+        if (!lector.IsDBNull(posTelefono))
         {
-            CodigoProveedor = lector.GetInt32(lector.GetOrdinal("CodigoProveedor")),
-            Nombre = lector.GetString(lector.GetOrdinal("Nombre")),
-            RTN = lector.GetString(lector.GetOrdinal("RTN")),
-            Telefono = lector.IsDBNull(posTelefono) ? null : lector.GetString(posTelefono),
-            Email = lector.IsDBNull(posEmail) ? null : lector.GetString(posEmail),
-            Estado = lector.GetString(lector.GetOrdinal("Estado"))
-        };
+            telefono = lector.GetString(posTelefono);
+        }
+
+        string? email = null;
+        if (!lector.IsDBNull(posEmail))
+        {
+            email = lector.GetString(posEmail);
+        }
+
+        Proveedor proveedor = new Proveedor();
+        proveedor.CodigoProveedor = lector.GetInt32(posCodigo);
+        proveedor.Nombre = lector.GetString(posNombre);
+        proveedor.RTN = lector.GetString(posRtn);
+        proveedor.Telefono = telefono;
+        proveedor.Email = email;
+        proveedor.Estado = lector.GetString(posEstado);
+        return proveedor;
+    }
+
+    // Si el texto es null devuelve DBNull.Value (lo que SQL Server entiende como "sin valor").
+    private static object ValorONulo(string? texto)
+    {
+        if (texto == null)
+        {
+            return DBNull.Value;
+        }
+
+        return texto;
     }
 }

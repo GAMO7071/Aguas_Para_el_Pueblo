@@ -11,17 +11,21 @@ public class CategoriaDatos
     {
         try
         {
-            using SqlConnection conexion = Conexion.Crear();
-            using SqlCommand comando = new SqlCommand("Categoria_Insertar", conexion)
+            using (SqlConnection conexion = Conexion.Crear())
             {
-                CommandType = CommandType.StoredProcedure
-            };
-            comando.Parameters.Add("@Nombre", SqlDbType.VarChar, 100).Value = categoria.Nombre;
-            comando.Parameters.Add("@Tipo", SqlDbType.VarChar, 10).Value = categoria.Tipo;
-            comando.Parameters.Add("@Descripcion", SqlDbType.VarChar, 255).Value = (object?)categoria.Descripcion ?? DBNull.Value;
+                using (SqlCommand comando = new SqlCommand("Categoria_Insertar", conexion))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@Nombre", SqlDbType.VarChar, 100).Value = categoria.Nombre;
+                    comando.Parameters.Add("@Tipo", SqlDbType.VarChar, 10).Value = categoria.Tipo;
+                    comando.Parameters.Add("@Descripcion", SqlDbType.VarChar, 255).Value = ValorONulo(categoria.Descripcion);
 
-            conexion.Open();
-            return Convert.ToInt32(comando.ExecuteScalar());
+                    conexion.Open();
+                    object? resultado = comando.ExecuteScalar();
+                    int codigo = Convert.ToInt32(resultado);
+                    return codigo;
+                }
+            }
         }
         catch (SqlException ex)
         {
@@ -34,18 +38,21 @@ public class CategoriaDatos
     {
         try
         {
-            using SqlConnection conexion = Conexion.Crear();
-            using SqlCommand comando = new SqlCommand("Categoria_Modificar", conexion)
+            using (SqlConnection conexion = Conexion.Crear())
             {
-                CommandType = CommandType.StoredProcedure
-            };
-            comando.Parameters.Add("@CodigoCategoria", SqlDbType.Int).Value = categoria.CodigoCategoria;
-            comando.Parameters.Add("@Nombre", SqlDbType.VarChar, 100).Value = categoria.Nombre;
-            comando.Parameters.Add("@Tipo", SqlDbType.VarChar, 10).Value = categoria.Tipo;
-            comando.Parameters.Add("@Descripcion", SqlDbType.VarChar, 255).Value = (object?)categoria.Descripcion ?? DBNull.Value;
+                using (SqlCommand comando = new SqlCommand("Categoria_Modificar", conexion))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@CodigoCategoria", SqlDbType.Int).Value = categoria.CodigoCategoria;
+                    comando.Parameters.Add("@Nombre", SqlDbType.VarChar, 100).Value = categoria.Nombre;
+                    comando.Parameters.Add("@Tipo", SqlDbType.VarChar, 10).Value = categoria.Tipo;
+                    comando.Parameters.Add("@Descripcion", SqlDbType.VarChar, 255).Value = ValorONulo(categoria.Descripcion);
 
-            conexion.Open();
-            return comando.ExecuteNonQuery();
+                    conexion.Open();
+                    int filas = comando.ExecuteNonQuery();
+                    return filas;
+                }
+            }
         }
         catch (SqlException ex)
         {
@@ -58,16 +65,19 @@ public class CategoriaDatos
     {
         try
         {
-            using SqlConnection conexion = Conexion.Crear();
-            using SqlCommand comando = new SqlCommand("Categoria_CambiarEstado", conexion)
+            using (SqlConnection conexion = Conexion.Crear())
             {
-                CommandType = CommandType.StoredProcedure
-            };
-            comando.Parameters.Add("@CodigoCategoria", SqlDbType.Int).Value = codigoCategoria;
-            comando.Parameters.Add("@Estado", SqlDbType.VarChar, 10).Value = estado;
+                using (SqlCommand comando = new SqlCommand("Categoria_CambiarEstado", conexion))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@CodigoCategoria", SqlDbType.Int).Value = codigoCategoria;
+                    comando.Parameters.Add("@Estado", SqlDbType.VarChar, 10).Value = estado;
 
-            conexion.Open();
-            return comando.ExecuteNonQuery();
+                    conexion.Open();
+                    int filas = comando.ExecuteNonQuery();
+                    return filas;
+                }
+            }
         }
         catch (SqlException ex)
         {
@@ -81,24 +91,28 @@ public class CategoriaDatos
     {
         try
         {
-            using SqlConnection conexion = Conexion.Crear();
-            using SqlCommand comando = new SqlCommand("Categoria_Listar", conexion)
+            using (SqlConnection conexion = Conexion.Crear())
             {
-                CommandType = CommandType.StoredProcedure
-            };
-            comando.Parameters.Add("@Texto", SqlDbType.VarChar, 100).Value = (object?)texto ?? DBNull.Value;
-            comando.Parameters.Add("@Tipo", SqlDbType.VarChar, 10).Value = (object?)tipo ?? DBNull.Value;
-            comando.Parameters.Add("@Estado", SqlDbType.VarChar, 10).Value = (object?)estado ?? DBNull.Value;
+                using (SqlCommand comando = new SqlCommand("Categoria_Listar", conexion))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@Texto", SqlDbType.VarChar, 100).Value = ValorONulo(texto);
+                    comando.Parameters.Add("@Tipo", SqlDbType.VarChar, 10).Value = ValorONulo(tipo);
+                    comando.Parameters.Add("@Estado", SqlDbType.VarChar, 10).Value = ValorONulo(estado);
 
-            conexion.Open();
-            using SqlDataReader lector = comando.ExecuteReader();
-
-            List<Categoria> lista = new List<Categoria>();
-            while (lector.Read())
-            {
-                lista.Add(Leer(lector));
+                    conexion.Open();
+                    using (SqlDataReader lector = comando.ExecuteReader())
+                    {
+                        List<Categoria> lista = new List<Categoria>();
+                        while (lector.Read())
+                        {
+                            Categoria categoria = Leer(lector);
+                            lista.Add(categoria);
+                        }
+                        return lista;
+                    }
+                }
             }
-            return lista;
         }
         catch (SqlException ex)
         {
@@ -111,21 +125,26 @@ public class CategoriaDatos
     {
         try
         {
-            using SqlConnection conexion = Conexion.Crear();
-            using SqlCommand comando = new SqlCommand("Categoria_ObtenerPorCodigo", conexion)
+            using (SqlConnection conexion = Conexion.Crear())
             {
-                CommandType = CommandType.StoredProcedure
-            };
-            comando.Parameters.Add("@CodigoCategoria", SqlDbType.Int).Value = codigoCategoria;
+                using (SqlCommand comando = new SqlCommand("Categoria_ObtenerPorCodigo", conexion))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@CodigoCategoria", SqlDbType.Int).Value = codigoCategoria;
 
-            conexion.Open();
-            using SqlDataReader lector = comando.ExecuteReader();
+                    conexion.Open();
+                    using (SqlDataReader lector = comando.ExecuteReader())
+                    {
+                        if (!lector.Read())
+                        {
+                            return null;
+                        }
 
-            if (!lector.Read())
-            {
-                return null;
+                        Categoria categoria = Leer(lector);
+                        return categoria;
+                    }
+                }
             }
-            return Leer(lector);
         }
         catch (SqlException ex)
         {
@@ -136,15 +155,35 @@ public class CategoriaDatos
     // Convierte la fila actual del lector en una Categoria.
     private static Categoria Leer(SqlDataReader lector)
     {
+        int posCodigo = lector.GetOrdinal("CodigoCategoria");
+        int posNombre = lector.GetOrdinal("Nombre");
+        int posTipo = lector.GetOrdinal("Tipo");
         int posDescripcion = lector.GetOrdinal("Descripcion");
+        int posEstado = lector.GetOrdinal("Estado");
 
-        return new Categoria
+        string? descripcion = null;
+        if (!lector.IsDBNull(posDescripcion))
         {
-            CodigoCategoria = lector.GetInt32(lector.GetOrdinal("CodigoCategoria")),
-            Nombre = lector.GetString(lector.GetOrdinal("Nombre")),
-            Tipo = lector.GetString(lector.GetOrdinal("Tipo")),
-            Descripcion = lector.IsDBNull(posDescripcion) ? null : lector.GetString(posDescripcion),
-            Estado = lector.GetString(lector.GetOrdinal("Estado"))
-        };
+            descripcion = lector.GetString(posDescripcion);
+        }
+
+        Categoria categoria = new Categoria();
+        categoria.CodigoCategoria = lector.GetInt32(posCodigo);
+        categoria.Nombre = lector.GetString(posNombre);
+        categoria.Tipo = lector.GetString(posTipo);
+        categoria.Descripcion = descripcion;
+        categoria.Estado = lector.GetString(posEstado);
+        return categoria;
+    }
+
+    // Si el texto es null devuelve DBNull.Value (lo que SQL Server entiende como "sin valor").
+    private static object ValorONulo(string? texto)
+    {
+        if (texto == null)
+        {
+            return DBNull.Value;
+        }
+
+        return texto;
     }
 }

@@ -14,8 +14,11 @@ public class ProveedorNegocio
     {
         Usuario? usuario = Sesion.UsuarioActual;
 
-        if (usuario == null ||
-            (usuario.Perfil != Perfiles.Gerente && usuario.Perfil != Perfiles.Contador))
+        if (usuario == null)
+        {
+            throw new NegocioException("No tiene permiso para gestionar proveedores.");
+        }
+        if (usuario.Perfil != Perfiles.Gerente && usuario.Perfil != Perfiles.Contador)
         {
             throw new NegocioException("No tiene permiso para gestionar proveedores.");
         }
@@ -102,9 +105,15 @@ public class ProveedorNegocio
             throw new NegocioException("El proveedor ya no existe.");
         }
 
-        string accion = estado == Estados.Activo
-            ? AuditoriaNegocio.Acciones.ReactivarProveedor
-            : AuditoriaNegocio.Acciones.DesactivarProveedor;
+        string accion;
+        if (estado == Estados.Activo)
+        {
+            accion = AuditoriaNegocio.Acciones.ReactivarProveedor;
+        }
+        else
+        {
+            accion = AuditoriaNegocio.Acciones.DesactivarProveedor;
+        }
 
         _auditoriaNegocio.Registrar(usuario.CodigoUsuario, accion, AuditoriaNegocio.Modulos.Proveedores);
     }
@@ -114,9 +123,12 @@ public class ProveedorNegocio
     {
         ValidarPermiso();
 
+        string? textoLimpio = Vacio(texto);
+        string? estadoLimpio = Vacio(estado);
+
         try
         {
-            return _proveedorDatos.Listar(Vacio(texto), Vacio(estado));
+            return _proveedorDatos.Listar(textoLimpio, estadoLimpio);
         }
         catch (DatosException ex)
         {
@@ -141,8 +153,18 @@ public class ProveedorNegocio
     // Valida los datos y devuelve una copia limpia (sin espacios sobrantes, vacíos como null).
     private static Proveedor ValidarYLimpiar(Proveedor proveedor)
     {
-        string nombre = (proveedor.Nombre ?? "").Trim();
-        string rtn = (proveedor.RTN ?? "").Trim();
+        string nombre = "";
+        if (proveedor.Nombre != null)
+        {
+            nombre = proveedor.Nombre.Trim();
+        }
+
+        string rtn = "";
+        if (proveedor.RTN != null)
+        {
+            rtn = proveedor.RTN.Trim();
+        }
+
         string? telefono = Vacio(proveedor.Telefono);
         string? email = Vacio(proveedor.Email);
 
@@ -172,25 +194,33 @@ public class ProveedorNegocio
             {
                 throw new NegocioException("El correo no puede tener más de 100 caracteres.");
             }
-            if (!MailAddress.TryCreate(email, out _))
+
+            MailAddress? direccion;
+            bool formatoValido = MailAddress.TryCreate(email, out direccion);
+            if (!formatoValido)
             {
                 throw new NegocioException("El correo electrónico no tiene un formato válido.");
             }
         }
 
-        return new Proveedor
-        {
-            Nombre = nombre,
-            RTN = rtn,
-            Telefono = telefono,
-            Email = email
-        };
+        Proveedor limpio = new Proveedor();
+        limpio.Nombre = nombre;
+        limpio.RTN = rtn;
+        limpio.Telefono = telefono;
+        limpio.Email = email;
+        return limpio;
     }
 
     // Texto vacío o con solo espacios = null.
     private static string? Vacio(string? texto)
     {
-        return string.IsNullOrWhiteSpace(texto) ? null : texto.Trim();
+        if (string.IsNullOrWhiteSpace(texto))
+        {
+            return null;
+        }
+
+        string limpio = texto.Trim();
+        return limpio;
     }
 
     // En proveedores lo único repetible que la base rechaza es el RTN.
