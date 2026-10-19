@@ -228,13 +228,14 @@ GO
 CREATE OR ALTER PROCEDURE Categoria_Insertar
     @Nombre      VARCHAR(100),
     @Tipo        VARCHAR(10),
-    @Descripcion VARCHAR(255) = NULL
+    @Descripcion VARCHAR(255) = NULL,
+    @Estado      VARCHAR(20) = 'Activo'
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    INSERT INTO Categoria (Nombre, Tipo, Descripcion)
-    VALUES (@Nombre, @Tipo, @Descripcion);
+    INSERT INTO Categoria (Nombre, Tipo, Descripcion, Estado)
+    VALUES (@Nombre, @Tipo, @Descripcion, @Estado);
 
     SELECT CAST(SCOPE_IDENTITY() AS INT) AS CodigoCategoria;
 END
@@ -244,13 +245,17 @@ CREATE OR ALTER PROCEDURE Categoria_Modificar
     @CodigoCategoria INT,
     @Nombre          VARCHAR(100),
     @Tipo            VARCHAR(10),
-    @Descripcion     VARCHAR(255) = NULL
+    @Descripcion     VARCHAR(255) = NULL,
+    @Estado          VARCHAR(20)
 AS
 BEGIN
+    SET NOCOUNT ON;
+
     UPDATE Categoria
-    SET Nombre      = @Nombre,
-        Tipo        = @Tipo,
-        Descripcion = @Descripcion
+    SET Nombre = @Nombre,
+        Tipo = @Tipo,
+        Descripcion = @Descripcion,
+        Estado = @Estado
     WHERE CodigoCategoria = @CodigoCategoria;
 END
 GO
