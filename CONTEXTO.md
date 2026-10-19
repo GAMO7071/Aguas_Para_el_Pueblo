@@ -32,6 +32,47 @@ Sistema Administrativo y Contable para **Agua para el Pueblo** (control financie
 
 Referencias: WPF -> Negocio -> Datos -> Entidades. La interfaz nunca habla directo con la base de datos.
 
+### Estándares de código
+
+Los nombres van en español, sin tildes ni ñ, igual que las tablas y columnas.
+
+| Qué | Cómo se nombra | Ejemplo |
+|---|---|---|
+| Clases, métodos y propiedades | PascalCase | `UsuarioNegocio`, `ObtenerPorCodigo` |
+| Variables locales y parámetros | camelCase | `codigoUsuario` |
+| Campos privados | `_camelCase` | `_conexion` |
+| Entidades (`Entidades`) | Singular, igual que la tabla; sus propiedades se llaman igual que las columnas | `Usuario` con `CodigoUsuario`, `Email` |
+| Clases de acceso a datos (`Datos`) | `<Entidad>Datos`; cada método llama a un procedimiento almacenado | `UsuarioDatos` |
+| Clases de negocio (`Negocio`) | `<Entidad>Negocio` | `ProyectoNegocio` |
+| Formularios (`WPF`) | `frm<Nombre>` | `frmLogin`, `frmUsuarios` |
+
+Prefijos de los controles de las pantallas:
+
+| Control | Prefijo | Ejemplo |
+|---|---|---|
+| Button | `btn` | `btnGuardar` |
+| TextBox | `txt` | `txtNombre` |
+| PasswordBox | `pwd` | `pwdContrasena` |
+| Label / TextBlock | `lbl` | `lblTitulo` |
+| ComboBox | `cmb` | `cmbPerfil` |
+| RadioButton | `rb` | `rbActivo` |
+| CheckBox | `chk` | `chkVerificacion` |
+| DatePicker | `dtp` | `dtpFecha` |
+| DataGrid | `dgv` | `dgvUsuarios` |
+| ListBox / ListView | `lst` | `lstProveedores` |
+| TabControl | `tab` | `tabConfiguracion` |
+| GroupBox | `grp` | `grpFiltros` |
+| Panel / Grid / StackPanel | `pnl` | `pnlFiltros` |
+| Menu / MenuItem | `mnu` / `mni` | `mniUsuarios` |
+
+Reglas generales:
+
+- Los estados (`Activo`, `Inactivo`, `Finalizado`) se definen una sola vez en `Entidades` (un `enum` o constantes) y las pantallas los muestran con radio buttons; nadie los escribe a mano.
+- Los textos de Accion y Modulo de la auditoría también se definen en un solo lugar (el registro de auditoría reutilizable) y los demás módulos los usan.
+- La contraseña se convierte en hash BCrypt en `Negocio`, nunca en la pantalla ni en la base de datos.
+- La capa de datos atrapa los errores de la base (por ejemplo, datos repetidos) y la de negocio los convierte en mensajes claros. La pantalla nunca muestra errores técnicos al usuario.
+- No se escribe SQL en el código: solo se llaman procedimientos almacenados.
+
 ## 4. Base de datos
 
 Script vigente: `BaseDeDatos/Aguas_para_el_Pueblo_v3.sql` (13 tablas). Reemplaza a la v2.
