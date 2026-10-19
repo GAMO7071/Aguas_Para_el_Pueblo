@@ -38,14 +38,26 @@ public partial class frmUsuarios : UserControl
         LimpiarFormulario();
 
         // Solo el Gerente gestiona usuarios; los demás perfiles solo consultan.
-        string perfilActual = Sesion.UsuarioActual?.Perfil ?? string.Empty;
-        if (!Permisos.PuedeGestionarUsuarios(perfilActual))
+        string perfilActual = string.Empty;
+        if (Sesion.UsuarioActual != null)
+        {
+            perfilActual = Sesion.UsuarioActual.Perfil;
+        }
+
+        bool puedeGestionar = Permisos.PuedeGestionarUsuarios(perfilActual);
+        if (!puedeGestionar)
         {
             grpDatos.IsEnabled = false;
             MostrarMensaje("Solo el Gerente puede crear, modificar o desactivar usuarios. Usted puede consultarlos.", false);
         }
 
-        Loaded += (s, e) => CargarLista();
+        Loaded += CargarPantalla;
+    }
+
+    // Se ejecuta cuando la pantalla termina de cargar.
+    private void CargarPantalla(object sender, RoutedEventArgs e)
+    {
+        CargarLista();
     }
 
     private void CargarLista()
@@ -53,12 +65,24 @@ public partial class frmUsuarios : UserControl
         try
         {
             string texto = txtBuscar.Text;
-            string? perfil = cmbFiltroPerfil.SelectedIndex <= 0
-                ? null
-                : cmbFiltroPerfil.SelectedItem as string;
-            string? estado = cmbFiltroEstado.SelectedIndex <= 0
-                ? null
-                : cmbFiltroEstado.SelectedItem as string;
+
+            string? perfil = null;
+            if (cmbFiltroPerfil.SelectedIndex > 0)
+            {
+                if (cmbFiltroPerfil.SelectedItem != null)
+                {
+                    perfil = cmbFiltroPerfil.SelectedItem.ToString();
+                }
+            }
+
+            string? estado = null;
+            if (cmbFiltroEstado.SelectedIndex > 0)
+            {
+                if (cmbFiltroEstado.SelectedItem != null)
+                {
+                    estado = cmbFiltroEstado.SelectedItem.ToString();
+                }
+            }
 
             dgvUsuarios.ItemsSource = _usuarioNegocio.Listar(texto, perfil, estado);
         }
@@ -84,10 +108,18 @@ public partial class frmUsuarios : UserControl
         dgvUsuarios.UnselectAll();
     }
 
+    // Muestra el mensaje en rojo si es error y en verde si salió bien.
     private void MostrarMensaje(string mensaje, bool esError)
     {
-        lblMensaje.Foreground = esError ? new SolidColorBrush(Color.FromRgb(0xC6, 0x28, 0x28))
-                                        : new SolidColorBrush(Color.FromRgb(0x2E, 0x7D, 0x32));
+        if (esError)
+        {
+            lblMensaje.Foreground = new SolidColorBrush(Color.FromRgb(0xC6, 0x28, 0x28));
+        }
+        else
+        {
+            lblMensaje.Foreground = new SolidColorBrush(Color.FromRgb(0x2E, 0x7D, 0x32));
+        }
+
         lblMensaje.Text = mensaje;
     }
 
@@ -106,10 +138,12 @@ public partial class frmUsuarios : UserControl
 
     private void dgvUsuarios_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (dgvUsuarios.SelectedItem is not Usuario usuario)
+        if (!(dgvUsuarios.SelectedItem is Usuario))
         {
             return;
         }
+
+        Usuario usuario = (Usuario)dgvUsuarios.SelectedItem;
 
         _codigoSeleccionado = usuario.CodigoUsuario;
         _estadoOriginal = usuario.Estado;
@@ -132,13 +166,17 @@ public partial class frmUsuarios : UserControl
     {
         lblMensaje.Text = "";
 
-        Usuario usuario = new Usuario
+        string perfil = string.Empty;
+        if (cmbPerfil.SelectedItem != null)
         {
-            CodigoUsuario = _codigoSeleccionado,
-            Nombre = txtNombre.Text,
-            Email = txtEmail.Text,
-            Perfil = cmbPerfil.SelectedItem as string ?? string.Empty
-        };
+            perfil = cmbPerfil.SelectedItem.ToString();
+        }
+
+        Usuario usuario = new Usuario();
+        usuario.CodigoUsuario = _codigoSeleccionado;
+        usuario.Nombre = txtNombre.Text;
+        usuario.Email = txtEmail.Text;
+        usuario.Perfil = perfil;
 
         try
         {
@@ -150,7 +188,16 @@ public partial class frmUsuarios : UserControl
             {
                 _usuarioNegocio.Modificar(usuario, pwdContrasena.Password);
 
-                string estadoNuevo = rbActivo.IsChecked == true ? Estados.Activo : Estados.Inactivo;
+                string estadoNuevo;
+                if (rbActivo.IsChecked == true)
+                {
+                    estadoNuevo = Estados.Activo;
+                }
+                else
+                {
+                    estadoNuevo = Estados.Inactivo;
+                }
+
                 if (estadoNuevo != _estadoOriginal)
                 {
                     _usuarioNegocio.CambiarEstado(_codigoSeleccionado, estadoNuevo);
