@@ -4,6 +4,10 @@
              xmlns:local="clr-namespace:AguasPueblo.WPF"
              StartupUri="frmLogin.xaml">
     <Application.Resources>
-
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Estilos.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

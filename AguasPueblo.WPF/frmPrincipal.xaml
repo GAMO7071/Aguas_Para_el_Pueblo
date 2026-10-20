@@ -3,79 +3,60 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Agua para el Pueblo"
         Width="1100" Height="700" MinWidth="900" MinHeight="600"
-        WindowStartupLocation="CenterScreen">
-    <Window.Resources>
-        <Style x:Key="EstiloBotonMenu" TargetType="Button">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="20,12"/>
-            <Setter Property="HorizontalContentAlignment" Value="Left"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="borde" Background="{TemplateBinding Background}"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                              VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="borde" Property="Background" Value="#33FFFFFF"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-    </Window.Resources>
+        WindowStartupLocation="CenterScreen"
+        TextElement.Foreground="{StaticResource ColorTexto}">
 
     <Grid x:Name="pnlPrincipal">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="220"/>
+            <ColumnDefinition Width="230"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
         <!-- Menú lateral -->
-        <Grid x:Name="pnlLateral" Grid.Column="0" Background="#8E8585">
+        <Grid x:Name="pnlLateral" Grid.Column="0" Background="{StaticResource ColorMarino}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <TextBlock x:Name="lblEmpresa" Grid.Row="0" Text="Agua para el Pueblo"
-                       Foreground="White" FontSize="16" FontWeight="SemiBold"
-                       TextWrapping="Wrap" Margin="20,24,20,24"/>
-
-            <StackPanel x:Name="pnlMenu" Grid.Row="1">
-                <Button x:Name="btnInicio" Content="Inicio" Tag="Inicio"
-                        Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
-                <Button x:Name="btnIngresos" Content="Ingresos" Tag="Ingresos"
-                        Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
-                <Button x:Name="btnEgresos" Content="Egresos" Tag="Egresos"
-                        Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
-                <Button x:Name="btnProyectos" Content="Proyectos" Tag="Proyectos"
-                        Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
-                <Button x:Name="btnPresupuestos" Content="Presupuestos" Tag="Presupuestos"
-                        Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
-                <Button x:Name="btnReportes" Content="Reportes y Estadísticas" Tag="Reportes"
-                        Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
-                <Button x:Name="btnProveedores" Content="Proveedores" Tag="Proveedores"
-                        Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
-                <Button x:Name="btnUsuarios" Content="Usuarios" Tag="Usuarios"
-                        Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
-                <Button x:Name="btnCategorias" Content="Categorías" Tag="Categorias"
-                        Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
-                <Button x:Name="btnAuditoria" Content="Auditorías" Tag="Auditoria"
-                        Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
-                <Button x:Name="btnConfiguracion" Content="Configuración" Tag="Configuracion"
-                        Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
+            <StackPanel Grid.Row="0" Margin="20,24,20,20">
+                <Image Source="/Imagenes/logo_blanco.png" Height="110"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock x:Name="lblEmpresa" Text="Sistema administrativo y contable"
+                           Foreground="#B2EBF2" FontSize="11" TextWrapping="Wrap"
+                           TextAlignment="Center" Margin="0,10,0,0"/>
             </StackPanel>
 
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="pnlMenu">
+                    <Button x:Name="btnInicio" Content="Inicio" Tag="Inicio"
+                            Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
+                    <Button x:Name="btnIngresos" Content="Ingresos" Tag="Ingresos"
+                            Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
+                    <Button x:Name="btnEgresos" Content="Egresos" Tag="Egresos"
+                            Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
+                    <Button x:Name="btnProyectos" Content="Proyectos" Tag="Proyectos"
+                            Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
+                    <Button x:Name="btnPresupuestos" Content="Presupuestos" Tag="Presupuestos"
+                            Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
+                    <Button x:Name="btnReportes" Content="Reportes y Estadísticas" Tag="Reportes"
+                            Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
+                    <Button x:Name="btnProveedores" Content="Proveedores" Tag="Proveedores"
+                            Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
+                    <Button x:Name="btnUsuarios" Content="Usuarios" Tag="Usuarios"
+                            Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
+                    <Button x:Name="btnCategorias" Content="Categorías" Tag="Categorias"
+                            Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
+                    <Button x:Name="btnAuditoria" Content="Auditorías" Tag="Auditoria"
+                            Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
+                    <Button x:Name="btnConfiguracion" Content="Configuración" Tag="Configuracion"
+                            Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
+                </StackPanel>
+            </ScrollViewer>
+
             <Button x:Name="btnCerrarSesion" Grid.Row="2" Content="Cerrar sesión"
-                    Style="{StaticResource EstiloBotonMenu}" Margin="0,0,0,16"
+                    Style="{StaticResource EstiloBotonMenu}" Margin="0,8,0,16"
                     Click="btnCerrarSesion_Click"/>
         </Grid>
 
@@ -86,22 +67,30 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <Border Grid.Row="0" Background="#F2F2F2" BorderBrush="#CCCCCC" BorderThickness="0,0,0,1">
-                <Grid Margin="24,0">
+            <Border Grid.Row="0" Background="White"
+                    BorderBrush="{StaticResource ColorBorde}" BorderThickness="0,0,0,1">
+                <Grid Margin="28,0">
                     <TextBlock x:Name="lblSeccion" Text="Inicio" FontSize="22"
-                               FontWeight="SemiBold" VerticalAlignment="Center"/>
+                               FontWeight="SemiBold" Foreground="{StaticResource ColorMarino}"
+                               VerticalAlignment="Center"/>
                     <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center">
                         <TextBlock x:Name="lblUsuarioNombre" FontWeight="SemiBold"
                                    HorizontalAlignment="Right"/>
-                        <TextBlock x:Name="lblUsuarioPerfil" Foreground="Gray"
-                                   HorizontalAlignment="Right"/>
+                        <TextBlock x:Name="lblUsuarioPerfil" Foreground="{StaticResource ColorPrincipal}"
+                                   FontSize="12" HorizontalAlignment="Right"/>
                     </StackPanel>
                 </Grid>
             </Border>
 
-            <Grid x:Name="pnlCuerpo" Grid.Row="1">
-                <TextBlock x:Name="lblBienvenida" FontSize="20" Foreground="Gray"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Grid x:Name="pnlCuerpo" Grid.Row="1" Background="{StaticResource ColorFondo}">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <Image Source="/Imagenes/logo.png" Height="200" Margin="0,0,0,16"
+                           RenderOptions.BitmapScalingMode="HighQuality"
+                           Visibility="{Binding Visibility, ElementName=lblBienvenida}"/>
+                    <TextBlock x:Name="lblBienvenida" FontSize="22" FontWeight="SemiBold"
+                               Foreground="{StaticResource ColorMarino}"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
                 <ContentControl x:Name="pnlContenido"/>
             </Grid>
         </Grid>

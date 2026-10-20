@@ -2,27 +2,46 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Agua para el Pueblo - Iniciar sesión"
-        Width="400" Height="380"
+        Width="440" SizeToContent="Height"
         WindowStartupLocation="CenterScreen"
-        ResizeMode="NoResize">
-    <Grid x:Name="pnlPrincipal" Margin="32">
-        <StackPanel VerticalAlignment="Center">
-            <TextBlock x:Name="lblTitulo" Text="Agua para el Pueblo"
-                       FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-            <TextBlock x:Name="lblSubtitulo" Text="Inicie sesión para continuar"
-                       Foreground="Gray" HorizontalAlignment="Center" Margin="0,4,0,24"/>
+        ResizeMode="NoResize"
+        TextElement.Foreground="{StaticResource ColorTexto}">
+    <Grid x:Name="pnlPrincipal">
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#2A166F" Offset="0"/>
+                <GradientStop Color="#00838F" Offset="1"/>
+            </LinearGradientBrush>
+        </Grid.Background>
 
-            <TextBlock x:Name="lblEmail" Text="Correo electrónico" Margin="0,0,0,4"/>
-            <TextBox x:Name="txtEmail" Padding="6" Margin="0,0,0,12"/>
+        <Border Margin="32" Padding="32,28" Background="White" CornerRadius="16">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.35" Color="Black"/>
+            </Border.Effect>
 
-            <TextBlock x:Name="lblContrasena" Text="Contraseña" Margin="0,0,0,4"/>
-            <PasswordBox x:Name="pwdContrasena" Padding="6" Margin="0,0,0,12"/>
+            <StackPanel>
+                <Image Source="/Imagenes/logo.png" Height="130" Margin="0,0,0,12"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
 
-            <TextBlock x:Name="lblMensaje" Foreground="#C62828"
-                       TextWrapping="Wrap" MinHeight="36" Margin="0,0,0,8"/>
+                <TextBlock x:Name="lblTitulo" Text="Bienvenido" Style="{StaticResource EstiloTitulo}"
+                           HorizontalAlignment="Center"/>
+                <TextBlock x:Name="lblSubtitulo" Text="Inicie sesión para continuar"
+                           Style="{StaticResource EstiloSubtitulo}"
+                           HorizontalAlignment="Center" Margin="0,4,0,22"/>
 
-            <Button x:Name="btnIniciarSesion" Content="Iniciar sesión"
-                    IsDefault="True" Padding="0,8" Click="btnIniciarSesion_Click"/>
-        </StackPanel>
+                <TextBlock x:Name="lblEmail" Text="Correo electrónico" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                <TextBox x:Name="txtEmail" Margin="0,0,0,14"/>
+
+                <TextBlock x:Name="lblContrasena" Text="Contraseña" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                <PasswordBox x:Name="pwdContrasena" Margin="0,0,0,10"/>
+
+                <TextBlock x:Name="lblMensaje" Foreground="{StaticResource ColorError}"
+                           TextWrapping="Wrap" MinHeight="36" Margin="0,0,0,8"/>
+
+                <Button x:Name="btnIniciarSesion" Content="Iniciar sesión"
+                        Style="{StaticResource EstiloBotonPrimario}"
+                        IsDefault="True" Padding="0,11" Click="btnIniciarSesion_Click"/>
+            </StackPanel>
+        </Border>
     </Grid>
 </Window>

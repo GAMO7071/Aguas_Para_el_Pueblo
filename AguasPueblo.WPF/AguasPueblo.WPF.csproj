@@ -9,8 +9,18 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Imagenes\logo.png" />
+    <None Remove="Imagenes\logo_blanco.png" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\AguasPueblo.Entidades\AguasPueblo.Entidades.csproj" />
     <ProjectReference Include="..\AguasPueblo.Negocio\AguasPueblo.Negocio.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Imagenes\logo.png" />
+    <Resource Include="Imagenes\logo_blanco.png" />
   </ItemGroup>
 
 </Project>
