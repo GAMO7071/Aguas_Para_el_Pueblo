@@ -2,7 +2,7 @@
 
 Archivo para que cualquier persona (o cualquier chat con Claude) entienda el proyecto sin tener que volver a explicarlo. Mantenerlo actualizado cuando cambie una decisión.
 
-**Última actualización: 19 de octubre de 2026.** Ya están programados: inicio de sesión (CU-01), registro de auditoría reutilizable (tarjeta 15), proveedores (CU-14), categorías (CU-15), formulario principal con menú lateral por perfil (tarjeta 6) y gestión de usuarios (CU-02 a CU-05). Con eso queda terminado el código de la semana 1, salvo la tarjeta 7 (validaciones y estilo común). Para saber qué hay hecho y qué falta, ver la sección 9. **Si eres Claude, lee las secciones 11 y 12 antes de escribir código**: ahí está el estilo de código que se debe usar y lo que más ha ayudado (o faltado) en este proyecto.
+**Última actualización: 20 de octubre de 2026.** **La semana 1 está completa y cerrada.** Hay en `main`: base de datos y procedimientos, inicio de sesión (CU-01), auditoría reutilizable, proveedores (CU-14), categorías (CU-15), formulario principal con menú por perfil, gestión de usuarios (CU-02 a CU-05), la clase `Validador`, el mensaje común de pantallas (`Estilos.cs`) y el **diseño visual completo** (paleta azul agua y logo). Todo el código de `main` está en el **estilo simple** (un solo estilo). La QA de la semana 1 la hizo Gustavo y todas las tarjetas, incluidas la 7 y la 8, están en Hecho en Trello. **La semana 2 (proyectos, presupuesto, ingresos y egresos) todavía no empieza.** Para saber qué falta, ver la sección 9. **Si eres Claude, lee las secciones 11 y 12 antes de escribir código**: ahí está cómo trabaja Gustavo y qué ha ayudado (o faltado) en este proyecto.
 
 ## 1. Qué es
 
@@ -76,6 +76,9 @@ Reglas generales:
 - No se escribe SQL en el código: solo se llaman procedimientos almacenados.
 - **Pantallas: solo `frmLogin` y `frmPrincipal` son ventanas (`Window`). Todos los módulos (proveedores, categorías, usuarios, proyectos, etc.) son `UserControl` que se muestran dentro de `frmPrincipal`, a la derecha del menú lateral.** En Visual Studio se crean con *clic derecho en `AguasPueblo.WPF` > Agregar > Control de usuario (WPF)*, no con "Ventana". El XAML empieza con `<UserControl ...>` (sin `Title`, `Width`, `Height` ni `WindowStartupLocation`) y la clase hereda de `UserControl`. Si el XAML y el `.cs` no coinciden, sale el error CS0263.
 - Cada módulo se "enciende" agregando un solo `case` en el método `AbrirModulo` de `frmPrincipal.xaml.cs`. No se toca nada más de `frmPrincipal`.
+- **Diseño visual: nadie escribe colores ni tamaños sueltos.** Los colores viven solo en `Colores.xaml` y los estilos en `Estilos.xaml` (ver "Diseño visual" más abajo). Toda pantalla nueva se arma copiando `frmProveedores.xaml` como base.
+- **Validaciones repetidas van en `Validador`** (texto obligatorio, largo máximo, correo, y más adelante monto). Ningún `...Negocio` vuelve a escribir su propio `Vacio()` ni su propia revisión de correo.
+- El mensaje de error o éxito de una pantalla se muestra con `Estilos.MostrarMensaje(lblMensaje, mensaje, esError)`; la pantalla no pinta colores por su cuenta.
 
 ### Estilo de código: simple, como se vio en clase (decisión del 19 oct 2026)
 
@@ -95,11 +98,48 @@ Todo el código nuevo se escribe con las construcciones básicas que vieron en l
 
 Se **mantienen** (son parte de la arquitectura y no se simplifican): `try / catch / throw` (la capa de datos atrapa el error de SQL y la de negocio lo convierte en mensaje; se explicó a Gustavo y lo aceptó), las constantes `const` y las clases `static` de `Estados`, `Perfiles`, `TiposCategoria` y `AuditoriaNegocio.Acciones` (así los textos se escriben una sola vez), `private readonly` en los campos de las clases, los tipos que aceptan nulo (`string?`, `int?`) y `namespace AguasPueblo.Capa;` de ámbito de archivo.
 
-**Pendiente:** Gustavo decidió **reescribir también el código que ya está en `main`** a este estilo (ver sección 9). Hasta que eso termine, `main` tiene los dos estilos; el modelo a seguir es esta tabla, no los archivos viejos. No se reescribe nada sin que Gustavo lo pida, y la reescritura no debe cambiar el comportamiento: mismos mensajes, mismos permisos, mismas validaciones.
+**Estado (20 oct 2026): la reescritura de `main` a este estilo ya se hizo.** Se reescribieron las capas Datos y Negocio y las cinco pantallas, sin cambiar el comportamiento (mismos mensajes, permisos y validaciones). Ya no hay "dos estilos": los archivos de `main` son el modelo a copiar. Detalles que quedaron como norma:
 
-### Código existente en `main` (al 19 oct 2026)
+- En Datos, cada bloque es `using (SqlConnection conexion = Conexion.Crear()) { ... }` con llaves, y los parámetros opcionales usan el ayudante privado `ValorONulo(string?)`, que devuelve `DBNull.Value` si el texto viene vacío.
+- `Conexion.Crear()` revisa con `if` que exista la cadena `AguasPueblo` en `App.config` (no usa `?.`).
+- Las pantallas usan métodos con nombre (`CargarPantalla`) en lugar de lambdas, y los filtros se arman con `if/else`.
+- Se aceptan `is Button` con conversión (cast) y `Enum.TryParse(..., out valor)` porque son construcciones básicas; lo que se evita es `is not`, `as`, `?.`, `?:` y `??`.
 
-Ya está programado el inicio de sesión, la auditoría reutilizable, proveedores, categorías, el formulario principal y los usuarios. `frmProveedores`, `frmCategorias` y `frmUsuarios` sirven de modelo de estructura para todos los módulos (el estilo de escritura es el de la sección "Estilo de código"). Namespaces: `AguasPueblo.Entidades`, `AguasPueblo.Datos`, `AguasPueblo.Negocio`, `AguasPueblo.WPF`. Se usan namespaces de ámbito de archivo (`namespace AguasPueblo.Datos;`), una clase por archivo y solo los `using` necesarios.
+No se cambia código que ya funciona si Gustavo no lo pide.
+
+### Validaciones comunes: clase `Validador` (Negocio)
+
+Clase estática que concentra las revisiones que antes se repetían en cada `...Negocio`. Cada método devuelve el valor ya limpio (sin espacios sobrantes) o lanza `NegocioException` con el mensaje que ve el usuario. Los mensajes los pasa quien llama, así cada módulo conserva su texto ("El nombre del proveedor es obligatorio.", etc.).
+
+| Método | Qué hace |
+|---|---|
+| `Vacio(texto)` | Texto vacío o solo espacios = `null`; si trae texto, lo devuelve con `Trim()`. |
+| `TextoObligatorio(valor, mensajeVacio, maximo, mensajeLargo)` | No puede quedar vacío ni pasar del largo máximo. Devuelve el texto limpio. |
+| `TextoOpcional(valor, maximo, mensajeLargo)` | Puede quedar vacío (devuelve `null`); si trae texto, no puede pasar del máximo. |
+| `CorreoObligatorio(valor, mensajeVacio)` | No vacío, de hasta 100 caracteres y con formato válido. |
+| `CorreoOpcional(valor)` | Puede quedar vacío; si trae texto se valida igual. |
+| `ValidarFormatoCorreo` (privado) | Revisa largo (100) y formato con `MailAddress.TryCreate`. |
+
+Usada en `ProveedorNegocio`, `CategoriaNegocio` y `UsuarioNegocio` (en `ValidarYLimpiar`). Lo que es propio de un módulo se queda en ese módulo (tipo de categoría, perfil de usuario, reglas de contraseña de 8 a 72 caracteres).
+
+**Falta agregar `Validador.Monto(texto, permitirCero)` antes de ingresos y egresos (semana 2).** Ya está diseñado: usa `decimal.TryParse(texto, out monto)`; mensajes "Ingrese el monto.", "El monto no es un número válido.", "El monto no puede ser negativo.", "El monto debe ser mayor que 0." (si `permitirCero` es falso, para ingresos y egresos; el presupuesto sí admite 0), "El monto no puede tener más de 2 decimales." (compara `decimal.Round(monto, 2)` con el monto) y "El monto es demasiado grande." (máximo 9999999999.99m, por la columna DECIMAL(12,2)).
+
+### Diseño visual y estilos comunes (hecho el 20 oct 2026)
+
+Paleta tomada del logo (azul índigo) y del tema del proyecto (agua). Todo vive en dos diccionarios de recursos de `AguasPueblo.WPF`:
+
+- **`Colores.xaml`**: solo pinceles (`SolidColorBrush`). `ColorMarino` #2A166F (índigo del logo, menú lateral), `ColorPrincipal` #00838F (botones y acentos), `ColorPrincipalOscuro` #006064, `ColorAcento` #00ACC1, `ColorAcentoClaro` #E0F7FA, `ColorSeleccion` #B2EBF2, `ColorFilaAlterna` #F1FAFB, `ColorFondo` #F4F7F9, `ColorTarjeta` #FFFFFF, `ColorBorde` #D5DEE3, `ColorTexto` #263238, `ColorTextoSuave` #607D8B, `ColorError` #C62828, `ColorExito` #2E7D32.
+- **`Estilos.xaml`**: se une a `Colores.xaml` por su cuenta (`MergedDictionaries`). Estilos con nombre: `EstiloBotonPrimario`, `EstiloBotonSecundario`, `EstiloBotonMenu`, `EstiloTitulo`, `EstiloSubtitulo`, `EstiloEncabezadoTabla`, `EstiloCeldaTabla`, `EstiloFilaTabla`. Estilos implícitos (se aplican solos a todos los controles de ese tipo): `TextBox`, `PasswordBox`, `ComboBox`, `GroupBox` (tarjeta con borde redondeado) y `DataGrid` (filas alternadas, encabezado oscuro, selección aqua).
+- **`App.xaml`** une solo `Estilos.xaml` en `Application.Resources`. Si se agrega otro diccionario, se une dentro de `Estilos.xaml` o en `App.xaml`, siempre **antes** de usarlo (con `StaticResource` el recurso debe estar definido antes).
+- **`Estilos.cs`** (clase estática): `Estilos.MostrarMensaje(TextBlock etiqueta, string mensaje, bool esError)` pone el texto en `lblMensaje` y su color con `SetResourceReference` (rojo `ColorError` o verde `ColorExito`). Los tres `.xaml.cs` de módulos lo usan desde su método `MostrarMensaje`.
+- **Logo:** `Imagenes/logo.png` (color) y `Imagenes/logo_blanco.png` (para fondo oscuro) dentro de `AguasPueblo.WPF`. **Acción de compilación = Recurso** (si queda en "Contenido" o "Ninguna" la imagen no aparece). Se referencian con `Source="/Imagenes/logo.png"`.
+- **Pantallas ya con el diseño:** `frmLogin` (fondo degradado índigo a aqua, tarjeta blanca con sombra y logo), `frmPrincipal` (menú lateral índigo de 230 px con logo blanco, barra superior blanca, el logo y "Bienvenido" se ocultan al abrir un módulo), `frmProveedores`, `frmCategorias` y `frmUsuarios`.
+
+Medidas que se usan en los módulos (para que todas se vean iguales): margen exterior `24,20`; filtros en un `StackPanel` sin tarjeta, controles de alto 34; `DataGrid` con `MinHeight` 180; formulario dentro de un `GroupBox` (tarjeta) con campos de alto 34 y botones de alto 34 con `Padding` 20,0; `lblMensaje` con `MinHeight` 24 y `FontWeight` SemiBold. **Receta para una pantalla nueva:** copiar `frmProveedores.xaml` y `.xaml.cs`, renombrar la clase y los controles, cambiar columnas del `DataGrid` y campos del formulario, y agregar el `case` en `AbrirModulo`.
+
+### Código existente en `main` (al 20 oct 2026)
+
+Ya está programado el inicio de sesión, la auditoría reutilizable, proveedores, categorías, el formulario principal, los usuarios, el `Validador` y el diseño visual. `frmProveedores`, `frmCategorias` y `frmUsuarios` sirven de modelo de estructura para todos los módulos (el estilo de escritura es el de la sección "Estilo de código"). Namespaces: `AguasPueblo.Entidades`, `AguasPueblo.Datos`, `AguasPueblo.Negocio`, `AguasPueblo.WPF`. Se usan namespaces de ámbito de archivo (`namespace AguasPueblo.Datos;`), una clase por archivo y solo los `using` necesarios.
 
 | Proyecto | Archivo | Qué hace |
 |---|---|---|
@@ -121,10 +161,15 @@ Ya está programado el inicio de sesión, la auditoría reutilizable, proveedore
 | Negocio | `AuditoriaNegocio.cs` | Registro de auditoría reutilizable (tarjeta 15): `Registrar(codigoUsuario, accion, modulo, codigoProyecto?)`. Los textos fijos están en `AuditoriaNegocio.Acciones` (inicio de sesión, crear/modificar/desactivar/reactivar usuario, categoría y proveedor, crear/modificar proyecto y subproyecto, asignar presupuesto, registrar/modificar ingreso y egreso, generar reporte) y `AuditoriaNegocio.Modulos` (Acceso, Usuarios, Categorias, Proveedores, Proyectos, Subproyectos, Presupuesto, Ingresos, Egresos, Reportes). Los textos van sin tildes y con un máximo de 50 caracteres. Las acciones de "Eliminar" no existen todavía (ver sección 9). |
 | Negocio | `OpcionMenu.cs` | Enum con las opciones del menú lateral: `Inicio`, `Ingresos`, `Egresos`, `Proyectos`, `Presupuestos`, `Reportes`, `Proveedores`, `Usuarios`, `Categorias`, `Auditoria`, `Configuracion`. |
 | Negocio | `Permisos.cs` | `PuedeVer(perfil, opcion)` dice qué opciones del menú ve cada perfil (tabla de la sección 5) y `PuedeGestionarUsuarios(perfil)` (solo el Gerente). La tarjeta 22 seguirá agregando aquí los demás permisos. |
-| Negocio | `UsuarioNegocio.cs` | `IniciarSesion` (ver el flujo más abajo), `Insertar`, `Modificar`, `CambiarEstado`, `Listar` y `ObtenerPorCodigo`. Contraseña mínimo 8 y máximo 72 caracteres; un usuario no puede desactivarse ni cambiarse el perfil a sí mismo. |
-| Negocio | `ProveedorNegocio.cs` | Validaciones de proveedores y permisos (Gerente y Contador), con auditoría. El único dato único es el RTN. |
-| Negocio | `CategoriaNegocio.cs` | Validaciones de categorías (nombre obligatorio de hasta 100 caracteres, tipo de `TiposCategoria`, descripción de hasta 255) y permisos (Gerente y Contador, vía `Permisos.PuedeVer(perfil, OpcionMenu.Categorias)`), con auditoría. El único dato único es el nombre. Al crear, la categoría nace `Activo`; el estado solo cambia con `CambiarEstado`. |
-| WPF | `App.xaml` | `StartupUri="frmLogin.xaml"`: la aplicación arranca en el login. |
+| Negocio | `Validador.cs` | Clase estática de validaciones repetidas (ver "Validaciones comunes" en esta sección). Falta agregarle `Monto` en la semana 2. |
+| Negocio | `UsuarioNegocio.cs` | `IniciarSesion` (ver el flujo más abajo), `Insertar`, `Modificar`, `CambiarEstado`, `Listar` y `ObtenerPorCodigo`. Usa `Validador` para nombre y correo. Contraseña mínimo 8 y máximo 72 caracteres; un usuario no puede desactivarse ni cambiarse el perfil a sí mismo. |
+| Negocio | `ProveedorNegocio.cs` | Validaciones de proveedores (con `Validador`) y permisos (Gerente y Contador), con auditoría. El único dato único es el RTN. |
+| Negocio | `CategoriaNegocio.cs` | Validaciones de categorías (nombre obligatorio de hasta 100 caracteres y descripción de hasta 255, con `Validador`; el tipo se compara con `TiposCategoria`) y permisos (Gerente y Contador, vía `Permisos.PuedeVer(perfil, OpcionMenu.Categorias)`), con auditoría. El único dato único es el nombre. Al crear, la categoría nace `Activo`; el estado solo cambia con `CambiarEstado`. |
+| WPF | `App.xaml` | `StartupUri="frmLogin.xaml"`: la aplicación arranca en el login. En `Application.Resources` une `Estilos.xaml`. |
+| WPF | `Colores.xaml` | Paleta de colores (pinceles con nombre). Único lugar donde se escriben colores. |
+| WPF | `Estilos.xaml` | Estilos de botones, cuadros de texto, listas desplegables, tarjetas (`GroupBox`), tablas (`DataGrid`) y títulos. Une `Colores.xaml`. |
+| WPF | `Estilos.cs` | `Estilos.MostrarMensaje(etiqueta, mensaje, esError)`: pone el texto y el color (error o éxito) de `lblMensaje`. |
+| WPF | `Imagenes/logo.png` y `Imagenes/logo_blanco.png` | Logos del sistema. Acción de compilación = Recurso. |
 | WPF | `frmLogin.xaml` y `.xaml.cs` | Ventana (`Window`) de inicio de sesión. Controles: `lblTitulo`, `lblSubtitulo`, `lblEmail`, `txtEmail`, `lblContrasena`, `pwdContrasena`, `lblMensaje` (muestra los errores), `btnIniciarSesion` (es el botón predeterminado, responde a Enter), dentro de `pnlPrincipal`. Tras un login correcto abre `frmPrincipal` y se cierra. |
 | WPF | `frmPrincipal.xaml` y `.xaml.cs` | Ventana (`Window`) principal. Menú lateral con un botón por módulo (cada uno con su `Tag` = nombre de `OpcionMenu`), barra superior con el título de la sección y el nombre y perfil del usuario, y `pnlContenido` (un `ContentControl`) donde se muestra el módulo activo. Cada perfil ve solo los botones que `Permisos.PuedeVer` le permite. `AbrirModulo` tiene un `case` por módulo ya construido (hoy: Inicio, Proveedores, Usuarios y Categorías); los demás muestran "Este módulo todavía no está disponible.". `btnCerrarSesion` llama a `Sesion.Cerrar()` y vuelve al login. Reemplazó a `MainWindow`, que ya no existe. |
 | WPF | `frmProveedores.xaml` y `.xaml.cs` | `UserControl` de proveedores: lista con filtros (texto y estado), formulario con radio buttons de estado, `lblMensaje`. Modelo a copiar para los demás módulos. |
@@ -157,8 +202,8 @@ Mensajes que ve el usuario según el error de datos (`NegocioException.Desde`): 
 
 1. **Entidades**: la clase con las mismas propiedades que las columnas de la tabla (nombres iguales). Los estados y perfiles se toman de `Estados` y `Perfiles`.
 2. **Datos**: `<Entidad>Datos`, un método por procedimiento almacenado. Se usa `SqlCommand` con `CommandType.StoredProcedure`, parámetros tipados (`comando.Parameters.Add("@Nombre", SqlDbType.VarChar, 100).Value = ...`, con `DBNull.Value` para los opcionales), `using` en conexión, comando y lector, y `catch (SqlException ex) { throw ManejadorErrores.Convertir(ex); }`. Los INSERT usan `ExecuteScalar` (devuelven el código nuevo); los UPDATE usan `ExecuteNonQuery` (devuelve filas cambiadas, 0 = el código no existe).
-3. **Negocio**: `<Entidad>Negocio`. Valida reglas y permisos por perfil (`Sesion.UsuarioActual.Perfil`, según la tabla de la sección 5), llama a Datos, captura `DatosException` y lanza `NegocioException.Desde(ex)`. Registra la auditoría con `AuditoriaNegocio.Registrar` usando los textos que ya existen en `Acciones` y `Modulos` (si falta alguno, se agrega ahí, nunca en otro lado). Consultar no se audita. La contraseña se convierte en hash aquí.
-4. **WPF**: `frm<Nombre>` como **`UserControl`** (ver la regla de pantallas en la sección 3), con controles con los prefijos de la tabla. Solo llama a clases de Negocio y muestra `ex.Message` de `NegocioException` (en `lblMensaje`). Nunca referencia `Datos` ni escribe SQL. Para que aparezca en el menú, se agrega un `case` en `AbrirModulo` de `frmPrincipal.xaml.cs`.
+3. **Negocio**: `<Entidad>Negocio`. Valida reglas con `Validador` (texto, correo; monto en la semana 2) y permisos por perfil (`Sesion.UsuarioActual.Perfil`, según la tabla de la sección 5), llama a Datos, captura `DatosException` y lanza `NegocioException.Desde(ex)`. Registra la auditoría con `AuditoriaNegocio.Registrar` usando los textos que ya existen en `Acciones` y `Modulos` (si falta alguno, se agrega ahí, nunca en otro lado). Consultar no se audita. La contraseña se convierte en hash aquí.
+4. **WPF**: `frm<Nombre>` como **`UserControl`** (ver la regla de pantallas en la sección 3), con controles con los prefijos de la tabla. Solo llama a clases de Negocio y muestra `ex.Message` de `NegocioException` (en `lblMensaje`, con `Estilos.MostrarMensaje`). Nunca referencia `Datos` ni escribe SQL. La pantalla se copia de `frmProveedores`. Para que aparezca en el menú, se agrega un `case` en `AbrirModulo` de `frmPrincipal.xaml.cs`.
 
 ## 4. Base de datos
 
@@ -367,7 +412,7 @@ Todo el proyecto (CU-01 a CU-29) se entrega en tres semanas. Kanban con columnas
 | 12 CU-04 y CU-05 Desactivar y consultar usuarios | Lizzy |
 | QA semana 1 | Gustavo |
 
-(Las tarjetas 4, 5, 6, 11, 12, 13, 14 y 15 las programó Gustavo; la 14 junto con Claude, rehecha desde cero. Ver sección 9. Al 19 oct todas están en **Hecho** en Trello, menos la 7 y la 8.)
+(Las tarjetas 4, 5, 6, 7, 11, 12, 13, 14 y 15 las programó Gustavo; la 14 junto con Claude, rehecha desde cero. Ver sección 9. **Al 20 oct toda la semana 1 está en Hecho en Trello, incluidas la 7 y la 8 (QA).**)
 
 **Semana 2 (19 - 25 oct): proyectos, presupuesto, ingresos y egresos**
 
@@ -468,47 +513,48 @@ Si se guarda `Admin2026*` en texto normal, el login siempre dirá "Correo o cont
 
 Pruebas del login (casos de QA): campos vacíos, contraseña incorrecta, correo inexistente, usuario inactivo (`EXEC Usuarios_CambiarEstado 1, 'Inactivo'` y luego volver a `'Activo'`), inicio correcto (debe abrir la ventana principal con el menú lateral y el nombre y perfil arriba a la derecha, y dejar una fila con "Inicio de sesion" y "Acceso" en `SELECT * FROM Auditoria;`) y servidor mal escrito en `App.config` (mensaje de que no se pudo conectar).
 
-## 9. Estado del avance y pendientes (al 19 oct 2026)
+## 9. Estado del avance y pendientes (al 20 oct 2026)
 
-Estado de las tarjetas de la semana 1. En Trello las tarjetas de esta tabla están en **Hecho**, con sus casillas de "Criterios de aceptación" marcadas (se hizo el 19 oct), excepto la 7 y la 8:
+### Semana 1: completa
+
+Todas las tarjetas están en **Hecho** en Trello, con sus criterios de aceptación marcados. La QA de la semana 1 (tarjeta 8) la hizo Gustavo y la marcó como hecha.
 
 | Tarjeta | Estado |
 |---|---|
-| 1, 2, 9 (Jari) | Scripts entregados (`Aguas_para_el_Pueblo_v3.sql`, `Procedimientos_Semana1.sql`). Gustavo los ejecutó en su base sin errores y también trabaja en la base de datos. Falta que Jari lo reporte formalmente. |
-| 3 Estructura de la solución y estándares | Hecha por Gustavo. En main. |
-| 4 Capa de datos: conexión | Hecha por Gustavo (estaba asignada a Daniel). En main. |
-| 5 CU-01 Iniciar sesión | Hecha por Gustavo (estaba asignada a Daniel). En main. |
-| 6 Formulario principal y menú por rol | Hecha por Gustavo (estaba asignada a Yohaly). En main. |
-| 11 y 12 Usuarios (CU-02 a CU-05) | Hechas por Gustavo (estaban asignadas a Lizzy). En main. |
-| 13 CU-14 Gestionar proveedores | Hecha por Gustavo (estaba asignada a Yohaly). En main. |
-| 14 CU-15 Gestionar categorías | Hecha por Gustavo con Claude (estaba asignada a Daniel). La versión de Daniel **no se unió a `main`**: su Pull Request tenía conflictos y modificaba procedimientos de la base que no hacía falta tocar (se probó en SQL Server que `Categoria_Insertar` y los demás funcionan tal como estaban). Se rehízo desde cero con el patrón de proveedores. Su rama de GitHub (probablemente `CU-15-categorias`) queda sin usar; la nueva se llamó `tarjeta-14-categorias`. Daniel debe cerrar su Pull Request sin unirlo. |
-| 15 Registro de auditoría reutilizable | Hecha por Gustavo. En main, con los textos de todos los módulos (excepto "Eliminar"). |
-| 7 Plantilla de diseño y validaciones reutilizables | **Sin hacer.** Sigue en "En progreso". Faltan dos cosas: (a) una sola clase `Validador` en `Negocio` con texto obligatorio, largo máximo, correo válido y monto numérico no negativo, que reemplace los `Vacio()` y las revisiones que hoy se repiten en cada `...Negocio`; conviene hacerla **antes de ingresos y egresos**, donde aparecen los montos; (b) el estilo común de pantallas (colores, fuentes, botones) en un `ResourceDictionary` o en `App.xaml`, que se deja para el final. |
-| 8 QA – Revisión de la semana 1 | Pendiente. Sigue en Backlog. |
+| 1, 2, 9 (Jari) | Scripts entregados (`Aguas_para_el_Pueblo_v3.sql`, `Procedimientos_Semana1.sql`). Gustavo los ejecutó en su base sin errores y también trabaja en la base de datos. |
+| 3, 4, 5, 6, 11, 12, 13, 15 | Hechas por Gustavo (varias estaban asignadas a Daniel, Yohaly y Lizzy). En main. |
+| 14 CU-15 Gestionar categorías | Hecha por Gustavo con Claude (estaba asignada a Daniel). La versión de Daniel **no se unió a `main`** (conflictos y cambios innecesarios a procedimientos); se rehízo con el patrón de proveedores. Daniel debe cerrar su Pull Request sin unirlo. |
+| 7 Plantilla de diseño y validaciones | Hecha por Gustavo con Claude: `Validador` (subido a `main`), `Estilos.cs`, `Colores.xaml`, `Estilos.xaml`, logo y rediseño de las cinco pantallas. Rama de trabajo del diseño: `tarjeta-7-diseno`. |
+| 8 QA semana 1 | Hecha por Gustavo. |
 
-Pasar una tarjeta a Hecho en Trello **no significa que la QA formal esté hecha**: faltan los casos de prueba de las tarjetas 3, 4, 5, 6, 11, 12, 13, 14 y 15, que pasa Gustavo.
+Otros trabajos hechos fuera del plan original (20 oct): reescritura de todo `main` al estilo simple; tabla de evaluación de participantes (4 criterios de 25 puntos = 100: cooperación, responsabilidad, iniciativa y participación; un Word con una fila por integrante); y la guía de código por capas para que Gustavo pueda explicar cada archivo (`Guia_de_codigo.docx`).
 
-Pendientes:
+### Semana 2 (19 - 25 oct): todavía no empieza
 
-- **Reescribir al estilo simple todo lo que ya está en `main`** (decisión de Gustavo del 19 oct; ver "Estilo de código" en la sección 3). Aún no se ha entregado ningún código de esto. Archivos: `ManejadorErrores`, `Conexion`, `UsuarioDatos`, `ProveedorDatos`, `CategoriaDatos`, `AuditoriaDatos`, `UsuarioNegocio`, `ProveedorNegocio`, `CategoriaNegocio`, `AuditoriaNegocio`, `Permisos`, `Sesion`, `NegocioException` y las pantallas `frmLogin`, `frmPrincipal`, `frmProveedores`, `frmCategorias` y `frmUsuarios`. Debe hacerse en una rama aparte (por ejemplo `refactor-estilo-simple`), por módulos, sin cambiar el comportamiento, y volver a probar login, usuarios, proveedores y categorías con los tres perfiles al terminar.
-- **Tarjeta 7:** clase `Validador` (antes de ingresos y egresos) y estilo común de pantallas (al final).
-- Subir este `CONTEXTO.md` al repositorio y avisar al grupo que hagan Pull de `main`.
-- Avisar a Daniel que su Pull Request de categorías se cierra sin unir y que las categorías ya están hechas. Avisar a Yohaly que las tarjetas 6 y 13 ya las hizo Gustavo, y a Lizzy que las 11 y 12 también; Yohaly y Lizzy quedan con carga libre para la semana 2.
-- Corregir en Trello las descripciones de las tarjetas 4, 5, 14 y 15, que todavía dicen cosas que ya cambiaron (responsable, "falta agregar los textos"), y el nombre de la tarjeta 1 (todavía dice `Aguas_para_el_Pueblo`; el nombre oficial es `Aguas_para_el_Pueblo2`).
-- Decisiones:
-  - **"Eliminar" (CU-09, CU-13, CU-21, CU-23):** para **ingresos y egresos** (CU-09 y CU-13) Gustavo aceptó **anular (cambiar el estado), no borrar de verdad**, para no perder el rastro contable. Consecuencia: las tablas `Ingresos` y `Egresos` **no tienen columna `Estado`** hoy; hay que agregarla en una versión nueva del script de la base (v4) avisando a Jari, y los listados y cálculos deben excluir lo anulado. Falta decidir lo mismo para subproyectos (CU-21) y proyectos (CU-23). Jari necesita la respuesta antes de las tarjetas 17 y 24. También faltan las acciones de auditoría de eliminar/anular en `AuditoriaNegocio.Acciones`.
-  - **Pantalla de Configuración:** sin responsable ni procedimientos (`Configuracion_Obtener` y `Configuracion_Actualizar`). Ya aparece en el menú (solo el Gerente; pendiente de confirmar).
-  - **Administrador en ingresos y egresos:** confirmar que no los consulta (CU-08 y CU-12 son "-" en la tabla).
-- Mejora pequeña pendiente: `ManejadorErrores` solo traduce los errores 2627, 2601 y los de conexión. Una violación de `CHECK` (547) llega como "Ocurrió un error inesperado" y esconde la causa real (ver sección 12).
-- Procedimientos que faltan: `Detalle_Proyecto` (agregar un usuario a un proyecto y listar los usuarios de un proyecto, tarjeta 17), `Configuracion` y los de las tarjetas 17, 18 y 24 de la semana 2.
+Tarjetas en la sección 6. Orden recomendado: (1) resolver las decisiones de "eliminar" con Jari; (2) agregar `Validador.Monto`; (3) proyectos y subproyectos (17, 19, 20), presupuesto (18, 21), ingresos y egresos (24, 25, 26); (4) tarjeta 22 (permisos). Cada módulo sigue el patrón de la sección 3 y se copia de `frmProveedores`.
+
+Decisiones que bloquean a Jari (necesita respuesta antes de las tarjetas 17 y 24):
+
+- **"Eliminar" (CU-09, CU-13, CU-21, CU-23):** para **ingresos y egresos** Gustavo aceptó **anular (cambiar el estado), no borrar de verdad**, para no perder el rastro contable. Consecuencia: `Ingresos` y `Egresos` **no tienen columna `Estado`** hoy; hay que agregarla en una versión nueva del script de la base (v4) avisando a Jari, y los listados y cálculos deben excluir lo anulado. Falta decidir lo mismo para subproyectos (CU-21) y proyectos (CU-23). También faltan las acciones de auditoría de eliminar/anular en `AuditoriaNegocio.Acciones`.
+- **Administrador en ingresos y egresos:** confirmar que no los consulta (CU-08 y CU-12 son "-" en la tabla de la sección 5).
+- **Pantalla de Configuración:** sin responsable ni procedimientos (`Configuracion_Obtener` y `Configuracion_Actualizar`). Ya aparece en el menú (solo el Gerente; pendiente de confirmar).
+
+### Pendientes que siguen vigentes
+
+- Subir este `CONTEXTO.md` al repositorio y avisar al grupo que hagan Pull de `main`. Avisar a Daniel, Yohaly y Lizzy que `main` ya tiene el diseño nuevo y que para cada pantalla nueva se copia `frmProveedores`.
+- Avisar a Daniel que su Pull Request de categorías se cierra sin unir. Avisar a Yohaly y a Lizzy que sus tarjetas de la semana 1 ya las hizo Gustavo; quedan con carga libre para la semana 2.
+- Corregir en Trello las descripciones de las tarjetas 4, 5, 14 y 15 (responsable y textos viejos) y el nombre de la tarjeta 1 (el nombre oficial es `Aguas_para_el_Pueblo2`).
+- Mejora pequeña: `ManejadorErrores` solo traduce los errores 2627, 2601 y los de conexión. Una violación de `CHECK` (547) llega como "Ocurrió un error inesperado" y esconde la causa real (ver sección 12).
+- Procedimientos que faltan: `Detalle_Proyecto` (agregar un usuario a un proyecto y listar los usuarios de un proyecto, tarjeta 17), `Configuracion` y los de las tarjetas 17, 18 y 24.
 - Tarjeta 22 (permisos): ampliar `Permisos` con los permisos por caso de uso y hacer que los módulos lo usen (hoy `ProveedorNegocio`, `CategoriaNegocio` y `UsuarioNegocio` validan por su cuenta).
 - Antes de la entrega final: eliminar los usuarios de prueba y crear el primer Gerente real.
 - Actualizar los paquetes NuGet para quitar las advertencias `NU1902` y `NU1903`.
+- Opcional: quitar `using System.Windows.Media;` de los `.xaml.cs` de los módulos si ya no se usa (quedó de cuando cada pantalla pintaba su mensaje).
 - Opcional: activar la protección de la rama `main` si el plan de GitHub lo permite.
 
 ## 10. Cómo arrancar un chat nuevo con Claude
 
-Adjuntar o pegar este `CONTEXTO.md` y decir, por ejemplo: "Lee `CONTEXTO.md`. Hoy toca la clase `Validador` (tarjeta 7)" o "Hoy empezamos la semana 2". Claude debe seguir las reglas de las secciones 3, 4, 5 y 7, programar con el patrón y el estilo de código de la sección 3, y leer las secciones 11 y 12. Si el trabajo toca la base de datos, adjuntar también los scripts de `BaseDeDatos/` (Claude no ve el repositorio por sí solo). Si el trabajo es continuar un módulo, adjuntar también los archivos que se van a modificar (Claude no ve el repositorio y no debe adivinar el contenido).
+Adjuntar o pegar este `CONTEXTO.md` y decir, por ejemplo: "Lee `CONTEXTO.md`. Hoy empezamos la semana 2" o "Hoy toca la tarjeta 19 (proyectos)". Claude debe seguir las reglas de las secciones 3, 4, 5 y 7, programar con el patrón y el estilo de código de la sección 3 (usando `Validador` y copiando `frmProveedores` para las pantallas), y leer las secciones 11 y 12. Si el trabajo toca la base de datos, adjuntar también los scripts de `BaseDeDatos/` (Claude no ve el repositorio por sí solo). Si el trabajo es continuar un módulo o depende de archivos existentes (por ejemplo `AuditoriaNegocio.cs`, `Permisos.cs`, `Validador.cs`), adjuntar esos archivos (Claude no debe adivinar el contenido). Si se pide una pantalla nueva, adjuntar `frmProveedores.xaml` y `.xaml.cs` como modelo.
 
 ## 11. Notas para Claude sobre cómo trabajar con Gustavo
 
@@ -519,28 +565,31 @@ Adjuntar o pegar este `CONTEXTO.md` y decir, por ejemplo: "Lee `CONTEXTO.md`. Ho
 - Claude no puede compilar C# en su entorno ni ve el repositorio. El código se comprueba al compilar en Visual Studio (Ctrl+Mayús+B); si falla, Gustavo pega el error (el primero de la lista) y se corrige. Si hace falta ver un archivo existente, pedírselo en lugar de adivinar.
 - Respetar los estándares de la sección 3 (nombres en español sin tildes ni ñ, prefijos de controles, estados en `Estados`, textos de auditoría en un solo lugar, módulos como `UserControl`). En los textos que ve el usuario sí van tildes y eñes.
 - **Escribir todo el código nuevo en el estilo simple de la sección 3** (una variable por paso, `if/else`, `new` con asignaciones línea por línea; sin `?:`, `??`, `as`, lambdas ni LINQ), aunque salga más largo. Si Gustavo pregunta por una construcción "rara", explicarla con un ejemplo corto antes de seguir.
-- No cambiar código que ya funciona si Gustavo no lo pidió. La reescritura de `main` al estilo simple sí está pedida (sección 9); se hace por módulos, en rama aparte y sin cambiar el comportamiento.
+- **Claude no puede compilar WPF ni C#.** Con XAML nuevo, comprobar a mano que cada `x:Name` coincida con el `.xaml.cs`, que cada recurso (`StaticResource`) exista en `Colores.xaml` o `Estilos.xaml`, y que cada evento tenga su método. Gustavo compila y pega el primer error.
+- Nada de lógica de validación nueva dentro de una pantalla: va en `Validador` o en el `...Negocio`.
+- No cambiar código que ya funciona si Gustavo no lo pidió. Todo `main` ya está en el estilo simple; los cambios nuevos se hacen en rama aparte.
+- Para preguntas de comprensión, existe la guía por capas (`Guia_de_codigo.docx`): si Gustavo pide explicar una instrucción, remitirse a ella y ampliar con un ejemplo.
 - Cuando Gustavo pregunte por el uso de IA en el proyecto, responder con honestidad (sección 12, punto 8).
 - Gustavo es QA: al terminar un módulo conviene darle una tabla de casos de prueba con el resultado esperado.
 - Para cualquier dato de la base, usar solo procedimientos almacenados; si falta uno, proponerlo como procedimiento nuevo en el archivo de la semana que corresponda.
 - No subir al repositorio contraseñas ni cadenas de conexión reales. Los hashes y usuarios de prueba son solo para uso local.
 - No inventar permisos: los permisos por perfil están en la sección 5. Lo que no esté ahí se pregunta a Gustavo.
-- Decisiones ya tomadas que no hay que volver a discutir: base `Aguas_para_el_Pueblo2`; .NET 10 con Visual Studio 2026; contraseñas con BCrypt generadas en Negocio; estados como texto con `CHECK` y radio buttons; sin consultas SQL en el código; sin tabla de inicios de sesión (se usa `Auditoria`); `Configuracion` con una sola fila y solo `UPDATE`; menú lateral con los módulos dentro de la ventana principal (los módulos son `UserControl`, solo `frmLogin` y `frmPrincipal` son `Window`); el Gerente es el único que gestiona usuarios; el primer usuario real es un Gerente; el diseño visual se deja para el final; categorías y proveedores no los ve el Administrador; "eliminar" ingreso o egreso significa anular (cambiar el estado), no borrar; el código nuevo (y, más adelante, el existente) se escribe en el estilo simple de la sección 3.
+- Decisiones ya tomadas que no hay que volver a discutir: base `Aguas_para_el_Pueblo2`; .NET 10 con Visual Studio 2026; contraseñas con BCrypt generadas en Negocio; estados como texto con `CHECK` y radio buttons; sin consultas SQL en el código; sin tabla de inicios de sesión (se usa `Auditoria`); `Configuracion` con una sola fila y solo `UPDATE`; menú lateral con los módulos dentro de la ventana principal (los módulos son `UserControl`, solo `frmLogin` y `frmPrincipal` son `Window`); el Gerente es el único que gestiona usuarios; el primer usuario real es un Gerente; categorías y proveedores no los ve el Administrador; "eliminar" ingreso o egreso significa anular (cambiar el estado), no borrar; todo el código está en el estilo simple de la sección 3; el diseño visual (paleta azul agua con índigo del logo) ya está hecho y no se cambia sin que Gustavo lo pida; las validaciones repetidas van en `Validador`.
 
 ## 12. Lo que habría ayudado saber desde el principio, y lo que ya no hace falta
 
-Escrito por Claude el 19 oct 2026, después de tres semanas de trabajo con Gustavo, para que el siguiente chat no repita los tropiezos.
+Escrito por Claude el 19 oct 2026 y actualizado el 20 oct 2026, para que el siguiente chat no repita los tropiezos.
 
 ### Lo que faltaba y habría ahorrado tiempo
 
 1. **Las firmas exactas de los procedimientos almacenados** (nombres de parámetros, tipos, valores por defecto y columnas que devuelven). Sin eso la capa de datos se escribe a ciegas. Hoy solo están documentadas las de `Categoria` (sección 4). Para cualquier otro módulo, pedir o adjuntar el `Procedimientos_SemanaN.sql`; no adivinar. Conviene agregar al archivo la tabla de firmas de `Usuarios`, `Proveedores` y `Auditoria`.
 2. **Los archivos de los que depende cada módulo nuevo**, sobre todo `AuditoriaNegocio.cs`, `NegocioException.cs`, `ManejadorErrores.cs` y `Permisos.cs`. Claude no ve el repositorio: se pregunta qué hay en lugar de suponerlo. Lo que se suponió mal (permisos, textos de auditoría) costó correcciones.
-3. **Lo que se vio en clase.** El equipo conoce `if/else`, `switch`, ciclos y variables; no `?:`, `??`, `as`, lambdas ni LINQ. Gustavo lo notó y por eso existe la regla de estilo de la sección 3. Desde el primer archivo hay que escribir en ese estilo.
+3. **Lo que se vio en clase.** El equipo conoce `if/else`, `switch`, ciclos y variables; no `?:`, `??`, `as`, lambdas ni LINQ. Gustavo lo notó y por eso existe la regla de estilo de la sección 3 y se reescribió todo `main`. Desde el primer archivo hay que escribir en ese estilo. Gustavo también tiene código de un proyecto anterior de la clase (un sistema de hotel en WinForms con DataSet y TableAdapter): **WPF no usa eso** y aquí no hay SQL en el código, así que no se reutiliza tal cual; lo que sí se aprovecha es la idea de `SqlConnection`/`SqlCommand`, que es lo que usa la capa de Datos.
 4. **Quién programa de verdad.** El plan de la sección 6 asigna tarjetas a cuatro personas, pero casi todo lo de la semana 1 lo programó Gustavo (con Claude). Se pidió a Daniel la tarjeta 14 y su versión no sirvió. Antes de armar tareas para otros, preguntar a Gustavo quién las va a hacer y cómo les fue con las anteriores.
 5. **Gustavo también trabaja en la base de datos**, aunque en el plan figure Jari. Por eso él prueba los procedimientos en SQL Server Management Studio. Cuando algo falla, primero se prueba el procedimiento solo en SSMS (así se demostró que los de categorías estaban bien) y después se revisa el C#.
 6. **Claude puede leer y actualizar el Trello del proyecto** si el conector de Trello está activo (tablero https://trello.com/b/8qMdvsbP). Se usó el 19 oct para mover las tarjetas a Hecho y marcar las casillas. Cada tarjeta tiene una lista "Criterios de aceptación" que sirve como casos de QA.
 7. **Cómo trabaja Gustavo en la práctica:** pega los archivos completos en el chat y manda capturas de pantalla de los errores; quiere el código **en el chat**, no como archivo adjunto; pregunta el porqué de lo que no entiende (el `throw`, `private readonly`, las clases hijas) y le sirve una explicación con ejemplo. Le molesta que se cambie código que ya funciona sin necesidad.
-8. **Gustavo preguntó si se nota el uso de IA en el proyecto.** La respuesta que se le dio: sí puede notarse (comentarios muy uniformes, construcciones que no vieron en clase, orden poco habitual en un grupo); lo más importante es revisar el reglamento de la materia sobre el uso de IA, poder explicar cada archivo con sus palabras y mostrar su trabajo real (QA, revisión de Pull Requests, decisiones de permisos). Claude no ayuda a ocultar el uso de IA; sí ayuda a que Gustavo entienda el código (resúmenes por capa, preguntas de práctica, versiones más simples). Si piden ayuda con eso, ofrecerlo.
+8. **Uso de IA en el proyecto.** Gustavo ha preguntado si se nota. La respuesta que se le dio, y que se mantiene: sí puede notarse (comentarios muy uniformes, construcciones que no vieron en clase, orden poco habitual en un grupo); lo más importante es revisar el reglamento de la materia sobre el uso de IA, poder explicar cada archivo con sus palabras y mostrar su trabajo real (QA, revisión de Pull Requests, decisiones de permisos). Claude no ayuda a ocultar el uso de IA; sí ayuda a que Gustavo entienda el código (por eso existe `Guia_de_codigo.docx`, y se pueden hacer preguntas de práctica o recorridos de un caso completo). Un compañero comentó que a otro grupo le preguntaron el porcentaje de IA que usaron. **Criterios de la catedrática** (según lo que escuchó Gustavo de otro grupo): estructura en capas como se definió, código fácil de entender, estandarización, clases para validaciones que se repiten y todas las consultas en clases. El proyecto los cumple: capas WPF -> Negocio -> Datos -> Entidades, estilo simple, estándares de la sección 3, `Validador`, y consultas solo en `...Datos` mediante procedimientos almacenados. Se podían hacer cambios hasta que revisaran la semana 1.
 9. **La fecha y la hora importan.** El proyecto tiene fechas fijas (12 oct - 1 nov). Preguntar o consultar la fecha actual antes de decir "esta semana".
 
 ### Errores que ya ocurrieron (para no repetirlos)
@@ -551,11 +600,18 @@ Escrito por Claude el 19 oct 2026, después de tres semanas de trabajo con Gusta
 - **Error confundido de nombre de archivo:** se leyó "Proveedeores" como un problema de código y era un error de lectura de Claude. Mirar el mensaje de error completo y con calma antes de proponer causas.
 - **Categorías de Daniel:** el procedimiento estaba bien. La causa más probable era que el C# mandaba un `Tipo` o un `Estado` fuera de los valores del `CHECK`, y como `ManejadorErrores` no traduce el error 547 la pantalla solo decía "Ocurrió un error inesperado". Moraleja: antes de modificar un procedimiento, probarlo en SSMS con datos válidos; y cuando salga un error genérico, mirar la `InnerException`.
 - **Windows y UserControl:** si el XAML dice `<UserControl>` y el `.cs` dice `: Window` (o al revés) sale CS0263. Ocurrió una vez, pero la causa real eran archivos generados viejos; se arregló recompilando.
+- **Push directo a `main`:** el 19-20 oct Gustavo subió `Validador` directo a `main` (ya probado) en vez de por rama. Como funcionaba, se dejó. Si pasa con algo sin probar: **Revert** del commit desde Visual Studio (no `force push`), rehacer en rama y abrir Pull Request. Un Pull Request de una rama idéntica a `main` sale vacío.
+- **Carpeta de imágenes invisible / acción de compilación:** el logo no se veía hasta poner *Acción de compilación = Recurso* (Explorador de soluciones > clic en el archivo > F4 > Propiedades de Visual Studio; no confundir con *Propiedades* de Windows). Si la carpeta no aparece: *Mostrar todos los archivos* y *Incluir en el proyecto*. Las imágenes se agregan **antes** de abrir el XAML que las usa.
+- **Estilos que no se encuentran:** `StaticResource` falla si el recurso se define después de usarse. Por eso `Estilos.xaml` une `Colores.xaml` él mismo y `App.xaml` solo une `Estilos.xaml`. Para colores que cambian en tiempo de ejecución (mensaje de error/éxito) se usa `SetResourceReference`.
+- **Controles demasiado altos y texto pegado arriba en la tabla:** la primera versión del diseño dejó los campos de 48 px y las celdas del `DataGrid` sin centrar. Se corrigió con campos de alto 34, `GroupBox` con menos relleno y una plantilla propia de celda (`EstiloCeldaTabla`). Mantener esas medidas en pantallas nuevas.
+- **Descargar un documento de Claude Docs falló** para Gustavo: los documentos de entrega se mandan como archivo `.docx` o `.md`.
 
 ### Lo que ya no hace falta (se puede borrar o ignorar)
 
-- `TARJETA_14_CATEGORIAS_DANIEL.md` (el documento para que la IA de Daniel programara categorías): ya no se usa, porque categorías se hizo aparte. Solo vale la pena conservar su tabla de casos de prueba de categorías, que se usó para la QA.
+- `TARJETA_14_CATEGORIAS_DANIEL.md` (el documento para que la IA de Daniel programara categorías): ya no se usa. Solo vale la pena conservar su tabla de casos de prueba de categorías.
 - Cualquier mención a `MainWindow`: ya no existe; lo reemplazó `frmPrincipal`.
-- El paso "revisar la tarjeta 14 de Daniel antes de unirla": desapareció junto con esa rama.
-- Las instrucciones para que Daniel actualice su rama y resuelva `MainWindow.xaml.cs`: ya no aplican a esa tarjeta. La regla general de la sección 7 (quien abre el Pull Request lo mantiene al día con `main`) sigue valiendo para todos.
-- El ejemplo de "Hoy toca revisar la tarjeta 14 de Daniel" del arranque de chat (reemplazado en la sección 10).
+- La nota de "reescribir `main` al estilo simple" y "el diseño visual se deja para el final": ambas están hechas.
+- La tarjeta 7 "sin hacer" y la tarjeta 8 "pendiente": ya están en Hecho.
+- El paso "revisar la tarjeta 14 de Daniel antes de unirla" y las instrucciones para que Daniel actualice su rama: ya no aplican. La regla general de la sección 7 (quien abre el Pull Request lo mantiene al día con `main`) sigue valiendo para todos.
+- El método `Vacio()` privado y la revisión de correo repetida en cada `...Negocio`: ahora están en `Validador`.
+
