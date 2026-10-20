@@ -1,4 +1,5 @@
-﻿using System.Net.Mail;
+﻿using System;
+using System.Net.Mail;
 
 namespace AguasPueblo.Negocio;
 
@@ -80,6 +81,7 @@ public static class Validador
     }
 
     // Revisa el largo y el formato de un correo que ya trae texto.
+    // Si el formato es malo, MailAddress lanza FormatException y se convierte en mensaje claro.
     private static void ValidarFormatoCorreo(string correo)
     {
         if (correo.Length > 100)
@@ -87,9 +89,11 @@ public static class Validador
             throw new NegocioException("El correo no puede tener más de 100 caracteres.");
         }
 
-        MailAddress? direccion;
-        bool formatoValido = MailAddress.TryCreate(correo, out direccion);
-        if (!formatoValido)
+        try
+        {
+            MailAddress direccion = new MailAddress(correo);
+        }
+        catch (FormatException)
         {
             throw new NegocioException("El correo electrónico no tiene un formato válido.");
         }
