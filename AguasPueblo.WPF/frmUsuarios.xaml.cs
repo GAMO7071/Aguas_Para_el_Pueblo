@@ -111,16 +111,7 @@ public partial class frmUsuarios : UserControl
     // Muestra el mensaje en rojo si es error y en verde si salió bien.
     private void MostrarMensaje(string mensaje, bool esError)
     {
-        if (esError)
-        {
-            lblMensaje.Foreground = new SolidColorBrush(Color.FromRgb(0xC6, 0x28, 0x28));
-        }
-        else
-        {
-            lblMensaje.Foreground = new SolidColorBrush(Color.FromRgb(0x2E, 0x7D, 0x32));
-        }
-
-        lblMensaje.Text = mensaje;
+        Estilos.MostrarMensaje(lblMensaje, mensaje, esError);
     }
 
     private void btnBuscar_Click(object sender, RoutedEventArgs e)
