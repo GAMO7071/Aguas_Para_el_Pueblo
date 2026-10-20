@@ -1,0 +1,28 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Colores de Agua para el Pueblo. Para cambiar un tono de toda la aplicación, se cambia aquí. -->
+
+    <!-- Marca (el índigo del logo) -->
+    <SolidColorBrush x:Key="ColorMarino" Color="#2A166F"/>
+
+    <!-- Azul agua -->
+    <SolidColorBrush x:Key="ColorPrincipal" Color="#00838F"/>
+    <SolidColorBrush x:Key="ColorPrincipalOscuro" Color="#006064"/>
+    <SolidColorBrush x:Key="ColorAcento" Color="#00ACC1"/>
+    <SolidColorBrush x:Key="ColorAcentoClaro" Color="#E0F7FA"/>
+    <SolidColorBrush x:Key="ColorSeleccion" Color="#B2EBF2"/>
+    <SolidColorBrush x:Key="ColorFilaAlterna" Color="#F1FAFB"/>
+
+    <!-- Grises y blancos -->
+    <SolidColorBrush x:Key="ColorFondo" Color="#F4F7F9"/>
+    <SolidColorBrush x:Key="ColorTarjeta" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="ColorBorde" Color="#D5DEE3"/>
+    <SolidColorBrush x:Key="ColorTexto" Color="#263238"/>
+    <SolidColorBrush x:Key="ColorTextoSuave" Color="#607D8B"/>
+
+    <!-- Mensajes -->
+    <SolidColorBrush x:Key="ColorError" Color="#C62828"/>
+    <SolidColorBrush x:Key="ColorExito" Color="#2E7D32"/>
+
+</ResourceDictionary>

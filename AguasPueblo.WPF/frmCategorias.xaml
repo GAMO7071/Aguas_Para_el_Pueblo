@@ -1,7 +1,8 @@
 ﻿<UserControl x:Class="AguasPueblo.WPF.frmCategorias"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid x:Name="pnlPrincipal" Margin="16">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             TextElement.Foreground="{StaticResource ColorTexto}">
+    <Grid x:Name="pnlPrincipal" Margin="24,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -9,34 +10,42 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <StackPanel x:Name="pnlFiltros" Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+        <!-- Filtros -->
+        <StackPanel x:Name="pnlFiltros" Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
             <TextBlock x:Name="lblBuscar" Text="Buscar (nombre):"
                        VerticalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBox x:Name="txtBuscar" Width="200" Padding="4" Margin="0,0,12,0"/>
+            <TextBox x:Name="txtBuscar" Width="200" Height="34"
+                     VerticalAlignment="Center" Margin="0,0,16,0"/>
             <TextBlock x:Name="lblFiltroTipo" Text="Tipo:"
                        VerticalAlignment="Center" Margin="0,0,8,0"/>
-            <ComboBox x:Name="cmbFiltroTipo" Width="110" Margin="0,0,12,0"/>
+            <ComboBox x:Name="cmbFiltroTipo" Width="110" Height="34"
+                      VerticalAlignment="Center" Margin="0,0,16,0"/>
             <TextBlock x:Name="lblFiltroEstado" Text="Estado:"
                        VerticalAlignment="Center" Margin="0,0,8,0"/>
-            <ComboBox x:Name="cmbFiltroEstado" Width="100" Margin="0,0,12,0"/>
-            <Button x:Name="btnBuscar" Content="Buscar" Padding="16,4" Click="btnBuscar_Click"/>
+            <ComboBox x:Name="cmbFiltroEstado" Width="110" Height="34"
+                      VerticalAlignment="Center" Margin="0,0,16,0"/>
+            <Button x:Name="btnBuscar" Content="Buscar" Height="34" Padding="20,0"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource EstiloBotonPrimario}" Click="btnBuscar_Click"/>
         </StackPanel>
 
-        <DataGrid x:Name="dgvCategorias" Grid.Row="1"
+        <!-- Lista -->
+        <DataGrid x:Name="dgvCategorias" Grid.Row="1" MinHeight="180"
                   AutoGenerateColumns="False" IsReadOnly="True"
                   SelectionMode="Single" SelectionUnit="FullRow"
                   CanUserAddRows="False" Margin="0,0,0,12"
                   SelectionChanged="dgvCategorias_SelectionChanged">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Código" Binding="{Binding CodigoCategoria}" Width="70"/>
+                <DataGridTextColumn Header="Código" Binding="{Binding CodigoCategoria}" Width="80"/>
                 <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="*"/>
-                <DataGridTextColumn Header="Tipo" Binding="{Binding Tipo}" Width="100"/>
-                <DataGridTextColumn Header="Descripción" Binding="{Binding Descripcion}" Width="*"/>
-                <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="80"/>
+                <DataGridTextColumn Header="Tipo" Binding="{Binding Tipo}" Width="110"/>
+                <DataGridTextColumn Header="Descripción" Binding="{Binding Descripcion}" Width="2*"/>
+                <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="90"/>
             </DataGrid.Columns>
         </DataGrid>
 
-        <GroupBox x:Name="grpDatos" Grid.Row="2" Header="Datos de la categoría" Padding="8">
+        <!-- Formulario -->
+        <GroupBox x:Name="grpDatos" Grid.Row="2" Header="Datos de la categoría">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -51,36 +60,38 @@
                 </Grid.RowDefinitions>
 
                 <TextBlock x:Name="lblNombre" Grid.Row="0" Grid.Column="0" Text="Nombre:"
-                           VerticalAlignment="Center" Margin="0,0,8,8"/>
-                <TextBox x:Name="txtNombre" Grid.Row="0" Grid.Column="1" Padding="4" Margin="0,0,16,8"/>
+                           VerticalAlignment="Center" Margin="0,0,10,8"/>
+                <TextBox x:Name="txtNombre" Grid.Row="0" Grid.Column="1" Height="34" Margin="0,0,20,8"/>
 
                 <TextBlock x:Name="lblTipo" Grid.Row="0" Grid.Column="2" Text="Tipo:"
-                           VerticalAlignment="Center" Margin="0,0,8,8"/>
-                <ComboBox x:Name="cmbTipo" Grid.Row="0" Grid.Column="3" Padding="4" Margin="0,0,0,8"/>
+                           VerticalAlignment="Center" Margin="0,0,10,8"/>
+                <ComboBox x:Name="cmbTipo" Grid.Row="0" Grid.Column="3" Height="34" Margin="0,0,0,8"/>
 
                 <TextBlock x:Name="lblDescripcion" Grid.Row="1" Grid.Column="0" Text="Descripción:"
-                           VerticalAlignment="Center" Margin="0,0,8,8"/>
+                           VerticalAlignment="Center" Margin="0,0,10,8"/>
                 <TextBox x:Name="txtDescripcion" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3"
-                         Padding="4" Margin="0,0,0,8"/>
+                         Height="34" Margin="0,0,0,8"/>
 
                 <StackPanel x:Name="pnlEstado" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
                             Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock x:Name="lblEstado" Text="Estado:" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                    <RadioButton x:Name="rbActivo" GroupName="Estado" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="lblEstado" Text="Estado:" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                    <RadioButton x:Name="rbActivo" GroupName="Estado" Margin="0,0,14,0" VerticalAlignment="Center"/>
                     <RadioButton x:Name="rbInactivo" GroupName="Estado" VerticalAlignment="Center"/>
                 </StackPanel>
 
                 <StackPanel Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="2"
                             Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button x:Name="btnNuevo" Content="Nuevo" Padding="20,6" Margin="0,0,8,0"
+                    <Button x:Name="btnNuevo" Content="Nuevo" Height="34" Padding="20,0" Margin="0,0,10,0"
+                            Style="{StaticResource EstiloBotonSecundario}"
                             Click="btnNuevo_Click"/>
-                    <Button x:Name="btnGuardar" Content="Guardar" Padding="20,6"
+                    <Button x:Name="btnGuardar" Content="Guardar" Height="34" Padding="20,0"
+                            Style="{StaticResource EstiloBotonPrimario}"
                             Click="btnGuardar_Click"/>
                 </StackPanel>
             </Grid>
         </GroupBox>
 
         <TextBlock x:Name="lblMensaje" Grid.Row="3" TextWrapping="Wrap"
-                   MinHeight="36" Margin="0,8,0,0"/>
+                   FontWeight="SemiBold" MinHeight="24" Margin="0,8,0,0"/>
     </Grid>
 </UserControl>
