@@ -1,5 +1,4 @@
-﻿using System;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using AguasPueblo.Negocio;
 
@@ -31,12 +30,11 @@ public partial class frmPrincipal : Window
             {
                 Button boton = (Button)hijo;
 
-                OpcionMenu opcion;
-                bool tagValido = LeerOpcion(boton, out opcion);
+                OpcionMenu? opcion = LeerOpcion(boton);
 
-                if (tagValido)
+                if (opcion != null)
                 {
-                    bool puedeVer = Permisos.PuedeVer(perfil, opcion);
+                    bool puedeVer = Permisos.PuedeVer(perfil, opcion.Value);
                     if (puedeVer)
                     {
                         boton.Visibility = Visibility.Visible;
@@ -50,24 +48,59 @@ public partial class frmPrincipal : Window
         }
     }
 
-    // Lee el Tag del botón y lo convierte en OpcionMenu. Devuelve false si el Tag no es válido.
-    private static bool LeerOpcion(Button boton, out OpcionMenu opcion)
+    // Lee el Tag del botón y lo convierte en OpcionMenu con un switch.
+    // Devuelve null si el Tag no es válido. Si se agrega una opción nueva a OpcionMenu, se agrega aquí su case.
+    private static OpcionMenu? LeerOpcion(Button boton)
     {
-        opcion = OpcionMenu.Inicio;
-
         if (boton.Tag == null)
         {
-            return false;
+            return null;
         }
 
         string? textoTag = boton.Tag.ToString();
         if (textoTag == null)
         {
-            return false;
+            return null;
         }
 
-        bool valido = Enum.TryParse(textoTag, out opcion);
-        return valido;
+        switch (textoTag)
+        {
+            case "Inicio":
+                return OpcionMenu.Inicio;
+
+            case "Ingresos":
+                return OpcionMenu.Ingresos;
+
+            case "Egresos":
+                return OpcionMenu.Egresos;
+
+            case "Proyectos":
+                return OpcionMenu.Proyectos;
+
+            case "Presupuestos":
+                return OpcionMenu.Presupuestos;
+
+            case "Reportes":
+                return OpcionMenu.Reportes;
+
+            case "Proveedores":
+                return OpcionMenu.Proveedores;
+
+            case "Usuarios":
+                return OpcionMenu.Usuarios;
+
+            case "Categorias":
+                return OpcionMenu.Categorias;
+
+            case "Auditoria":
+                return OpcionMenu.Auditoria;
+
+            case "Configuracion":
+                return OpcionMenu.Configuracion;
+
+            default:
+                return null;
+        }
     }
 
     // Todos los botones del menú llegan aquí; el Tag dice cuál se presionó.
@@ -77,10 +110,9 @@ public partial class frmPrincipal : Window
         {
             Button boton = (Button)sender;
 
-            OpcionMenu opcion;
-            bool tagValido = LeerOpcion(boton, out opcion);
+            OpcionMenu? opcion = LeerOpcion(boton);
 
-            if (tagValido)
+            if (opcion != null)
             {
                 string titulo = string.Empty;
                 if (boton.Content is string)
@@ -88,7 +120,7 @@ public partial class frmPrincipal : Window
                     titulo = (string)boton.Content;
                 }
 
-                AbrirModulo(opcion, titulo);
+                AbrirModulo(opcion.Value, titulo);
             }
         }
     }
