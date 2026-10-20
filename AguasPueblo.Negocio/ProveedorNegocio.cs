@@ -1,5 +1,4 @@
-﻿using System.Net.Mail;
-using AguasPueblo.Datos;
+﻿using AguasPueblo.Datos;
 using AguasPueblo.Entidades;
 
 namespace AguasPueblo.Negocio;
@@ -123,8 +122,8 @@ public class ProveedorNegocio
     {
         ValidarPermiso();
 
-        string? textoLimpio = Vacio(texto);
-        string? estadoLimpio = Vacio(estado);
+        string? textoLimpio = Validador.Vacio(texto);
+        string? estadoLimpio = Validador.Vacio(estado);
 
         try
         {
@@ -153,73 +152,24 @@ public class ProveedorNegocio
     // Valida los datos y devuelve una copia limpia (sin espacios sobrantes, vacíos como null).
     private static Proveedor ValidarYLimpiar(Proveedor proveedor)
     {
-        string nombre = "";
-        if (proveedor.Nombre != null)
-        {
-            nombre = proveedor.Nombre.Trim();
-        }
+        string nombre = Validador.TextoObligatorio(proveedor.Nombre,
+            "Ingrese el nombre del proveedor.", 100,
+            "El nombre no puede tener más de 100 caracteres.");
 
-        string rtn = "";
-        if (proveedor.RTN != null)
-        {
-            rtn = proveedor.RTN.Trim();
-        }
+        string rtn = Validador.TextoObligatorio(proveedor.RTN,
+            "Ingrese el RTN del proveedor.", 20,
+            "El RTN no puede tener más de 20 caracteres.");
 
-        string? telefono = Vacio(proveedor.Telefono);
-        string? email = Vacio(proveedor.Email);
+        string? telefono = Validador.TextoOpcional(proveedor.Telefono, 15,
+            "El teléfono no puede tener más de 15 caracteres.");
 
-        if (nombre == "")
-        {
-            throw new NegocioException("Ingrese el nombre del proveedor.");
-        }
-        if (nombre.Length > 100)
-        {
-            throw new NegocioException("El nombre no puede tener más de 100 caracteres.");
-        }
-        if (rtn == "")
-        {
-            throw new NegocioException("Ingrese el RTN del proveedor.");
-        }
-        if (rtn.Length > 20)
-        {
-            throw new NegocioException("El RTN no puede tener más de 20 caracteres.");
-        }
-        if (telefono != null && telefono.Length > 15)
-        {
-            throw new NegocioException("El teléfono no puede tener más de 15 caracteres.");
-        }
-        if (email != null)
-        {
-            if (email.Length > 100)
-            {
-                throw new NegocioException("El correo no puede tener más de 100 caracteres.");
-            }
-
-            MailAddress? direccion;
-            bool formatoValido = MailAddress.TryCreate(email, out direccion);
-            if (!formatoValido)
-            {
-                throw new NegocioException("El correo electrónico no tiene un formato válido.");
-            }
-        }
+        string? email = Validador.CorreoOpcional(proveedor.Email);
 
         Proveedor limpio = new Proveedor();
         limpio.Nombre = nombre;
         limpio.RTN = rtn;
         limpio.Telefono = telefono;
         limpio.Email = email;
-        return limpio;
-    }
-
-    // Texto vacío o con solo espacios = null.
-    private static string? Vacio(string? texto)
-    {
-        if (string.IsNullOrWhiteSpace(texto))
-        {
-            return null;
-        }
-
-        string limpio = texto.Trim();
         return limpio;
     }
 

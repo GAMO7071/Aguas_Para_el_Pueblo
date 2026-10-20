@@ -124,9 +124,9 @@ public class CategoriaNegocio
     {
         ValidarPermiso();
 
-        string? textoLimpio = Vacio(texto);
-        string? tipoLimpio = Vacio(tipo);
-        string? estadoLimpio = Vacio(estado);
+        string? textoLimpio = Validador.Vacio(texto);
+        string? tipoLimpio = Validador.Vacio(tipo);
+        string? estadoLimpio = Validador.Vacio(estado);
 
         try
         {
@@ -155,54 +155,28 @@ public class CategoriaNegocio
     // Valida los datos y devuelve una copia limpia (sin espacios sobrantes, vacíos como null).
     private static Categoria ValidarYLimpiar(Categoria categoria)
     {
-        string nombre = "";
-        if (categoria.Nombre != null)
-        {
-            nombre = categoria.Nombre.Trim();
-        }
+        string nombre = Validador.TextoObligatorio(categoria.Nombre,
+            "Ingrese el nombre de la categoría.", 100,
+            "El nombre no puede tener más de 100 caracteres.");
 
         string tipo = "";
         if (categoria.Tipo != null)
         {
             tipo = categoria.Tipo.Trim();
         }
-
-        string? descripcion = Vacio(categoria.Descripcion);
-
-        if (nombre == "")
-        {
-            throw new NegocioException("Ingrese el nombre de la categoría.");
-        }
-        if (nombre.Length > 100)
-        {
-            throw new NegocioException("El nombre no puede tener más de 100 caracteres.");
-        }
         if (tipo != TiposCategoria.Ingreso && tipo != TiposCategoria.Egreso && tipo != TiposCategoria.Proyecto)
         {
             throw new NegocioException("Seleccione el tipo de la categoría.");
         }
-        if (descripcion != null && descripcion.Length > 255)
-        {
-            throw new NegocioException("La descripción no puede tener más de 255 caracteres.");
-        }
+
+        string? descripcion = Validador.TextoOpcional(categoria.Descripcion, 255,
+            "La descripción no puede tener más de 255 caracteres.");
 
         Categoria limpia = new Categoria();
         limpia.Nombre = nombre;
         limpia.Tipo = tipo;
         limpia.Descripcion = descripcion;
         return limpia;
-    }
-
-    // Texto vacío o con solo espacios = null.
-    private static string? Vacio(string? texto)
-    {
-        if (string.IsNullOrWhiteSpace(texto))
-        {
-            return null;
-        }
-
-        string limpio = texto.Trim();
-        return limpio;
     }
 
     // En categorías lo único repetible que la base rechaza es el nombre.

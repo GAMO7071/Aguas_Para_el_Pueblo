@@ -1,5 +1,4 @@
-﻿using System.Net.Mail;
-using AguasPueblo.Datos;
+﻿using AguasPueblo.Datos;
 using AguasPueblo.Entidades;
 
 namespace AguasPueblo.Negocio;
@@ -180,9 +179,9 @@ public class UsuarioNegocio
     {
         ValidarConsulta();
 
-        string? textoLimpio = Vacio(texto);
-        string? perfilLimpio = Vacio(perfil);
-        string? estadoLimpio = Vacio(estado);
+        string? textoLimpio = Validador.Vacio(texto);
+        string? perfilLimpio = Validador.Vacio(perfil);
+        string? estadoLimpio = Validador.Vacio(estado);
 
         try
         {
@@ -262,48 +261,18 @@ public class UsuarioNegocio
     // Valida los datos y devuelve una copia limpia (sin espacios sobrantes).
     private static Usuario ValidarYLimpiar(Usuario usuario)
     {
-        string nombre = "";
-        if (usuario.Nombre != null)
-        {
-            nombre = usuario.Nombre.Trim();
-        }
+        string nombre = Validador.TextoObligatorio(usuario.Nombre,
+            "Ingrese el nombre del usuario.", 100,
+            "El nombre no puede tener más de 100 caracteres.");
 
-        string email = "";
-        if (usuario.Email != null)
-        {
-            email = usuario.Email.Trim();
-        }
+        string email = Validador.CorreoObligatorio(usuario.Email,
+            "Ingrese el correo del usuario.");
 
         string perfil = "";
         if (usuario.Perfil != null)
         {
             perfil = usuario.Perfil.Trim();
         }
-
-        if (nombre == "")
-        {
-            throw new NegocioException("Ingrese el nombre del usuario.");
-        }
-        if (nombre.Length > 100)
-        {
-            throw new NegocioException("El nombre no puede tener más de 100 caracteres.");
-        }
-        if (email == "")
-        {
-            throw new NegocioException("Ingrese el correo del usuario.");
-        }
-        if (email.Length > 100)
-        {
-            throw new NegocioException("El correo no puede tener más de 100 caracteres.");
-        }
-
-        MailAddress? direccion;
-        bool formatoValido = MailAddress.TryCreate(email, out direccion);
-        if (!formatoValido)
-        {
-            throw new NegocioException("El correo electrónico no tiene un formato válido.");
-        }
-
         if (perfil != Perfiles.Gerente && perfil != Perfiles.Contador && perfil != Perfiles.Administrador)
         {
             throw new NegocioException("Seleccione un perfil válido.");
@@ -330,18 +299,6 @@ public class UsuarioNegocio
 
         string hash = BCrypt.Net.BCrypt.HashPassword(contrasena);
         return hash;
-    }
-
-    // Texto vacío o con solo espacios = null.
-    private static string? Vacio(string? texto)
-    {
-        if (string.IsNullOrWhiteSpace(texto))
-        {
-            return null;
-        }
-
-        string limpio = texto.Trim();
-        return limpio;
     }
 
     // En usuarios lo único repetible que la base rechaza es el correo.
