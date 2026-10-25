@@ -233,6 +233,191 @@ END
 GO
 
 /* =====================================================================
+   PRESUPUESTO (tarjeta 18)
+   El monto disponible NO se guarda: Negocio lo calcula como
+   MontoAprobado - TotalAsignado. Aqui solo se entrega la suma cruda.
+   Cuentan los subproyectos Activos y Finalizados; los Inactivos liberan su dinero.
+   ===================================================================== */
+
+-- CU-24 Formular presupuesto. El estado nace 'Activo'.
+CREATE OR ALTER PROCEDURE Presupuesto_Insertar
+    @Fecha         DATE,
+    @Tipo          VARCHAR(30),
+    @MontoAprobado DECIMAL(12,2),
+    @Motivo        VARCHAR(255) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO Presupuesto (Fecha, Tipo, MontoAprobado, Motivo)
+    VALUES (@Fecha, @Tipo, @MontoAprobado, @Motivo);
+
+    SELECT CAST(SCOPE_IDENTITY() AS INT) AS CodigoPresupuesto;
+END
+GO
+
+-- Modificar presupuesto. No deja bajar el monto aprobado por debajo de lo ya asignado
+-- (red de seguridad; Negocio avisa antes con un mensaje claro).
+CREATE OR ALTER PROCEDURE Presupuesto_Modificar
+    @CodigoPresupuesto INT,
+    @Fecha             DATE,
+    @Tipo              VARCHAR(30),
+    @MontoAprobado     DECIMAL(12,2),
+    @Motivo            VARCHAR(255) = NULL
+AS
+BEGIN
+    DECLARE @Asignado DECIMAL(12,2);
+
+    SELECT @Asignado = ISNULL(SUM(PresupuestoAsignado), 0)
+    FROM Subproyecto
+    WHERE CodigoPresupuesto = @CodigoPresupuesto
+      AND Estado <> 'Inactivo';
+
+    IF @MontoAprobado < @Asignado
+    BEGIN
+        THROW 50003, 'El monto aprobado no puede ser menor que lo ya asignado a los subproyectos.', 1;
+    END
+
+    UPDATE Presupuesto
+    SET Fecha         = @Fecha,
+        Tipo          = @Tipo,
+        MontoAprobado = @MontoAprobado,
+        Motivo        = @Motivo
+    WHERE CodigoPresupuesto = @CodigoPresupuesto;
+END
+GO
+
+-- Desactivar o reactivar un presupuesto.
+CREATE OR ALTER PROCEDURE Presupuesto_CambiarEstado
+    @CodigoPresupuesto INT,
+    @Estado            VARCHAR(10)
+AS
+BEGIN
+    UPDATE Presupuesto
+    SET Estado = @Estado
+    WHERE CodigoPresupuesto = @CodigoPresupuesto;
+END
+GO
+
+-- Listado y busqueda. @Texto busca dentro del motivo o del tipo.
+-- TotalAsignado = suma de lo asignado a los subproyectos de ese presupuesto.
+CREATE OR ALTER PROCEDURE Presupuesto_Listar
+    @Texto  VARCHAR(100) = NULL,
+    @Estado VARCHAR(10)  = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT p.CodigoPresupuesto, p.Fecha, p.Tipo, p.MontoAprobado, p.Motivo, p.Estado,
+           ISNULL((SELECT SUM(s.PresupuestoAsignado)
+                   FROM Subproyecto s
+                   WHERE s.CodigoPresupuesto = p.CodigoPresupuesto
+                     AND s.Estado <> 'Inactivo'), 0) AS TotalAsignado
+    FROM Presupuesto p
+    WHERE (@Texto  IS NULL OR p.Motivo LIKE '%' + @Texto + '%' OR p.Tipo LIKE '%' + @Texto + '%')
+      AND (@Estado IS NULL OR p.Estado = @Estado)
+    ORDER BY p.Fecha DESC, p.CodigoPresupuesto DESC;
+END
+GO
+
+CREATE OR ALTER PROCEDURE Presupuesto_ObtenerPorCodigo
+    @CodigoPresupuesto INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT p.CodigoPresupuesto, p.Fecha, p.Tipo, p.MontoAprobado, p.Motivo, p.Estado,
+           ISNULL((SELECT SUM(s.PresupuestoAsignado)
+                   FROM Subproyecto s
+                   WHERE s.CodigoPresupuesto = p.CodigoPresupuesto
+                     AND s.Estado <> 'Inactivo'), 0) AS TotalAsignado
+    FROM Presupuesto p
+    WHERE p.CodigoPresupuesto = @CodigoPresupuesto;
+END
+GO
+
+/* =====================================================================
+   ASIGNAR PRESUPUESTO A UN SUBPROYECTO (CU-24)
+   Reemplaza la asignacion anterior del subproyecto.
+   @CodigoPresupuesto = NULL quita el presupuesto (y deja el monto en 0).
+   Excepcion a la regla de los UPDATE: usa transaccion y SET NOCOUNT ON, y
+   devuelve con un SELECT cuantas filas cambio (leer con ExecuteScalar;
+   0 = el subproyecto no existe).
+   ===================================================================== */
+CREATE OR ALTER PROCEDURE Subproyecto_AsignarPresupuesto
+    @CodigoSubproyecto INT,
+    @CodigoPresupuesto INT           = NULL,
+    @Monto             DECIMAL(12,2) = 0
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    DECLARE @Filas INT;
+
+    BEGIN TRANSACTION;
+
+    IF @CodigoPresupuesto IS NULL
+    BEGIN
+        UPDATE Subproyecto
+        SET CodigoPresupuesto = NULL,
+            PresupuestoAsignado = 0
+        WHERE CodigoSubproyecto = @CodigoSubproyecto;
+
+        SET @Filas = @@ROWCOUNT;
+    END
+    ELSE
+    BEGIN
+        DECLARE @MontoAprobado DECIMAL(12,2);
+        DECLARE @OtrosAsignados DECIMAL(12,2);
+
+        -- Bloquea la fila del presupuesto hasta terminar, para que dos asignaciones
+        -- a la vez no se pasen del monto aprobado.
+        SELECT @MontoAprobado = MontoAprobado
+        FROM Presupuesto WITH (UPDLOCK, HOLDLOCK)
+        WHERE CodigoPresupuesto = @CodigoPresupuesto;
+
+        IF @MontoAprobado IS NULL
+        BEGIN
+            THROW 50001, 'El presupuesto indicado no existe.', 1;
+        END
+
+        SELECT @OtrosAsignados = ISNULL(SUM(PresupuestoAsignado), 0)
+        FROM Subproyecto
+        WHERE CodigoPresupuesto = @CodigoPresupuesto
+          AND CodigoSubproyecto <> @CodigoSubproyecto
+          AND Estado <> 'Inactivo';
+
+        IF @OtrosAsignados + @Monto > @MontoAprobado
+        BEGIN
+            THROW 50002, 'El monto asignado supera el presupuesto disponible.', 1;
+        END
+
+        UPDATE Subproyecto
+        SET CodigoPresupuesto = @CodigoPresupuesto,
+            PresupuestoAsignado = @Monto
+        WHERE CodigoSubproyecto = @CodigoSubproyecto;
+
+        SET @Filas = @@ROWCOUNT;
+    END
+
+    COMMIT TRANSACTION;
+
+    SELECT @Filas AS Filas;
+END
+GO
+
+/* Pruebas (quitar los -- para probar en SSMS):
+   EXEC Presupuesto_Insertar '2026-10-25', 'Transferencia', 10000, 'Presupuesto de prueba';
+   EXEC Presupuesto_Listar;
+   EXEC Subproyecto_AsignarPresupuesto 1, 1, 6000;     -- debe funcionar
+   EXEC Presupuesto_ObtenerPorCodigo 1;                -- TotalAsignado = 6000
+   EXEC Subproyecto_AsignarPresupuesto 1, 1, 12000;    -- debe dar error 50002
+   EXEC Subproyecto_AsignarPresupuesto 1, NULL;        -- quita el presupuesto
+   EXEC Presupuesto_Modificar 1, '2026-10-25', 'Cheque', 100, 'Motivo';  -- con algo asignado, error 50003
+*/
+
+/* =====================================================================
    PRUEBAS RAPIDAS (comentadas). Quitar los -- para probar en SSMS.
    Necesitan un usuario y una categoria de tipo 'Proyecto'.
 
