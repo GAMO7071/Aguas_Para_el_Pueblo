@@ -28,18 +28,20 @@ public class AuditoriaNegocio
         public const string ModificarProveedor = "Modificacion de proveedor";
         public const string DesactivarProveedor = "Desactivacion de proveedor";
         public const string ReactivarProveedor = "Reactivacion de proveedor";
-
+        
         // Proyectos (eliminar un proyecto = desactivarlo)
         public const string CrearProyecto = "Creacion de proyecto";
         public const string ModificarProyecto = "Modificacion de proyecto";
         public const string DesactivarProyecto = "Desactivacion de proyecto";
         public const string ReactivarProyecto = "Reactivacion de proyecto";
+        public const string FinalizarProyecto = "Finalizacion de proyecto";
 
         // Subproyectos (eliminar un subproyecto = desactivarlo)
         public const string CrearSubproyecto = "Creacion de subproyecto";
         public const string ModificarSubproyecto = "Modificacion de subproyecto";
         public const string DesactivarSubproyecto = "Desactivacion de subproyecto";
         public const string ReactivarSubproyecto = "Reactivacion de subproyecto";
+        public const string FinalizarSubproyecto = "Finalizacion de subproyecto";
 
         // Presupuesto
         public const string AsignarPresupuesto = "Asignacion de presupuesto";
