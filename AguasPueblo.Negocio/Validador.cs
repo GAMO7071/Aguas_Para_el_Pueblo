@@ -80,6 +80,43 @@ public static class Validador
         return correo;
     }
 
+    // Convierte el texto de un monto en número. Para ingresos y egresos permitirCero = false;
+    // para presupuestos, donde el monto puede ser 0, permitirCero = true.
+    public static decimal Monto(string? texto, bool permitirCero)
+    {
+        string? limpio = Vacio(texto);
+
+        if (limpio == null)
+        {
+            throw new NegocioException("Ingrese el monto.");
+        }
+
+        decimal monto;
+        bool esNumero = decimal.TryParse(limpio, out monto);
+        if (!esNumero)
+        {
+            throw new NegocioException("El monto no es un número válido.");
+        }
+        if (monto < 0)
+        {
+            throw new NegocioException("El monto no puede ser negativo.");
+        }
+        if (monto == 0 && !permitirCero)
+        {
+            throw new NegocioException("El monto debe ser mayor que 0.");
+        }
+        if (decimal.Round(monto, 2) != monto)
+        {
+            throw new NegocioException("El monto no puede tener más de 2 decimales.");
+        }
+        if (monto > 9999999999.99m)
+        {
+            throw new NegocioException("El monto es demasiado grande.");
+        }
+
+        return monto;
+    }
+
     // Revisa el largo y el formato de un correo que ya trae texto.
     // Si el formato es malo, MailAddress lanza FormatException y se convierte en mensaje claro.
     private static void ValidarFormatoCorreo(string correo)
