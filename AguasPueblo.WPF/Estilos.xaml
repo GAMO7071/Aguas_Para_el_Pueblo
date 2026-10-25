@@ -100,21 +100,26 @@
     <Style TargetType="TextBox">
         <Setter Property="Background" Value="White"/>
         <Setter Property="Foreground" Value="{StaticResource ColorTexto}"/>
+        <Setter Property="CaretBrush" Value="{StaticResource ColorTexto}"/>
+        <Setter Property="SelectionBrush" Value="{StaticResource ColorAcento}"/>
         <Setter Property="BorderBrush" Value="{StaticResource ColorBorde}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="FontSize" Value="13"/>
-        <Setter Property="Padding" Value="8,7"/>
+        <Setter Property="Padding" Value="8,0"/>
+        <Setter Property="MinHeight" Value="34"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
-        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Hidden"/>
-        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Hidden"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
                     <Border x:Name="borde" Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
+                            TextElement.Foreground="{TemplateBinding Foreground}"
                             CornerRadius="6" Padding="{TemplateBinding Padding}">
-                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False"/>
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                                      VerticalAlignment="Center"
+                                      HorizontalScrollBarVisibility="Hidden"
+                                      VerticalScrollBarVisibility="Hidden"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocused" Value="True">
@@ -133,10 +138,13 @@
     <Style TargetType="PasswordBox">
         <Setter Property="Background" Value="White"/>
         <Setter Property="Foreground" Value="{StaticResource ColorTexto}"/>
+        <Setter Property="CaretBrush" Value="{StaticResource ColorTexto}"/>
+        <Setter Property="SelectionBrush" Value="{StaticResource ColorAcento}"/>
         <Setter Property="BorderBrush" Value="{StaticResource ColorBorde}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="FontSize" Value="13"/>
-        <Setter Property="Padding" Value="8,7"/>
+        <Setter Property="Padding" Value="8,0"/>
+        <Setter Property="MinHeight" Value="34"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -144,8 +152,10 @@
                     <Border x:Name="borde" Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
+                            TextElement.Foreground="{TemplateBinding Foreground}"
                             CornerRadius="6" Padding="{TemplateBinding Padding}">
                         <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                                      VerticalAlignment="Center"
                                       HorizontalScrollBarVisibility="Hidden"
                                       VerticalScrollBarVisibility="Hidden"/>
                     </Border>
@@ -163,6 +173,8 @@
     </Style>
 
     <Style TargetType="ComboBox">
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="Foreground" Value="{StaticResource ColorTexto}"/>
         <Setter Property="Padding" Value="8,6"/>
         <Setter Property="MinHeight" Value="34"/>
         <Setter Property="FontSize" Value="13"/>
