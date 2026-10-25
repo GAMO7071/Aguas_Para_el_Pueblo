@@ -29,24 +29,32 @@ public class AuditoriaNegocio
         public const string DesactivarProveedor = "Desactivacion de proveedor";
         public const string ReactivarProveedor = "Reactivacion de proveedor";
 
-        // Proyectos
+        // Proyectos (eliminar un proyecto = desactivarlo)
         public const string CrearProyecto = "Creacion de proyecto";
         public const string ModificarProyecto = "Modificacion de proyecto";
+        public const string DesactivarProyecto = "Desactivacion de proyecto";
+        public const string ReactivarProyecto = "Reactivacion de proyecto";
 
-        // Subproyectos
+        // Subproyectos (eliminar un subproyecto = desactivarlo)
         public const string CrearSubproyecto = "Creacion de subproyecto";
         public const string ModificarSubproyecto = "Modificacion de subproyecto";
+        public const string DesactivarSubproyecto = "Desactivacion de subproyecto";
+        public const string ReactivarSubproyecto = "Reactivacion de subproyecto";
 
         // Presupuesto
         public const string AsignarPresupuesto = "Asignacion de presupuesto";
 
-        // Ingresos
+        // Ingresos (eliminar un ingreso = anularlo)
         public const string RegistrarIngreso = "Registro de ingreso";
         public const string ModificarIngreso = "Modificacion de ingreso";
+        public const string AnularIngreso = "Anulacion de ingreso";
+        public const string ReactivarIngreso = "Reactivacion de ingreso";
 
-        // Egresos
+        // Egresos (eliminar un egreso = anularlo)
         public const string RegistrarEgreso = "Registro de egreso";
         public const string ModificarEgreso = "Modificacion de egreso";
+        public const string AnularEgreso = "Anulacion de egreso";
+        public const string ReactivarEgreso = "Reactivacion de egreso";
 
         // Reportes
         public const string GenerarReporte = "Generacion de reporte";
