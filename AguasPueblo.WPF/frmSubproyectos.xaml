@@ -1,0 +1,105 @@
+﻿<UserControl x:Class="AguasPueblo.WPF.frmSubproyectos"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             TextElement.Foreground="{StaticResource ColorTexto}">
+    <Grid x:Name="pnlPrincipal" Margin="24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Encabezado -->
+        <DockPanel x:Name="pnlEncabezado" Grid.Row="0" Margin="0,0,0,12">
+            <Button x:Name="btnVolver" DockPanel.Dock="Right" Content="Volver a proyectos"
+                    Height="34" Padding="20,0"
+                    Style="{StaticResource EstiloBotonSecundario}" Click="btnVolver_Click"/>
+            <TextBlock x:Name="lblTitulo" FontSize="20" FontWeight="SemiBold"
+                       Foreground="{StaticResource ColorMarino}" VerticalAlignment="Center"/>
+        </DockPanel>
+
+        <!-- Filtros -->
+        <StackPanel x:Name="pnlFiltros" Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
+            <TextBlock x:Name="lblBuscar" Text="Buscar (nombre):"
+                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <TextBox x:Name="txtBuscar" Width="220" Height="34"
+                     VerticalAlignment="Center" Margin="0,0,16,0"/>
+            <TextBlock x:Name="lblFiltroEstado" Text="Estado:"
+                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <ComboBox x:Name="cmbFiltroEstado" Width="120" Height="34"
+                      VerticalAlignment="Center" Margin="0,0,16,0"/>
+            <Button x:Name="btnBuscar" Content="Buscar" Height="34" Padding="20,0"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource EstiloBotonPrimario}" Click="btnBuscar_Click"/>
+        </StackPanel>
+
+        <!-- Lista -->
+        <DataGrid x:Name="dgvSubproyectos" Grid.Row="2" MinHeight="180"
+                  AutoGenerateColumns="False" IsReadOnly="True"
+                  SelectionMode="Single" SelectionUnit="FullRow"
+                  CanUserAddRows="False" Margin="0,0,0,12"
+                  SelectionChanged="dgvSubproyectos_SelectionChanged">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Código" Binding="{Binding CodigoSubproyecto}" Width="80"/>
+                <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="*"/>
+                <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat=dd/MM/yyyy}" Width="100"/>
+                <DataGridTextColumn Header="Presupuesto asignado" Binding="{Binding PresupuestoAsignado, StringFormat=N2}" Width="160"/>
+                <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="90"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Formulario -->
+        <GroupBox x:Name="grpDatos" Grid.Row="3" Header="Datos del subproyecto">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock x:Name="lblNombre" Grid.Row="0" Grid.Column="0" Text="Nombre:"
+                           VerticalAlignment="Center" Margin="0,0,10,8"/>
+                <TextBox x:Name="txtNombre" Grid.Row="0" Grid.Column="1" Height="34" Margin="0,0,20,8"/>
+
+                <TextBlock x:Name="lblFecha" Grid.Row="0" Grid.Column="2" Text="Fecha:"
+                           VerticalAlignment="Center" Margin="0,0,10,8"/>
+                <DatePicker x:Name="dtpFecha" Grid.Row="0" Grid.Column="3" Height="34"
+                            VerticalContentAlignment="Center" Margin="0,0,0,8"/>
+
+                <TextBlock x:Name="lblDescripcion" Grid.Row="1" Grid.Column="0" Text="Descripción:"
+                           VerticalAlignment="Center" Margin="0,0,10,8"/>
+                <TextBox x:Name="txtDescripcion" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3"
+                         Height="34" Margin="0,0,0,8"/>
+
+                <StackPanel x:Name="pnlEstado" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                            Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="lblEstado" Text="Estado:" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                    <RadioButton x:Name="rbActivo" GroupName="Estado" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                    <RadioButton x:Name="rbInactivo" GroupName="Estado" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                    <RadioButton x:Name="rbFinalizado" GroupName="Estado" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="2"
+                            Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="btnNuevo" Content="Nuevo" Height="34" Padding="20,0" Margin="0,0,10,0"
+                            Style="{StaticResource EstiloBotonSecundario}"
+                            Click="btnNuevo_Click"/>
+                    <Button x:Name="btnGuardar" Content="Guardar" Height="34" Padding="20,0"
+                            Style="{StaticResource EstiloBotonPrimario}"
+                            Click="btnGuardar_Click"/>
+                </StackPanel>
+            </Grid>
+        </GroupBox>
+
+        <TextBlock x:Name="lblMensaje" Grid.Row="4" TextWrapping="Wrap"
+                   FontWeight="SemiBold" MinHeight="24" Margin="0,8,0,0"/>
+    </Grid>
+</UserControl>

@@ -135,7 +135,11 @@ public partial class frmPrincipal : Window
                 break;
 
             case OpcionMenu.Proveedores:
-                pnlContenido.Content = new frmProveedores();
+                pnlContenido.Content = new frmProveedores();            
+                break;
+            
+            case OpcionMenu.Proyectos:
+                pnlContenido.Content = new frmProyectos();
                 break;
 
             case OpcionMenu.Usuarios:
