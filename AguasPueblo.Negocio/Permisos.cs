@@ -2,8 +2,8 @@
 
 namespace AguasPueblo.Negocio;
 
-// Qué puede hacer cada perfil (tabla de la sección 5 de CONTEXTO.md).
-// La tarjeta 22 seguirá agregando aquí los demás permisos.
+// Qué puede hacer cada perfil.
+
 public static class Permisos
 {
     // Qué opciones del menú ve cada perfil.
@@ -35,6 +35,12 @@ public static class Permisos
 
     // CU-02, CU-03 y CU-04: crear, modificar y desactivar usuarios.
     public static bool PuedeGestionarUsuarios(string perfil)
+    {
+        return perfil == Perfiles.Gerente;
+    }
+
+    // CU-23: solo el Gerente elimina (desactiva) proyectos.
+    public static bool PuedeEliminarProyectos(string perfil)
     {
         return perfil == Perfiles.Gerente;
     }
