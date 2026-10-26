@@ -158,6 +158,44 @@ public class SubproyectoDatos
         }
     }
 
+    // Llama a Subproyecto_AsignarPresupuesto. codigoPresupuesto = null quita el presupuesto.
+    // Devuelve las filas cambiadas (0 = el subproyecto no existe).
+    public int AsignarPresupuesto(int codigoSubproyecto, int? codigoPresupuesto, decimal monto)
+    {
+        try
+        {
+            using (SqlConnection conexion = Conexion.Crear())
+            {
+                using (SqlCommand comando = new SqlCommand("Subproyecto_AsignarPresupuesto", conexion))
+                {
+                    object valorPresupuesto = DBNull.Value;
+                    if (codigoPresupuesto != null)
+                    {
+                        valorPresupuesto = codigoPresupuesto.Value;
+                    }
+
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@CodigoSubproyecto", SqlDbType.Int).Value = codigoSubproyecto;
+                    comando.Parameters.Add("@CodigoPresupuesto", SqlDbType.Int).Value = valorPresupuesto;
+
+                    SqlParameter parametroMonto = comando.Parameters.Add("@Monto", SqlDbType.Decimal);
+                    parametroMonto.Precision = 12;
+                    parametroMonto.Scale = 2;
+                    parametroMonto.Value = monto;
+
+                    conexion.Open();
+                    object? resultado = comando.ExecuteScalar();
+                    int filas = Convert.ToInt32(resultado);
+                    return filas;
+                }
+            }
+        }
+        catch (SqlException ex)
+        {
+            throw ManejadorErrores.Convertir(ex);
+        }
+    }
+
     // Convierte la fila actual en un Subproyecto.
     private static Subproyecto Leer(SqlDataReader lector)
     {

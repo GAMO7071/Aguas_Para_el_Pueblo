@@ -44,6 +44,10 @@ public class AuditoriaNegocio
         public const string FinalizarSubproyecto = "Finalizacion de subproyecto";
 
         // Presupuesto
+        public const string FormularPresupuesto = "Formulacion de presupuesto";
+        public const string ModificarPresupuesto = "Modificacion de presupuesto";
+        public const string DesactivarPresupuesto = "Desactivacion de presupuesto";
+        public const string ReactivarPresupuesto = "Reactivacion de presupuesto";
         public const string AsignarPresupuesto = "Asignacion de presupuesto";
 
         // Ingresos (eliminar un ingreso = anularlo)

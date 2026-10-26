@@ -9,6 +9,7 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!-- Encabezado -->
@@ -36,7 +37,7 @@
         </StackPanel>
 
         <!-- Lista -->
-        <DataGrid x:Name="dgvSubproyectos" Grid.Row="2" MinHeight="180"
+        <DataGrid x:Name="dgvSubproyectos" Grid.Row="2" MinHeight="140"
                   AutoGenerateColumns="False" IsReadOnly="True"
                   SelectionMode="Single" SelectionUnit="FullRow"
                   CanUserAddRows="False" Margin="0,0,0,12"
@@ -99,7 +100,34 @@
             </Grid>
         </GroupBox>
 
-        <TextBlock x:Name="lblMensaje" Grid.Row="4" TextWrapping="Wrap"
+        <!-- Presupuesto del subproyecto seleccionado -->
+        <GroupBox x:Name="grpPresupuesto" Grid.Row="4" Header="Presupuesto del subproyecto"
+                  Margin="0,12,0,0">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="lblPresupuesto" Text="Presupuesto:"
+                           VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <ComboBox x:Name="cmbPresupuesto" Width="320" Height="34" Margin="0,0,20,0">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding CodigoPresupuesto, StringFormat=Presupuesto {0}}"/>
+                                <TextBlock Text="{Binding Tipo}" Margin="8,0,0,0"/>
+                                <TextBlock Text="{Binding Disponible, StringFormat=disponible {0:N2}}" Margin="8,0,0,0"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock x:Name="lblMontoAsignado" Text="Monto:"
+                           VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBox x:Name="txtMontoAsignado" Width="130" Height="34" Margin="0,0,20,0"/>
+                <Button x:Name="btnAsignar" Content="Asignar" Height="34" Padding="20,0" Margin="0,0,10,0"
+                        Style="{StaticResource EstiloBotonPrimario}" Click="btnAsignar_Click"/>
+                <Button x:Name="btnQuitar" Content="Quitar presupuesto" Height="34" Padding="20,0"
+                        Style="{StaticResource EstiloBotonSecundario}" Click="btnQuitar_Click"/>
+            </StackPanel>
+        </GroupBox>
+
+        <TextBlock x:Name="lblMensaje" Grid.Row="5" TextWrapping="Wrap"
                    FontWeight="SemiBold" MinHeight="24" Margin="0,8,0,0"/>
     </Grid>
 </UserControl>

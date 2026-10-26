@@ -9,6 +9,8 @@ public class SubproyectoNegocio
     private readonly ProyectoDatos _proyectoDatos = new ProyectoDatos();
     private readonly AuditoriaNegocio _auditoria = new AuditoriaNegocio();
 
+    private readonly PresupuestoDatos _presupuestoDatos = new PresupuestoDatos();
+
     // CU-18: agrega un subproyecto a un proyecto activo. Devuelve el código nuevo.
     public int Insertar(Subproyecto subproyecto)
     {
@@ -119,6 +121,79 @@ public class SubproyectoNegocio
 
         _auditoria.Registrar(usuario.CodigoUsuario, accion,
             AuditoriaNegocio.Modulos.Subproyectos, existente.CodigoProyecto);
+    }
+
+    // CU-24 Asignar presupuesto a un subproyecto activo. Reemplaza la asignación anterior.
+    // codigoPresupuesto = null quita el presupuesto del subproyecto.
+    public void AsignarPresupuesto(int codigoSubproyecto, int? codigoPresupuesto, string textoMonto)
+    {
+        Usuario usuario = ValidarPermiso();
+
+        Subproyecto existente = BuscarExistente(codigoSubproyecto);
+
+        decimal monto = 0;
+        if (codigoPresupuesto != null)
+        {
+            if (existente.Estado != Estados.Activo)
+            {
+                throw new NegocioException("Solo se puede asignar presupuesto a un subproyecto activo.");
+            }
+
+            monto = Validador.Monto(textoMonto, false);
+
+            Presupuesto? presupuesto;
+            try
+            {
+                presupuesto = _presupuestoDatos.ObtenerPorCodigo(codigoPresupuesto.Value);
+            }
+            catch (DatosException ex)
+            {
+                throw NegocioException.Desde(ex);
+            }
+
+            if (presupuesto == null)
+            {
+                throw new NegocioException("El presupuesto seleccionado no existe.");
+            }
+            if (presupuesto.Estado != Estados.Activo)
+            {
+                throw new NegocioException("El presupuesto seleccionado está inactivo.");
+            }
+
+            // Lo que ya tiene este subproyecto en ese presupuesto se libera al reemplazarlo.
+            decimal otrosAsignados = presupuesto.TotalAsignado;
+            if (existente.CodigoPresupuesto == codigoPresupuesto && existente.Estado != Estados.Inactivo)
+            {
+                otrosAsignados = otrosAsignados - existente.PresupuestoAsignado;
+            }
+
+            decimal disponible = presupuesto.MontoAprobado - otrosAsignados;
+            if (monto > disponible)
+            {
+                throw new NegocioException("El monto supera el presupuesto disponible ("
+                    + disponible.ToString("N2") + ").");
+            }
+        }
+
+        int filas;
+        try
+        {
+            filas = _subproyectoDatos.AsignarPresupuesto(codigoSubproyecto, codigoPresupuesto, monto);
+        }
+        catch (DatosException ex)
+        {
+            throw NegocioException.Desde(ex);
+        }
+
+        if (filas == 0)
+        {
+            throw new NegocioException("El subproyecto ya no existe.");
+        }
+
+        _auditoria.Registrar(usuario.CodigoUsuario,
+            AuditoriaNegocio.Acciones.AsignarPresupuesto,
+            AuditoriaNegocio.Modulos.Presupuesto,
+            existente.CodigoProyecto);
     }
 
     // CU-20: consultar subproyectos (de un proyecto o de todos). Consultar no se audita.
