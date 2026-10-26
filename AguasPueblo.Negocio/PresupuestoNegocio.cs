@@ -166,20 +166,7 @@ public class PresupuestoNegocio
     // Solo Gerente y Contador gestionan presupuestos. Devuelve el usuario de la sesión.
     private static Usuario ValidarPermiso()
     {
-        Usuario? actual = Sesion.UsuarioActual;
-
-        if (actual == null)
-        {
-            throw new NegocioException("No tiene permiso para gestionar presupuestos.");
-        }
-
-        bool puede = Permisos.PuedeVer(actual.Perfil, OpcionMenu.Presupuestos);
-        if (!puede)
-        {
-            throw new NegocioException("No tiene permiso para gestionar presupuestos.");
-        }
-
-        return actual;
+        return Permisos.ExigirGestion(OpcionMenu.Presupuestos, "No tiene permiso para gestionar presupuestos.");
     }
 
     // Disponible = monto aprobado - lo asignado a subproyectos.

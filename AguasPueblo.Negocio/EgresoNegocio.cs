@@ -162,24 +162,10 @@ public class EgresoNegocio
             throw NegocioException.Desde(ex);
         }
     }
-
     // Solo Gerente y Contador gestionan egresos. Devuelve el usuario de la sesión.
     private static Usuario ValidarPermiso()
     {
-        Usuario? actual = Sesion.UsuarioActual;
-
-        if (actual == null)
-        {
-            throw new NegocioException("No tiene permiso para gestionar egresos.");
-        }
-
-        bool puede = Permisos.PuedeVer(actual.Perfil, OpcionMenu.Egresos);
-        if (!puede)
-        {
-            throw new NegocioException("No tiene permiso para gestionar egresos.");
-        }
-
-        return actual;
+        return Permisos.ExigirGestion(OpcionMenu.Egresos, "No tiene permiso para gestionar egresos.");
     }
 
     // Valida fecha, proveedor, categoría, monto, forma de pago y descripción. Devuelve una copia limpia.

@@ -222,7 +222,7 @@ public class UsuarioNegocio
         }
     }
 
-    // Solo el Gerente gestiona usuarios. Devuelve el usuario de la sesión.
+    // Solo el Gerente y el Administrador gestionan usuarios. Devuelve el usuario de la sesión.
     private static Usuario ValidarGestion()
     {
         Usuario? actual = Sesion.UsuarioActual;

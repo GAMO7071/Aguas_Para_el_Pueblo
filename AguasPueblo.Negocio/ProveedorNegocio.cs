@@ -17,7 +17,8 @@ public class ProveedorNegocio
         {
             throw new NegocioException("No tiene permiso para gestionar proveedores.");
         }
-        if (usuario.Perfil != Perfiles.Gerente && usuario.Perfil != Perfiles.Contador)
+        bool puede = Permisos.PuedeGestionar(usuario.Perfil, OpcionMenu.Proveedores);
+        if (!puede)
         {
             throw new NegocioException("No tiene permiso para gestionar proveedores.");
         }
