@@ -9,6 +9,8 @@ public partial class frmSubproyectos : UserControl
 {
     private readonly SubproyectoNegocio _subproyectoNegocio = new SubproyectoNegocio();
     private readonly PresupuestoNegocio _presupuestoNegocio = new PresupuestoNegocio();
+    private readonly ProveedorNegocio _proveedorNegocio = new ProveedorNegocio();
+    private readonly SubproyectoProveedorNegocio _subproyectoProveedorNegocio = new SubproyectoProveedorNegocio();
     private readonly int _codigoProyecto;         // proyecto al que pertenecen estos subproyectos
     private int _codigoSeleccionado = 0;          // 0 = subproyecto nuevo
     private string _estadoOriginal = Estados.Activo;
@@ -42,6 +44,7 @@ public partial class frmSubproyectos : UserControl
     private void CargarPantalla(object sender, RoutedEventArgs e)
     {
         CargarPresupuestos();
+        CargarProveedores();
         CargarLista();
     }
 
@@ -51,6 +54,32 @@ public partial class frmSubproyectos : UserControl
         try
         {
             cmbPresupuesto.ItemsSource = _presupuestoNegocio.Listar(null, Estados.Activo);
+        }
+        catch (NegocioException ex)
+        {
+            MostrarMensaje(ex.Message, true);
+        }
+    }
+
+    // Llena el combo con los proveedores activos.
+    private void CargarProveedores()
+    {
+        try
+        {
+            cmbProveedor.ItemsSource = _proveedorNegocio.Listar(null, Estados.Activo);
+        }
+        catch (NegocioException ex)
+        {
+            MostrarMensaje(ex.Message, true);
+        }
+    }
+
+    // Muestra los proveedores ya asignados al subproyecto seleccionado.
+    private void CargarProveedoresDelSubproyecto()
+    {
+        try
+        {
+            dgvProveedores.ItemsSource = _subproyectoProveedorNegocio.Listar(_codigoSeleccionado);
         }
         catch (NegocioException ex)
         {
@@ -96,6 +125,10 @@ public partial class frmSubproyectos : UserControl
         cmbPresupuesto.SelectedIndex = -1;
         txtMontoAsignado.Text = "";
         grpPresupuesto.IsEnabled = false;   // se activa al seleccionar un subproyecto
+
+        cmbProveedor.SelectedIndex = -1;
+        dgvProveedores.ItemsSource = null;
+        grpProveedores.IsEnabled = false;   // se activa al seleccionar un subproyecto
 
         dgvSubproyectos.UnselectAll();
     }
@@ -187,6 +220,11 @@ public partial class frmSubproyectos : UserControl
             txtMontoAsignado.Text = "";
         }
         grpPresupuesto.IsEnabled = true;
+
+        // Proveedores asignados al subproyecto
+        cmbProveedor.SelectedIndex = -1;
+        grpProveedores.IsEnabled = true;
+        CargarProveedoresDelSubproyecto();
 
         lblMensaje.Text = "";
     }
@@ -289,6 +327,71 @@ public partial class frmSubproyectos : UserControl
             CargarLista();
             CargarPresupuestos();
             MostrarMensaje("Presupuesto retirado del subproyecto.", false);
+        }
+        catch (NegocioException ex)
+        {
+            MostrarMensaje(ex.Message, true);
+        }
+    }
+
+    // Asigna al subproyecto seleccionado el proveedor elegido en el combo.
+    private void btnAgregarProveedor_Click(object sender, RoutedEventArgs e)
+    {
+        lblMensaje.Text = "";
+
+        if (_codigoSeleccionado == 0)
+        {
+            MostrarMensaje("Seleccione un subproyecto de la lista.", true);
+            return;
+        }
+
+        if (cmbProveedor.SelectedValue == null)
+        {
+            MostrarMensaje("Seleccione el proveedor.", true);
+            return;
+        }
+
+        int codigoProveedor = Convert.ToInt32(cmbProveedor.SelectedValue);
+
+        try
+        {
+            _subproyectoProveedorNegocio.Agregar(_codigoSeleccionado, codigoProveedor);
+
+            cmbProveedor.SelectedIndex = -1;
+            CargarProveedoresDelSubproyecto();
+            MostrarMensaje("Proveedor asignado al subproyecto.", false);
+        }
+        catch (NegocioException ex)
+        {
+            MostrarMensaje(ex.Message, true);
+        }
+    }
+
+    // Quita del subproyecto el proveedor seleccionado en la lista de abajo.
+    private void btnQuitarProveedor_Click(object sender, RoutedEventArgs e)
+    {
+        lblMensaje.Text = "";
+
+        if (_codigoSeleccionado == 0)
+        {
+            MostrarMensaje("Seleccione un subproyecto de la lista.", true);
+            return;
+        }
+
+        if (!(dgvProveedores.SelectedItem is Proveedor))
+        {
+            MostrarMensaje("Seleccione en la lista el proveedor que desea quitar.", true);
+            return;
+        }
+
+        Proveedor proveedor = (Proveedor)dgvProveedores.SelectedItem;
+
+        try
+        {
+            _subproyectoProveedorNegocio.Quitar(_codigoSeleccionado, proveedor.CodigoProveedor);
+
+            CargarProveedoresDelSubproyecto();
+            MostrarMensaje("Proveedor retirado del subproyecto.", false);
         }
         catch (NegocioException ex)
         {

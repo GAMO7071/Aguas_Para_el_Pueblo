@@ -616,6 +616,75 @@ BEGIN
 END
 GO
 
+/* ================================================================
+   PROVEEDORES DE UN SUBPROYECTO (tabla Subproyecto_Proveedor)
+   ================================================================ */
+
+CREATE OR ALTER PROCEDURE Subproyecto_Proveedor_Agregar
+    @CodigoSubproyecto INT,
+    @CodigoProveedor   INT
+AS
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM Subproyecto_Proveedor
+                   WHERE CodigoSubproyecto = @CodigoSubproyecto
+                     AND CodigoProveedor = @CodigoProveedor)
+    BEGIN
+        INSERT INTO Subproyecto_Proveedor (CodigoSubproyecto, CodigoProveedor)
+        VALUES (@CodigoSubproyecto, @CodigoProveedor);
+    END
+END
+GO
+
+CREATE OR ALTER PROCEDURE Subproyecto_Proveedor_Quitar
+    @CodigoSubproyecto INT,
+    @CodigoProveedor   INT
+AS
+BEGIN
+    DELETE FROM Subproyecto_Proveedor
+    WHERE CodigoSubproyecto = @CodigoSubproyecto
+      AND CodigoProveedor = @CodigoProveedor;
+END
+GO
+
+CREATE OR ALTER PROCEDURE Subproyecto_Proveedor_Listar
+    @CodigoSubproyecto INT
+AS
+BEGIN
+    SELECT p.CodigoProveedor, p.Nombre, p.RTN, p.Telefono, p.Email, p.Estado
+    FROM Subproyecto_Proveedor sp
+    INNER JOIN Proveedores p ON p.CodigoProveedor = sp.CodigoProveedor
+    WHERE sp.CodigoSubproyecto = @CodigoSubproyecto
+    ORDER BY p.Nombre;
+END
+GO
+
+-- Devuelve 1 si el proveedor ya está asignado al subproyecto y 0 si no.
+CREATE OR ALTER PROCEDURE Subproyecto_Proveedor_Existe
+    @CodigoSubproyecto INT,
+    @CodigoProveedor   INT
+AS
+BEGIN
+    SELECT COUNT(*)
+    FROM Subproyecto_Proveedor
+    WHERE CodigoSubproyecto = @CodigoSubproyecto
+      AND CodigoProveedor = @CodigoProveedor;
+END
+GO
+
+-- Cuántos egresos Activos tiene ese proveedor en ese subproyecto.
+CREATE OR ALTER PROCEDURE Subproyecto_Proveedor_ContarEgresos
+    @CodigoSubproyecto INT,
+    @CodigoProveedor   INT
+AS
+BEGIN
+    SELECT COUNT(*)
+    FROM Egresos
+    WHERE CodigoSubproyecto = @CodigoSubproyecto
+      AND CodigoProveedor = @CodigoProveedor
+      AND Estado = 'Activo';
+END
+GO
+
 /* Pruebas (quitar los -- para probar en SSMS):
    EXEC Presupuesto_Insertar '2026-10-25', 'Transferencia', 10000, 'Presupuesto de prueba';
    EXEC Presupuesto_Listar;
