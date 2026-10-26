@@ -9,7 +9,7 @@ public partial class frmEgresos : UserControl
 {
     private readonly EgresoNegocio _egresoNegocio = new EgresoNegocio();
     private readonly SubproyectoNegocio _subproyectoNegocio = new SubproyectoNegocio();
-    private readonly ProveedorNegocio _proveedorNegocio = new ProveedorNegocio();
+    private readonly SubproyectoProveedorNegocio _subproyectoProveedorNegocio = new SubproyectoProveedorNegocio();
     private readonly CategoriaNegocio _categoriaNegocio = new CategoriaNegocio();
     private int _codigoSeleccionado = 0;          // 0 = egreso nuevo
     private string _estadoOriginal = Estados.Activo;
@@ -43,18 +43,51 @@ public partial class frmEgresos : UserControl
         CargarLista();
     }
 
-    // Llena los combos con lo que está activo (categorías solo de tipo Egreso).
+    // Llena los combos de subproyecto y categoría (solo lo activo; categorías de tipo Egreso).
+    // El de proveedor se llena al elegir el subproyecto.
     private void CargarCombos()
     {
         try
         {
             cmbSubproyecto.ItemsSource = _subproyectoNegocio.Listar(null, null, Estados.Activo);
-            cmbProveedor.ItemsSource = _proveedorNegocio.Listar(null, Estados.Activo);
             cmbCategoria.ItemsSource = _categoriaNegocio.Listar(null, TiposCategoria.Egreso, Estados.Activo);
         }
         catch (NegocioException ex)
         {
             MostrarMensaje(ex.Message, true);
+        }
+    }
+
+    // Llena el combo de proveedores solo con los activos asignados al subproyecto elegido.
+    private void CargarProveedoresDelSubproyecto()
+    {
+        List<Proveedor> activos = new List<Proveedor>();
+        int codigoSubproyecto = LeerCodigo(cmbSubproyecto);
+
+        if (codigoSubproyecto > 0)
+        {
+            try
+            {
+                List<Proveedor> asignados = _subproyectoProveedorNegocio.Listar(codigoSubproyecto);
+                foreach (Proveedor proveedor in asignados)
+                {
+                    if (proveedor.Estado == Estados.Activo)
+                    {
+                        activos.Add(proveedor);
+                    }
+                }
+            }
+            catch (NegocioException ex)
+            {
+                MostrarMensaje(ex.Message, true);
+            }
+        }
+
+        cmbProveedor.ItemsSource = activos;
+
+        if (codigoSubproyecto > 0 && activos.Count == 0)
+        {
+            MostrarMensaje("Este subproyecto no tiene proveedores asignados. Asígnelos en Proyectos, en los subproyectos.", true);
         }
     }
 
@@ -130,6 +163,13 @@ public partial class frmEgresos : UserControl
         dtpFecha.Focus();
     }
 
+    // Al cambiar el subproyecto, el combo de proveedores muestra solo los de ese subproyecto.
+    private void cmbSubproyecto_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        lblMensaje.Text = "";
+        CargarProveedoresDelSubproyecto();
+    }
+
     private void dgvEgresos_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (!(dgvEgresos.SelectedItem is Egreso))
@@ -143,6 +183,8 @@ public partial class frmEgresos : UserControl
         _estadoOriginal = egreso.Estado;
 
         dtpFecha.SelectedDate = egreso.Fecha;
+
+        // Primero el subproyecto (así se llena el combo de proveedores) y después el proveedor.
         cmbSubproyecto.SelectedValue = egreso.CodigoSubproyecto;
         cmbProveedor.SelectedValue = egreso.CodigoProveedor;
         cmbCategoria.SelectedValue = egreso.CodigoCategoria;

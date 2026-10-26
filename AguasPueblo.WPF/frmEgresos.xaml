@@ -68,7 +68,8 @@
                 <TextBlock x:Name="lblSubproyecto" Grid.Row="0" Grid.Column="2" Text="Subproyecto:"
                            VerticalAlignment="Center" Margin="0,0,10,8"/>
                 <ComboBox x:Name="cmbSubproyecto" Grid.Row="0" Grid.Column="3" Height="34" Margin="0,0,0,8"
-                          SelectedValuePath="CodigoSubproyecto">
+                          SelectedValuePath="CodigoSubproyecto"
+                          SelectionChanged="cmbSubproyecto_SelectionChanged">
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal">
@@ -83,7 +84,8 @@
                 <TextBlock x:Name="lblProveedor" Grid.Row="1" Grid.Column="0" Text="Proveedor:"
                            VerticalAlignment="Center" Margin="0,0,10,8"/>
                 <ComboBox x:Name="cmbProveedor" Grid.Row="1" Grid.Column="1" Height="34" Margin="0,0,20,8"
-                          DisplayMemberPath="Nombre" SelectedValuePath="CodigoProveedor"/>
+                          DisplayMemberPath="Nombre" SelectedValuePath="CodigoProveedor"
+                          ToolTip="Solo aparecen los proveedores asignados al subproyecto elegido"/>
 
                 <TextBlock x:Name="lblCategoria" Grid.Row="1" Grid.Column="2" Text="Categoría:"
                            VerticalAlignment="Center" Margin="0,0,10,8"/>

@@ -7,6 +7,7 @@ public class EgresoNegocio
 {
     private readonly EgresoDatos _egresoDatos = new EgresoDatos();
     private readonly SubproyectoDatos _subproyectoDatos = new SubproyectoDatos();
+    private readonly SubproyectoProveedorDatos _subproyectoProveedorDatos = new SubproyectoProveedorDatos();
     private readonly ProveedorDatos _proveedorDatos = new ProveedorDatos();
     private readonly CategoriaDatos _categoriaDatos = new CategoriaDatos();
     private readonly AuditoriaNegocio _auditoria = new AuditoriaNegocio();
@@ -17,6 +18,9 @@ public class EgresoNegocio
         Usuario usuario = ValidarPermiso();
         Subproyecto subproyecto = ValidarSubproyecto(egreso.CodigoSubproyecto);
         Egreso limpio = ValidarYLimpiar(egreso, textoMonto);
+
+        // El proveedor debe estar asignado a este subproyecto.
+        ValidarProveedorDelSubproyecto(subproyecto.CodigoSubproyecto, limpio.CodigoProveedor);
 
         // REGLA DEL SALDO (se puede quitar): el egreso no puede superar lo que le queda al subproyecto.
         ValidarSaldo(subproyecto, limpio.Monto, null);
@@ -59,6 +63,9 @@ public class EgresoNegocio
         Egreso limpio = ValidarYLimpiar(egreso, textoMonto);
         limpio.CodigoEgreso = egreso.CodigoEgreso;
 
+        // El proveedor debe estar asignado a este subproyecto.
+        ValidarProveedorDelSubproyecto(subproyecto.CodigoSubproyecto, limpio.CodigoProveedor);
+
         // REGLA DEL SALDO: no se cuenta a sí mismo, porque su monto viejo se reemplaza por el nuevo.
         ValidarSaldo(subproyecto, limpio.Monto, egreso.CodigoEgreso);
 
@@ -95,10 +102,12 @@ public class EgresoNegocio
 
         Egreso existente = BuscarExistente(codigoEgreso);
 
-        // REGLA DEL SALDO: al reactivar, el egreso vuelve a contar y no debe pasarse del saldo.
+        // Al reactivar, el egreso vuelve a contar: su proveedor debe seguir asignado
+        // y no debe pasarse del saldo.
         if (estado == Estados.Activo)
         {
             Subproyecto subproyecto = ValidarSubproyecto(existente.CodigoSubproyecto);
+            ValidarProveedorDelSubproyecto(existente.CodigoSubproyecto, existente.CodigoProveedor);
             ValidarSaldo(subproyecto, existente.Monto, codigoEgreso);
         }
 
@@ -162,6 +171,7 @@ public class EgresoNegocio
             throw NegocioException.Desde(ex);
         }
     }
+
     // Solo Gerente y Contador gestionan egresos. Devuelve el usuario de la sesión.
     private static Usuario ValidarPermiso()
     {
@@ -255,6 +265,25 @@ public class EgresoNegocio
         if (proveedor.Estado != Estados.Activo)
         {
             throw new NegocioException("El proveedor seleccionado está inactivo.");
+        }
+    }
+
+    // El proveedor debe estar asignado al subproyecto (se asigna en Proyectos, en los subproyectos).
+    private void ValidarProveedorDelSubproyecto(int codigoSubproyecto, int codigoProveedor)
+    {
+        bool asignado;
+        try
+        {
+            asignado = _subproyectoProveedorDatos.Existe(codigoSubproyecto, codigoProveedor);
+        }
+        catch (DatosException ex)
+        {
+            throw NegocioException.Desde(ex);
+        }
+
+        if (!asignado)
+        {
+            throw new NegocioException("El proveedor no está asignado a este subproyecto. Asígnelo primero en Proyectos, en los subproyectos.");
         }
     }
 
