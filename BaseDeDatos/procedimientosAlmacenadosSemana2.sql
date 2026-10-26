@@ -685,6 +685,38 @@ BEGIN
 END
 GO
 
+/* ================================================================
+   CONFIGURACION (una sola fila; solo se lee y se actualiza)
+   ================================================================ */
+
+CREATE OR ALTER PROCEDURE Configuracion_Obtener
+AS
+BEGIN
+    SELECT TOP 1 NombreCompania, Moneda, ZonaHoraria, FormatoFecha, FormatoNumero, VerificacionDosPasos
+    FROM Configuracion;
+END
+GO
+
+-- Actualiza la fila existente (incluido el nombre, que es la llave). Nunca inserta.
+CREATE OR ALTER PROCEDURE Configuracion_Actualizar
+    @NombreCompania       VARCHAR(100),
+    @Moneda               VARCHAR(10),
+    @ZonaHoraria          VARCHAR(50),
+    @FormatoFecha         VARCHAR(20),
+    @FormatoNumero        VARCHAR(20),
+    @VerificacionDosPasos BIT
+AS
+BEGIN
+    UPDATE Configuracion
+    SET NombreCompania = @NombreCompania,
+        Moneda = @Moneda,
+        ZonaHoraria = @ZonaHoraria,
+        FormatoFecha = @FormatoFecha,
+        FormatoNumero = @FormatoNumero,
+        VerificacionDosPasos = @VerificacionDosPasos;
+END
+GO
+
 /* Pruebas (quitar los -- para probar en SSMS):
    EXEC Presupuesto_Insertar '2026-10-25', 'Transferencia', 10000, 'Presupuesto de prueba';
    EXEC Presupuesto_Listar;
