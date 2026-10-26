@@ -407,6 +407,215 @@ BEGIN
 END
 GO
 
+/* ================================================================
+   INGRESOS (CU-06 a CU-09)
+   "Eliminar" un ingreso = anularlo (Estado = 'Inactivo').
+   ================================================================ */
+
+CREATE OR ALTER PROCEDURE Ingreso_Insertar
+    @Fecha            DATE,
+    @Descripcion      VARCHAR(255) = NULL,
+    @CodigoProyecto   INT,
+    @CodigoCategoria  INT,
+    @Monto            DECIMAL(12,2),
+    @FormaPago        VARCHAR(30)
+AS
+BEGIN
+    INSERT INTO Ingresos (Fecha, Descripcion, CodigoProyecto, CodigoCategoria, Monto, FormaPago)
+    VALUES (@Fecha, @Descripcion, @CodigoProyecto, @CodigoCategoria, @Monto, @FormaPago);
+
+    SELECT CAST(SCOPE_IDENTITY() AS INT);
+END
+GO
+
+CREATE OR ALTER PROCEDURE Ingreso_Modificar
+    @CodigoIngreso    INT,
+    @Fecha            DATE,
+    @Descripcion      VARCHAR(255) = NULL,
+    @CodigoProyecto   INT,
+    @CodigoCategoria  INT,
+    @Monto            DECIMAL(12,2),
+    @FormaPago        VARCHAR(30)
+AS
+BEGIN
+    UPDATE Ingresos
+    SET Fecha = @Fecha,
+        Descripcion = @Descripcion,
+        CodigoProyecto = @CodigoProyecto,
+        CodigoCategoria = @CodigoCategoria,
+        Monto = @Monto,
+        FormaPago = @FormaPago
+    WHERE CodigoIngreso = @CodigoIngreso;
+END
+GO
+
+CREATE OR ALTER PROCEDURE Ingreso_CambiarEstado
+    @CodigoIngreso INT,
+    @Estado        VARCHAR(20)
+AS
+BEGIN
+    UPDATE Ingresos
+    SET Estado = @Estado
+    WHERE CodigoIngreso = @CodigoIngreso;
+END
+GO
+
+CREATE OR ALTER PROCEDURE Ingreso_Listar
+    @CodigoProyecto INT = NULL,
+    @Texto          VARCHAR(100) = NULL,
+    @Estado         VARCHAR(20) = NULL
+AS
+BEGIN
+    SELECT i.CodigoIngreso, i.Fecha, i.Descripcion,
+           i.CodigoProyecto, p.Nombre AS NombreProyecto,
+           i.CodigoCategoria, c.Nombre AS NombreCategoria,
+           i.Monto, i.FormaPago, i.Estado
+    FROM Ingresos i
+    INNER JOIN Proyecto p ON p.CodigoProyecto = i.CodigoProyecto
+    INNER JOIN Categoria c ON c.CodigoCategoria = i.CodigoCategoria
+    WHERE (@CodigoProyecto IS NULL OR i.CodigoProyecto = @CodigoProyecto)
+      AND (@Estado IS NULL OR i.Estado = @Estado)
+      AND (@Texto IS NULL OR @Texto = ''
+           OR i.Descripcion LIKE '%' + @Texto + '%'
+           OR c.Nombre LIKE '%' + @Texto + '%'
+           OR p.Nombre LIKE '%' + @Texto + '%')
+    ORDER BY i.Fecha DESC, i.CodigoIngreso DESC;
+END
+GO
+
+CREATE OR ALTER PROCEDURE Ingreso_ObtenerPorCodigo
+    @CodigoIngreso INT
+AS
+BEGIN
+    SELECT i.CodigoIngreso, i.Fecha, i.Descripcion,
+           i.CodigoProyecto, p.Nombre AS NombreProyecto,
+           i.CodigoCategoria, c.Nombre AS NombreCategoria,
+           i.Monto, i.FormaPago, i.Estado
+    FROM Ingresos i
+    INNER JOIN Proyecto p ON p.CodigoProyecto = i.CodigoProyecto
+    INNER JOIN Categoria c ON c.CodigoCategoria = i.CodigoCategoria
+    WHERE i.CodigoIngreso = @CodigoIngreso;
+END
+GO
+
+/* ================================================================
+   EGRESOS (CU-10 a CU-13)
+   El proyecto del egreso se obtiene desde su subproyecto.
+   ================================================================ */
+
+CREATE OR ALTER PROCEDURE Egreso_Insertar
+    @Fecha             DATE,
+    @Descripcion       VARCHAR(255) = NULL,
+    @CodigoSubproyecto INT,
+    @CodigoProveedor   INT,
+    @CodigoCategoria   INT,
+    @Monto             DECIMAL(12,2),
+    @FormaPago         VARCHAR(30)
+AS
+BEGIN
+    INSERT INTO Egresos (Fecha, Descripcion, CodigoSubproyecto, CodigoProveedor, CodigoCategoria, Monto, FormaPago)
+    VALUES (@Fecha, @Descripcion, @CodigoSubproyecto, @CodigoProveedor, @CodigoCategoria, @Monto, @FormaPago);
+
+    SELECT CAST(SCOPE_IDENTITY() AS INT);
+END
+GO
+
+CREATE OR ALTER PROCEDURE Egreso_Modificar
+    @CodigoEgreso      INT,
+    @Fecha             DATE,
+    @Descripcion       VARCHAR(255) = NULL,
+    @CodigoSubproyecto INT,
+    @CodigoProveedor   INT,
+    @CodigoCategoria   INT,
+    @Monto             DECIMAL(12,2),
+    @FormaPago         VARCHAR(30)
+AS
+BEGIN
+    UPDATE Egresos
+    SET Fecha = @Fecha,
+        Descripcion = @Descripcion,
+        CodigoSubproyecto = @CodigoSubproyecto,
+        CodigoProveedor = @CodigoProveedor,
+        CodigoCategoria = @CodigoCategoria,
+        Monto = @Monto,
+        FormaPago = @FormaPago
+    WHERE CodigoEgreso = @CodigoEgreso;
+END
+GO
+
+CREATE OR ALTER PROCEDURE Egreso_CambiarEstado
+    @CodigoEgreso INT,
+    @Estado       VARCHAR(20)
+AS
+BEGIN
+    UPDATE Egresos
+    SET Estado = @Estado
+    WHERE CodigoEgreso = @CodigoEgreso;
+END
+GO
+
+CREATE OR ALTER PROCEDURE Egreso_Listar
+    @CodigoProyecto INT = NULL,
+    @Texto          VARCHAR(100) = NULL,
+    @Estado         VARCHAR(20) = NULL
+AS
+BEGIN
+    SELECT e.CodigoEgreso, e.Fecha, e.Descripcion,
+           e.CodigoSubproyecto, s.Nombre AS NombreSubproyecto,
+           s.CodigoProyecto, p.Nombre AS NombreProyecto,
+           e.CodigoProveedor, v.Nombre AS NombreProveedor,
+           e.CodigoCategoria, c.Nombre AS NombreCategoria,
+           e.Monto, e.FormaPago, e.Estado
+    FROM Egresos e
+    INNER JOIN Subproyecto s ON s.CodigoSubproyecto = e.CodigoSubproyecto
+    INNER JOIN Proyecto p ON p.CodigoProyecto = s.CodigoProyecto
+    INNER JOIN Proveedores v ON v.CodigoProveedor = e.CodigoProveedor
+    INNER JOIN Categoria c ON c.CodigoCategoria = e.CodigoCategoria
+    WHERE (@CodigoProyecto IS NULL OR s.CodigoProyecto = @CodigoProyecto)
+      AND (@Estado IS NULL OR e.Estado = @Estado)
+      AND (@Texto IS NULL OR @Texto = ''
+           OR e.Descripcion LIKE '%' + @Texto + '%'
+           OR v.Nombre LIKE '%' + @Texto + '%'
+           OR c.Nombre LIKE '%' + @Texto + '%'
+           OR s.Nombre LIKE '%' + @Texto + '%')
+    ORDER BY e.Fecha DESC, e.CodigoEgreso DESC;
+END
+GO
+
+CREATE OR ALTER PROCEDURE Egreso_ObtenerPorCodigo
+    @CodigoEgreso INT
+AS
+BEGIN
+    SELECT e.CodigoEgreso, e.Fecha, e.Descripcion,
+           e.CodigoSubproyecto, s.Nombre AS NombreSubproyecto,
+           s.CodigoProyecto, p.Nombre AS NombreProyecto,
+           e.CodigoProveedor, v.Nombre AS NombreProveedor,
+           e.CodigoCategoria, c.Nombre AS NombreCategoria,
+           e.Monto, e.FormaPago, e.Estado
+    FROM Egresos e
+    INNER JOIN Subproyecto s ON s.CodigoSubproyecto = e.CodigoSubproyecto
+    INNER JOIN Proyecto p ON p.CodigoProyecto = s.CodigoProyecto
+    INNER JOIN Proveedores v ON v.CodigoProveedor = e.CodigoProveedor
+    INNER JOIN Categoria c ON c.CodigoCategoria = e.CodigoCategoria
+    WHERE e.CodigoEgreso = @CodigoEgreso;
+END
+GO
+
+-- Suma de los egresos Activos de un subproyecto (sirve para calcular lo ejecutado y el saldo).
+-- @CodigoEgresoExcluir permite no contar el egreso que se está modificando.
+CREATE OR ALTER PROCEDURE Egreso_TotalPorSubproyecto
+    @CodigoSubproyecto   INT,
+    @CodigoEgresoExcluir INT = NULL
+AS
+BEGIN
+    SELECT CAST(ISNULL(SUM(Monto), 0) AS DECIMAL(12,2))
+    FROM Egresos
+    WHERE CodigoSubproyecto = @CodigoSubproyecto
+      AND Estado = 'Activo'
+      AND (@CodigoEgresoExcluir IS NULL OR CodigoEgreso <> @CodigoEgresoExcluir);
+END
+GO
+
 /* Pruebas (quitar los -- para probar en SSMS):
    EXEC Presupuesto_Insertar '2026-10-25', 'Transferencia', 10000, 'Presupuesto de prueba';
    EXEC Presupuesto_Listar;
