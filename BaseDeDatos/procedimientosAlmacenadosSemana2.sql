@@ -717,6 +717,24 @@ BEGIN
 END
 GO
 
+/* ================================================================
+   BALANCE POR PROYECTO (solo suma lo Activo; no cambia ninguna tabla)
+   ================================================================ */
+CREATE OR ALTER PROCEDURE Proyecto_Balance
+    @CodigoProyecto INT
+AS
+BEGIN
+    SELECT
+        (SELECT ISNULL(SUM(Monto), 0)
+         FROM Ingresos
+         WHERE CodigoProyecto = @CodigoProyecto AND Estado = 'Activo') AS TotalIngresos,
+        (SELECT ISNULL(SUM(e.Monto), 0)
+         FROM Egresos e
+         INNER JOIN Subproyecto s ON s.CodigoSubproyecto = e.CodigoSubproyecto
+         WHERE s.CodigoProyecto = @CodigoProyecto AND e.Estado = 'Activo') AS TotalEgresos;
+END
+GO
+
 /* Pruebas (quitar los -- para probar en SSMS):
    EXEC Presupuesto_Insertar '2026-10-25', 'Transferencia', 10000, 'Presupuesto de prueba';
    EXEC Presupuesto_Listar;

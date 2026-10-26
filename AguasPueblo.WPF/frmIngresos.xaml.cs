@@ -12,6 +12,7 @@ public partial class frmIngresos : UserControl
     private readonly CategoriaNegocio _categoriaNegocio = new CategoriaNegocio();
     private int _codigoSeleccionado = 0;          // 0 = ingreso nuevo
     private string _estadoOriginal = Estados.Activo;
+    private int _codigoProyectoBalance = 0;       // último proyecto cuyo balance se muestra
 
     public frmIngresos()
     {
@@ -114,6 +115,17 @@ public partial class frmIngresos : UserControl
         return codigo;
     }
 
+    // Muestra el balance de un proyecto y lo recuerda para refrescarlo después de guardar.
+    // Si no hay proyecto (0), deja el recuadro como estaba.
+    private void MostrarBalance(int codigoProyecto)
+    {
+        if (codigoProyecto > 0)
+        {
+            _codigoProyectoBalance = codigoProyecto;
+            ctlBalanceProyecto.Mostrar(codigoProyecto);
+        }
+    }
+
     private void btnBuscar_Click(object sender, RoutedEventArgs e)
     {
         lblMensaje.Text = "";
@@ -125,6 +137,12 @@ public partial class frmIngresos : UserControl
         lblMensaje.Text = "";
         LimpiarFormulario();
         dtpFecha.Focus();
+    }
+
+    // Al elegir un proyecto en el formulario, el recuadro muestra su balance.
+    private void cmbProyecto_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        MostrarBalance(LeerCodigo(cmbProyecto));
     }
 
     private void dgvIngresos_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -157,6 +175,9 @@ public partial class frmIngresos : UserControl
         rbActivo.IsChecked = ingreso.Estado == Estados.Activo;
         rbInactivo.IsChecked = ingreso.Estado == Estados.Inactivo;
         pnlEstado.IsEnabled = true;
+
+        // El combo solo tiene proyectos activos; por eso se pide el balance directo.
+        MostrarBalance(ingreso.CodigoProyecto);
 
         lblMensaje.Text = "";
     }
@@ -220,6 +241,10 @@ public partial class frmIngresos : UserControl
 
             LimpiarFormulario();
             CargarLista();
+
+            // El formulario se limpia, pero el balance se refresca con el último proyecto.
+            MostrarBalance(_codigoProyectoBalance);
+
             MostrarMensaje("Ingreso guardado correctamente.", false);
         }
         catch (NegocioException ex)

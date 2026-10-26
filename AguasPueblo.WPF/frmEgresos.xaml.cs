@@ -13,6 +13,7 @@ public partial class frmEgresos : UserControl
     private readonly CategoriaNegocio _categoriaNegocio = new CategoriaNegocio();
     private int _codigoSeleccionado = 0;          // 0 = egreso nuevo
     private string _estadoOriginal = Estados.Activo;
+    private int _codigoProyectoBalance = 0;       // último proyecto cuyo balance se muestra
 
     public frmEgresos()
     {
@@ -150,6 +151,17 @@ public partial class frmEgresos : UserControl
         return codigo;
     }
 
+    // Muestra el balance de un proyecto y lo recuerda para refrescarlo después de guardar.
+    // Si no hay proyecto (0), deja el recuadro como estaba.
+    private void MostrarBalance(int codigoProyecto)
+    {
+        if (codigoProyecto > 0)
+        {
+            _codigoProyectoBalance = codigoProyecto;
+            ctlBalanceProyecto.Mostrar(codigoProyecto);
+        }
+    }
+
     private void btnBuscar_Click(object sender, RoutedEventArgs e)
     {
         lblMensaje.Text = "";
@@ -163,11 +175,18 @@ public partial class frmEgresos : UserControl
         dtpFecha.Focus();
     }
 
-    // Al cambiar el subproyecto, el combo de proveedores muestra solo los de ese subproyecto.
+    // Al cambiar el subproyecto, el combo de proveedores muestra solo los de ese subproyecto
+    // y el recuadro muestra el balance del proyecto al que pertenece.
     private void cmbSubproyecto_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         lblMensaje.Text = "";
         CargarProveedoresDelSubproyecto();
+
+        if (cmbSubproyecto.SelectedItem is Subproyecto)
+        {
+            Subproyecto subproyecto = (Subproyecto)cmbSubproyecto.SelectedItem;
+            MostrarBalance(subproyecto.CodigoProyecto);
+        }
     }
 
     private void dgvEgresos_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -203,6 +222,9 @@ public partial class frmEgresos : UserControl
         rbActivo.IsChecked = egreso.Estado == Estados.Activo;
         rbInactivo.IsChecked = egreso.Estado == Estados.Inactivo;
         pnlEstado.IsEnabled = true;
+
+        // El combo solo tiene subproyectos activos; por eso se pide el balance directo.
+        MostrarBalance(egreso.CodigoProyecto);
 
         lblMensaje.Text = "";
     }
@@ -267,6 +289,10 @@ public partial class frmEgresos : UserControl
 
             LimpiarFormulario();
             CargarLista();
+
+            // El formulario se limpia, pero el balance se refresca con el último proyecto.
+            MostrarBalance(_codigoProyectoBalance);
+
             MostrarMensaje("Egreso guardado correctamente.", false);
         }
         catch (NegocioException ex)

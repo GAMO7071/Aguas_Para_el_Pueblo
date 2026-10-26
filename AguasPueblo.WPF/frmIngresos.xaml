@@ -1,11 +1,13 @@
 ﻿<UserControl x:Class="AguasPueblo.WPF.frmIngresos"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:AguasPueblo.WPF"
              TextElement.Foreground="{StaticResource ColorTexto}">
     <Grid x:Name="pnlPrincipal" Margin="24,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
@@ -42,8 +44,11 @@
             </DataGrid.Columns>
         </DataGrid>
 
+        <!-- Balance del proyecto elegido -->
+        <local:ctlBalance x:Name="ctlBalanceProyecto" Grid.Row="2" Margin="0,0,0,12"/>
+
         <!-- Formulario -->
-        <GroupBox x:Name="grpDatos" Grid.Row="2" Header="Datos del ingreso">
+        <GroupBox x:Name="grpDatos" Grid.Row="3" Header="Datos del ingreso">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -66,7 +71,8 @@
                 <TextBlock x:Name="lblProyecto" Grid.Row="0" Grid.Column="2" Text="Proyecto:"
                            VerticalAlignment="Center" Margin="0,0,10,8"/>
                 <ComboBox x:Name="cmbProyecto" Grid.Row="0" Grid.Column="3" Height="34" Margin="0,0,0,8"
-                          DisplayMemberPath="Nombre" SelectedValuePath="CodigoProyecto"/>
+                          DisplayMemberPath="Nombre" SelectedValuePath="CodigoProyecto"
+                          SelectionChanged="cmbProyecto_SelectionChanged"/>
 
                 <TextBlock x:Name="lblCategoria" Grid.Row="1" Grid.Column="0" Text="Categoría:"
                            VerticalAlignment="Center" Margin="0,0,10,8"/>
@@ -106,7 +112,7 @@
             </Grid>
         </GroupBox>
 
-        <TextBlock x:Name="lblMensaje" Grid.Row="3" TextWrapping="Wrap"
+        <TextBlock x:Name="lblMensaje" Grid.Row="4" TextWrapping="Wrap"
                    FontWeight="SemiBold" MinHeight="24" Margin="0,8,0,0"/>
     </Grid>
 </UserControl>
