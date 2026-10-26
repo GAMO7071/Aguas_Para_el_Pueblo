@@ -1,4 +1,5 @@
-﻿using System;
+﻿using AguasPueblo.Entidades;
+using System;
 using System.Net.Mail;
 
 namespace AguasPueblo.Negocio;
@@ -134,5 +135,23 @@ public static class Validador
         {
             throw new NegocioException("El correo electrónico no tiene un formato válido.");
         }
+    }
+
+    // La forma de pago debe ser una de FormasPago. Devuelve el valor sin espacios sobrantes.
+    public static string FormaPago(string? texto)
+    {
+        string forma = "";
+        if (texto != null)
+        {
+            forma = texto.Trim();
+        }
+
+        if (forma != FormasPago.Efectivo && forma != FormasPago.Transferencia
+            && forma != FormasPago.Cheque && forma != FormasPago.Deposito)
+        {
+            throw new NegocioException("Seleccione una forma de pago válida.");
+        }
+
+        return forma;
     }
 }
