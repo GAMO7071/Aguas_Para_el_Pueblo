@@ -160,20 +160,7 @@ public class ProyectoNegocio
     // Solo Gerente y Contador gestionan proyectos. Devuelve el usuario de la sesión.
     private static Usuario ValidarPermiso()
     {
-        Usuario? actual = Sesion.UsuarioActual;
-
-        if (actual == null)
-        {
-            throw new NegocioException("No tiene permiso para gestionar proyectos.");
-        }
-
-        bool puede = Permisos.PuedeVer(actual.Perfil, OpcionMenu.Proyectos);
-        if (!puede)
-        {
-            throw new NegocioException("No tiene permiso para gestionar proyectos.");
-        }
-
-        return actual;
+        return Permisos.ExigirGestion(OpcionMenu.Proyectos, "No tiene permiso para gestionar proyectos.");
     }
 
     // Valida los datos y devuelve una copia limpia (sin espacios sobrantes).

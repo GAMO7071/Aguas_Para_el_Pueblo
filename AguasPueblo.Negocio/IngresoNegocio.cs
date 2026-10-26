@@ -150,20 +150,7 @@ public class IngresoNegocio
     // Solo Gerente y Contador gestionan ingresos. Devuelve el usuario de la sesión.
     private static Usuario ValidarPermiso()
     {
-        Usuario? actual = Sesion.UsuarioActual;
-
-        if (actual == null)
-        {
-            throw new NegocioException("No tiene permiso para gestionar ingresos.");
-        }
-
-        bool puede = Permisos.PuedeVer(actual.Perfil, OpcionMenu.Ingresos);
-        if (!puede)
-        {
-            throw new NegocioException("No tiene permiso para gestionar ingresos.");
-        }
-
-        return actual;
+        return Permisos.ExigirGestion(OpcionMenu.Ingresos, "No tiene permiso para gestionar ingresos.");
     }
 
     // Valida todos los datos y devuelve una copia limpia.

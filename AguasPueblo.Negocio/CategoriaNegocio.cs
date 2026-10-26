@@ -18,7 +18,7 @@ public class CategoriaNegocio
             throw new NegocioException("No tiene permiso para gestionar categorías.");
         }
 
-        bool puede = Permisos.PuedeVer(actual.Perfil, OpcionMenu.Categorias);
+        bool puede = Permisos.PuedeGestionar(actual.Perfil, OpcionMenu.Categorias);
         if (!puede)
         {
             throw new NegocioException("No tiene permiso para gestionar categorías.");

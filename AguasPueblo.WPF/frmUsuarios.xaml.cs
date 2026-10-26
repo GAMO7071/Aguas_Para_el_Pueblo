@@ -37,7 +37,7 @@ public partial class frmUsuarios : UserControl
 
         LimpiarFormulario();
 
-        // Solo el Gerente gestiona usuarios; los demás perfiles solo consultan.
+        // Solo el Gerente y el Administrador gestionan usuarios; el Contador solo consulta.
         string perfilActual = string.Empty;
         if (Sesion.UsuarioActual != null)
         {
@@ -48,7 +48,7 @@ public partial class frmUsuarios : UserControl
         if (!puedeGestionar)
         {
             grpDatos.IsEnabled = false;
-            MostrarMensaje("Solo el Gerente puede crear, modificar o desactivar usuarios. Usted puede consultarlos.", false);
+            MostrarMensaje("Solo el Gerente y el Administrador pueden crear, modificar o desactivar usuarios. Usted puede consultarlos.", false);
         }
 
         Loaded += CargarPantalla;
