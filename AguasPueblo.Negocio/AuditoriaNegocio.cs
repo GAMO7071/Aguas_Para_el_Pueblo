@@ -50,13 +50,13 @@ public class AuditoriaNegocio
         public const string ReactivarPresupuesto = "Reactivacion de presupuesto";
         public const string AsignarPresupuesto = "Asignacion de presupuesto";
 
-        // Ingresos (eliminar un ingreso = anularlo)
+        // Ingresos 
         public const string RegistrarIngreso = "Registro de ingreso";
         public const string ModificarIngreso = "Modificacion de ingreso";
         public const string AnularIngreso = "Anulacion de ingreso";
         public const string ReactivarIngreso = "Reactivacion de ingreso";
 
-        // Egresos (eliminar un egreso = anularlo)
+        // Egresos
         public const string RegistrarEgreso = "Registro de egreso";
         public const string ModificarEgreso = "Modificacion de egreso";
         public const string AnularEgreso = "Anulacion de egreso";

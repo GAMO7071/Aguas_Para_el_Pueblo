@@ -1,0 +1,235 @@
+﻿using System.Windows;
+using System.Windows.Controls;
+using AguasPueblo.Entidades;
+using AguasPueblo.Negocio;
+
+namespace AguasPueblo.WPF;
+
+public partial class frmEgresos : UserControl
+{
+    private readonly EgresoNegocio _egresoNegocio = new EgresoNegocio();
+    private readonly SubproyectoNegocio _subproyectoNegocio = new SubproyectoNegocio();
+    private readonly ProveedorNegocio _proveedorNegocio = new ProveedorNegocio();
+    private readonly CategoriaNegocio _categoriaNegocio = new CategoriaNegocio();
+    private int _codigoSeleccionado = 0;          // 0 = egreso nuevo
+    private string _estadoOriginal = Estados.Activo;
+
+    public frmEgresos()
+    {
+        InitializeComponent();
+
+        // Los estados y las formas de pago salen de sus clases; nadie los escribe a mano.
+        rbActivo.Content = Estados.Activo;
+        rbInactivo.Content = Estados.Inactivo;
+
+        cmbFormaPago.Items.Add(FormasPago.Efectivo);
+        cmbFormaPago.Items.Add(FormasPago.Transferencia);
+        cmbFormaPago.Items.Add(FormasPago.Cheque);
+        cmbFormaPago.Items.Add(FormasPago.Deposito);
+
+        cmbFiltroEstado.Items.Add("Todos");
+        cmbFiltroEstado.Items.Add(Estados.Activo);
+        cmbFiltroEstado.Items.Add(Estados.Inactivo);
+        cmbFiltroEstado.SelectedIndex = 0;
+
+        LimpiarFormulario();
+        Loaded += CargarPantalla;
+    }
+
+    // Se ejecuta cuando la pantalla termina de cargar.
+    private void CargarPantalla(object sender, RoutedEventArgs e)
+    {
+        CargarCombos();
+        CargarLista();
+    }
+
+    // Llena los combos con lo que está activo (categorías solo de tipo Egreso).
+    private void CargarCombos()
+    {
+        try
+        {
+            cmbSubproyecto.ItemsSource = _subproyectoNegocio.Listar(null, null, Estados.Activo);
+            cmbProveedor.ItemsSource = _proveedorNegocio.Listar(null, Estados.Activo);
+            cmbCategoria.ItemsSource = _categoriaNegocio.Listar(null, TiposCategoria.Egreso, Estados.Activo);
+        }
+        catch (NegocioException ex)
+        {
+            MostrarMensaje(ex.Message, true);
+        }
+    }
+
+    private void CargarLista()
+    {
+        try
+        {
+            string texto = txtBuscar.Text;
+
+            string? estado = null;
+            if (cmbFiltroEstado.SelectedIndex > 0)
+            {
+                if (cmbFiltroEstado.SelectedItem != null)
+                {
+                    estado = cmbFiltroEstado.SelectedItem.ToString();
+                }
+            }
+
+            dgvEgresos.ItemsSource = _egresoNegocio.Listar(null, texto, estado);
+        }
+        catch (NegocioException ex)
+        {
+            MostrarMensaje(ex.Message, true);
+        }
+    }
+
+    private void LimpiarFormulario()
+    {
+        _codigoSeleccionado = 0;
+        _estadoOriginal = Estados.Activo;
+
+        dtpFecha.SelectedDate = DateTime.Today;
+        cmbSubproyecto.SelectedIndex = -1;
+        cmbProveedor.SelectedIndex = -1;
+        cmbCategoria.SelectedIndex = -1;
+        cmbFormaPago.SelectedIndex = -1;
+        txtMonto.Text = "";
+        txtDescripcion.Text = "";
+
+        rbActivo.IsChecked = true;
+        pnlEstado.IsEnabled = false;   // un egreso nuevo siempre nace Activo
+        dgvEgresos.UnselectAll();
+    }
+
+    // Muestra el mensaje en rojo si es error y en verde si salió bien.
+    private void MostrarMensaje(string mensaje, bool esError)
+    {
+        Estilos.MostrarMensaje(lblMensaje, mensaje, esError);
+    }
+
+    // Devuelve el código del elemento elegido en un combo (0 si no hay ninguno).
+    private int LeerCodigo(ComboBox combo)
+    {
+        if (combo.SelectedValue == null)
+        {
+            return 0;
+        }
+
+        int codigo = Convert.ToInt32(combo.SelectedValue);
+        return codigo;
+    }
+
+    private void btnBuscar_Click(object sender, RoutedEventArgs e)
+    {
+        lblMensaje.Text = "";
+        CargarLista();
+    }
+
+    private void btnNuevo_Click(object sender, RoutedEventArgs e)
+    {
+        lblMensaje.Text = "";
+        LimpiarFormulario();
+        dtpFecha.Focus();
+    }
+
+    private void dgvEgresos_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!(dgvEgresos.SelectedItem is Egreso))
+        {
+            return;
+        }
+
+        Egreso egreso = (Egreso)dgvEgresos.SelectedItem;
+
+        _codigoSeleccionado = egreso.CodigoEgreso;
+        _estadoOriginal = egreso.Estado;
+
+        dtpFecha.SelectedDate = egreso.Fecha;
+        cmbSubproyecto.SelectedValue = egreso.CodigoSubproyecto;
+        cmbProveedor.SelectedValue = egreso.CodigoProveedor;
+        cmbCategoria.SelectedValue = egreso.CodigoCategoria;
+        cmbFormaPago.SelectedItem = egreso.FormaPago;
+        txtMonto.Text = egreso.Monto.ToString("0.00");
+
+        if (egreso.Descripcion != null)
+        {
+            txtDescripcion.Text = egreso.Descripcion;
+        }
+        else
+        {
+            txtDescripcion.Text = "";
+        }
+
+        rbActivo.IsChecked = egreso.Estado == Estados.Activo;
+        rbInactivo.IsChecked = egreso.Estado == Estados.Inactivo;
+        pnlEstado.IsEnabled = true;
+
+        lblMensaje.Text = "";
+    }
+
+    private void btnGuardar_Click(object sender, RoutedEventArgs e)
+    {
+        lblMensaje.Text = "";
+
+        Egreso egreso = new Egreso();
+        egreso.CodigoEgreso = _codigoSeleccionado;
+        egreso.CodigoSubproyecto = LeerCodigo(cmbSubproyecto);
+        egreso.CodigoProveedor = LeerCodigo(cmbProveedor);
+        egreso.CodigoCategoria = LeerCodigo(cmbCategoria);
+        egreso.Descripcion = txtDescripcion.Text;
+
+        // Si no hay fecha, se deja la fecha vacía y Negocio avisa que falta.
+        if (dtpFecha.SelectedDate != null)
+        {
+            egreso.Fecha = dtpFecha.SelectedDate.Value;
+        }
+
+        // Si no hay forma de pago elegida, queda vacía y Negocio avisa que falta.
+        if (cmbFormaPago.SelectedItem != null)
+        {
+            string? formaPago = cmbFormaPago.SelectedItem.ToString();
+            if (formaPago != null)
+            {
+                egreso.FormaPago = formaPago;
+            }
+        }
+
+        try
+        {
+            if (_codigoSeleccionado == 0)
+            {
+                _egresoNegocio.Insertar(egreso, txtMonto.Text);
+            }
+            else
+            {
+                string estadoNuevo = Estados.Activo;
+                if (rbInactivo.IsChecked == true)
+                {
+                    estadoNuevo = Estados.Inactivo;
+                }
+
+                if (estadoNuevo == Estados.Activo && _estadoOriginal != Estados.Activo)
+                {
+                    // Un egreso anulado se reactiva primero y después se modifica.
+                    _egresoNegocio.CambiarEstado(_codigoSeleccionado, estadoNuevo);
+                    _egresoNegocio.Modificar(egreso, txtMonto.Text);
+                }
+                else
+                {
+                    _egresoNegocio.Modificar(egreso, txtMonto.Text);
+
+                    if (estadoNuevo != _estadoOriginal)
+                    {
+                        _egresoNegocio.CambiarEstado(_codigoSeleccionado, estadoNuevo);
+                    }
+                }
+            }
+
+            LimpiarFormulario();
+            CargarLista();
+            MostrarMensaje("Egreso guardado correctamente.", false);
+        }
+        catch (NegocioException ex)
+        {
+            MostrarMensaje(ex.Message, true);
+        }
+    }
+}
