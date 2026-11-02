@@ -66,6 +66,7 @@ public class AuditoriaNegocio
 
         // Reportes
         public const string GenerarReporte = "Generacion de reporte";
+
     }
 
     public static class Modulos
