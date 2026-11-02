@@ -40,6 +40,8 @@
                             Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
                     <Button x:Name="btnPresupuestos" Content="Presupuestos" Tag="Presupuestos"
                             Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
+                    <Button x:Name="btnMonitoreo" Content="Monitoreo" Tag="Monitoreo"
+                            Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
                     <Button x:Name="btnReportes" Content="Reportes y Estadísticas" Tag="Reportes"
                             Style="{StaticResource EstiloBotonMenu}" Click="btnModulo_Click"/>
                     <Button x:Name="btnProveedores" Content="Proveedores" Tag="Proveedores"

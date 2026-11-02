@@ -23,6 +23,7 @@
 
     <!-- Mensajes -->
     <SolidColorBrush x:Key="ColorError" Color="#C62828"/>
+    <SolidColorBrush x:Key="ColorAdvertencia" Color="#EF6C00"/>
     <SolidColorBrush x:Key="ColorExito" Color="#2E7D32"/>
 
 </ResourceDictionary>
