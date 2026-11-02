@@ -80,6 +80,9 @@ public partial class frmPrincipal : Window
             case "Presupuestos":
                 return OpcionMenu.Presupuestos;
 
+            case "Monitoreo":
+                return OpcionMenu.Monitoreo;
+
             case "Reportes":
                 return OpcionMenu.Reportes;
 
@@ -135,9 +138,9 @@ public partial class frmPrincipal : Window
                 break;
 
             case OpcionMenu.Proveedores:
-                pnlContenido.Content = new frmProveedores();            
+                pnlContenido.Content = new frmProveedores();
                 break;
-            
+
             case OpcionMenu.Proyectos:
                 pnlContenido.Content = new frmProyectos();
                 break;
@@ -152,6 +155,10 @@ public partial class frmPrincipal : Window
 
             case OpcionMenu.Presupuestos:
                 pnlContenido.Content = new frmPresupuestos();
+                break;
+
+            case OpcionMenu.Monitoreo:
+                pnlContenido.Content = new frmMonitoreo();
                 break;
 
             case OpcionMenu.Ingresos:

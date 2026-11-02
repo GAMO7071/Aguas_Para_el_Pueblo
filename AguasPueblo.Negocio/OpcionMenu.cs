@@ -13,5 +13,6 @@ public enum OpcionMenu
     Usuarios,
     Categorias,
     Auditoria,
-    Configuracion
+    Configuracion,
+    Monitoreo
 }
