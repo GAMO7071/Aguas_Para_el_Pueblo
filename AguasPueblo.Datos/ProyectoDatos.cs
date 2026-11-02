@@ -179,6 +179,31 @@ public class ProyectoDatos
         }
     }
 
+    // Llama a Proyecto_ContarSubproyectosActivos. Devuelve cuántos subproyectos Activos tiene el proyecto.
+    public int ContarSubproyectosActivos(int codigoProyecto)
+    {
+        try
+        {
+            using (SqlConnection conexion = Conexion.Crear())
+            {
+                using (SqlCommand comando = new SqlCommand("Proyecto_ContarSubproyectosActivos", conexion))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@CodigoProyecto", SqlDbType.Int).Value = codigoProyecto;
+
+                    conexion.Open();
+                    object? resultado = comando.ExecuteScalar();
+                    int cantidad = Convert.ToInt32(resultado);
+                    return cantidad;
+                }
+            }
+        }
+        catch (SqlException ex)
+        {
+            throw ManejadorErrores.Convertir(ex);
+        }
+    }
+
     // Convierte la fila actual en un Proyecto.
     private static Proyecto Leer(SqlDataReader lector)
     {

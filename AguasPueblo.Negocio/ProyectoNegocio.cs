@@ -74,6 +74,7 @@ public class ProyectoNegocio
     }
 
     // CU-23: "eliminar" un proyecto es cambiarle el estado. Solo el Gerente lo desactiva.
+    // Un proyecto no se desactiva ni se finaliza mientras tenga subproyectos Activos.
     public void CambiarEstado(int codigoProyecto, string estado)
     {
         Usuario usuario = ValidarPermiso();
@@ -90,6 +91,11 @@ public class ProyectoNegocio
             {
                 throw new NegocioException("Solo el Gerente puede desactivar un proyecto.");
             }
+        }
+
+        if (estado == Estados.Inactivo || estado == Estados.Finalizado)
+        {
+            ValidarSinSubproyectosActivos(codigoProyecto, estado);
         }
 
         int filas;
@@ -123,6 +129,37 @@ public class ProyectoNegocio
 
         _auditoria.Registrar(usuario.CodigoUsuario, accion,
             AuditoriaNegocio.Modulos.Proyectos, codigoProyecto);
+    }
+
+    // Si el proyecto tiene subproyectos Activos, no se puede desactivar ni finalizar.
+    private void ValidarSinSubproyectosActivos(int codigoProyecto, string estado)
+    {
+        int activos;
+        try
+        {
+            activos = _proyectoDatos.ContarSubproyectosActivos(codigoProyecto);
+        }
+        catch (DatosException ex)
+        {
+            throw NegocioException.Desde(ex);
+        }
+
+        if (activos > 0)
+        {
+            string accion;
+            if (estado == Estados.Finalizado)
+            {
+                accion = "finalizar";
+            }
+            else
+            {
+                accion = "desactivar";
+            }
+
+            throw new NegocioException("No se puede " + accion
+                + " el proyecto porque tiene " + activos.ToString()
+                + " subproyecto(s) activo(s). Finalice o desactive primero sus subproyectos.");
+        }
     }
 
     // CU-22: consultar proyectos. Consultar no se audita.
