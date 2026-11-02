@@ -145,6 +145,14 @@ CREATE OR ALTER PROCEDURE Monitoreo_Proyectos
 AS
 BEGIN
     SELECT p.CodigoProyecto, p.Nombre AS NombreProyecto, p.Estado,
+           ISNULL((SELECT SUM(pr.MontoAprobado)
+                   FROM Presupuesto pr
+                   WHERE pr.Estado = 'Activo'
+                     AND pr.CodigoPresupuesto IN (SELECT s.CodigoPresupuesto
+                                                  FROM Subproyecto s
+                                                  WHERE s.CodigoProyecto = p.CodigoProyecto
+                                                    AND s.Estado <> 'Inactivo'
+                                                    AND s.CodigoPresupuesto IS NOT NULL)), 0) AS Aprobado,
            ISNULL((SELECT SUM(s.PresupuestoAsignado)
                    FROM Subproyecto s
                    WHERE s.CodigoProyecto = p.CodigoProyecto AND s.Estado <> 'Inactivo'), 0) AS Asignado,
@@ -174,6 +182,40 @@ BEGIN
     WHERE s.Estado <> 'Inactivo' AND p.Estado <> 'Inactivo'
       AND (@CodigoProyecto IS NULL OR s.CodigoProyecto = @CodigoProyecto)
     ORDER BY p.Nombre, s.Nombre;
+END
+GO
+
+-- Regla: un proyecto no pasa a Inactivo ni a Finalizado mientras tenga subproyectos Activos.
+CREATE OR ALTER PROCEDURE Proyecto_ContarSubproyectosActivos
+    @CodigoProyecto INT
+AS
+BEGIN
+    SELECT COUNT(*)
+    FROM Subproyecto
+    WHERE CodigoProyecto = @CodigoProyecto
+      AND Estado = 'Activo';
+END
+GO
+
+-- CU-23 "Eliminar" proyecto = pasarlo a 'Inactivo' (o 'Finalizado'); tambien sirve para reactivarlo.
+-- No deja desactivar ni finalizar un proyecto con subproyectos Activos.
+CREATE OR ALTER PROCEDURE Proyecto_CambiarEstado
+    @CodigoProyecto INT,
+    @Estado         VARCHAR(10)
+AS
+BEGIN
+    IF @Estado IN ('Inactivo', 'Finalizado')
+       AND EXISTS (SELECT 1
+                   FROM Subproyecto
+                   WHERE CodigoProyecto = @CodigoProyecto
+                     AND Estado = 'Activo')
+    BEGIN
+        THROW 50001, 'El proyecto tiene subproyectos activos.', 1;
+    END
+
+    UPDATE Proyecto
+    SET Estado = @Estado
+    WHERE CodigoProyecto = @CodigoProyecto;
 END
 GO
 
