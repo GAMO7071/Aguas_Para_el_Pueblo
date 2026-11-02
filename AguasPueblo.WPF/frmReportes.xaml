@@ -1,0 +1,165 @@
+﻿<UserControl x:Class="AguasPueblo.WPF.frmReportes"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             TextElement.Foreground="{StaticResource ColorTexto}">
+    <Grid x:Name="pnlPrincipal" Margin="24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Datos para generar el reporte -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+            <StackPanel Margin="0,0,12,0">
+                <TextBlock Text="Tipo de reporte" Margin="0,0,0,4"/>
+                <ComboBox x:Name="cmbTipo" Width="150" Height="30"/>
+            </StackPanel>
+            <StackPanel Margin="0,0,12,0">
+                <TextBlock Text="Proyecto" Margin="0,0,0,4"/>
+                <ComboBox x:Name="cmbProyecto" Width="240" Height="30"
+                          DisplayMemberPath="Nombre" SelectedValuePath="CodigoProyecto"/>
+            </StackPanel>
+            <StackPanel Margin="0,0,12,0">
+                <TextBlock Text="Desde" Margin="0,0,0,4"/>
+                <DatePicker x:Name="dpDesde" Width="140" Height="30"/>
+            </StackPanel>
+            <StackPanel Margin="0,0,12,0">
+                <TextBlock Text="Hasta" Margin="0,0,0,4"/>
+                <DatePicker x:Name="dpHasta" Width="140" Height="30"/>
+            </StackPanel>
+            <Button x:Name="btnGenerar" Content="Generar reporte" Height="34" Padding="20,0"
+                    VerticalAlignment="Bottom" Margin="0,0,8,0"
+                    Style="{StaticResource EstiloBotonPrimario}" Click="btnGenerar_Click"/>
+            <Button x:Name="btnLimpiar" Content="Limpiar" Height="34" Padding="20,0"
+                    VerticalAlignment="Bottom"
+                    Style="{StaticResource EstiloBotonSecundario}" Click="btnLimpiar_Click"/>
+        </StackPanel>
+
+        <TextBlock x:Name="lblMensaje" Grid.Row="1" TextWrapping="Wrap"
+                   FontWeight="SemiBold" MinHeight="24" Margin="0,0,0,8"/>
+
+        <TabControl x:Name="tabReportes" Grid.Row="2">
+            <!-- Reporte generado o consultado (solo lectura) -->
+            <TabItem Header="Reporte">
+                <Grid Margin="0,10,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition x:Name="rowIngresos" Height="*"/>
+                        <RowDefinition x:Name="rowEgresos" Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock x:Name="lblEncabezado" Grid.Row="0" TextWrapping="Wrap"
+                               FontWeight="SemiBold" Foreground="{StaticResource ColorMarino}"
+                               Text="Genere un reporte o abra uno del historial."/>
+                    <TextBlock x:Name="lblTotales" Grid.Row="1" TextWrapping="Wrap"
+                               FontWeight="SemiBold" Margin="0,6,0,0"/>
+                    <TextBlock x:Name="lblBalance" Grid.Row="2" TextWrapping="Wrap"
+                               FontWeight="SemiBold" MinHeight="24" Margin="0,2,0,8"/>
+
+                    <!-- Ingresos -->
+                    <Grid x:Name="pnlIngresos" Grid.Row="3" Margin="0,0,0,8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Ingresos" FontWeight="SemiBold"
+                                   Foreground="{StaticResource ColorMarino}" Margin="0,0,0,4"/>
+
+                        <DataGrid x:Name="dgvIngresos" Grid.Row="1" MinHeight="90"
+                                  AutoGenerateColumns="False" IsReadOnly="True"
+                                  SelectionMode="Single" SelectionUnit="FullRow"
+                                  CanUserAddRows="False">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat=dd/MM/yyyy}" Width="95"/>
+                                <DataGridTextColumn Header="Proyecto" Binding="{Binding NombreProyecto}" Width="*"/>
+                                <DataGridTextColumn Header="Categoría" Binding="{Binding NombreCategoria}" Width="140"/>
+                                <DataGridTextColumn Header="Forma de pago" Binding="{Binding FormaPago}" Width="120"/>
+                                <DataGridTextColumn Header="Monto" Binding="{Binding Monto, StringFormat=N2}" Width="110"/>
+                                <DataGridTextColumn Header="Descripción" Binding="{Binding Descripcion}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+
+                    <!-- Egresos -->
+                    <Grid x:Name="pnlEgresos" Grid.Row="4">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Egresos" FontWeight="SemiBold"
+                                   Foreground="{StaticResource ColorMarino}" Margin="0,0,0,4"/>
+
+                        <DataGrid x:Name="dgvEgresos" Grid.Row="1" MinHeight="90"
+                                  AutoGenerateColumns="False" IsReadOnly="True"
+                                  SelectionMode="Single" SelectionUnit="FullRow"
+                                  CanUserAddRows="False">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat=dd/MM/yyyy}" Width="95"/>
+                                <DataGridTextColumn Header="Proyecto" Binding="{Binding NombreProyecto}" Width="*"/>
+                                <DataGridTextColumn Header="Subproyecto" Binding="{Binding NombreSubproyecto}" Width="*"/>
+                                <DataGridTextColumn Header="Proveedor" Binding="{Binding NombreProveedor}" Width="*"/>
+                                <DataGridTextColumn Header="Categoría" Binding="{Binding NombreCategoria}" Width="130"/>
+                                <DataGridTextColumn Header="Forma de pago" Binding="{Binding FormaPago}" Width="115"/>
+                                <DataGridTextColumn Header="Monto" Binding="{Binding Monto, StringFormat=N2}" Width="110"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- Historial de reportes generados -->
+            <TabItem Header="Historial">
+                <Grid Margin="0,10,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                        <StackPanel Margin="0,0,12,0">
+                            <TextBlock Text="Proyecto" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="cmbProyectoHistorial" Width="220" Height="30"
+                                      DisplayMemberPath="Nombre" SelectedValuePath="CodigoProyecto"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,12,0">
+                            <TextBlock Text="Generado desde" Margin="0,0,0,4"/>
+                            <DatePicker x:Name="dpHistorialDesde" Width="140" Height="30"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,12,0">
+                            <TextBlock Text="Generado hasta" Margin="0,0,0,4"/>
+                            <DatePicker x:Name="dpHistorialHasta" Width="140" Height="30"/>
+                        </StackPanel>
+                        <Button x:Name="btnBuscarHistorial" Content="Buscar" Height="34" Padding="20,0"
+                                VerticalAlignment="Bottom" Margin="0,0,8,0"
+                                Style="{StaticResource EstiloBotonSecundario}" Click="btnBuscarHistorial_Click"/>
+                        <Button x:Name="btnLimpiarHistorial" Content="Limpiar" Height="34" Padding="20,0"
+                                VerticalAlignment="Bottom" Margin="0,0,8,0"
+                                Style="{StaticResource EstiloBotonSecundario}" Click="btnLimpiarHistorial_Click"/>
+                        <Button x:Name="btnVerReporte" Content="Ver reporte" Height="34" Padding="20,0"
+                                VerticalAlignment="Bottom"
+                                Style="{StaticResource EstiloBotonPrimario}" Click="btnVerReporte_Click"/>
+                    </StackPanel>
+
+                    <DataGrid x:Name="dgvHistorial" Grid.Row="1" MinHeight="150"
+                              AutoGenerateColumns="False" IsReadOnly="True"
+                              SelectionMode="Single" SelectionUnit="FullRow"
+                              CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="N°" Binding="{Binding CodigoReporte}" Width="60"/>
+                            <DataGridTextColumn Header="Generado" Binding="{Binding FechaGeneracion, StringFormat=dd/MM/yyyy HH:mm}" Width="140"/>
+                            <DataGridTextColumn Header="Tipo" Binding="{Binding Tipo}" Width="100"/>
+                            <DataGridTextColumn Header="Proyecto" Binding="{Binding TextoProyecto}" Width="*"/>
+                            <DataGridTextColumn Header="Período" Binding="{Binding TextoPeriodo}" Width="190"/>
+                            <DataGridTextColumn Header="Generado por" Binding="{Binding NombreUsuario}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>
