@@ -21,7 +21,7 @@ public partial class ctlDashboard : UserControl
         }
 
         lblSaludo.Text = "Bienvenido, " + nombre;
-        lblFecha.Text = DateTime.Now.ToString("dd/MM/yyyy");
+        lblFecha.Text = Formato.Fecha(DateTime.Now);
 
         Cargar();
     }
@@ -37,9 +37,9 @@ public partial class ctlDashboard : UserControl
             {
                 pnlFinanzas.Visibility = Visibility.Visible;
 
-                lblIngresos.Text = resumen.TotalIngresos.ToString("N2");
-                lblEgresos.Text = resumen.TotalEgresos.ToString("N2");
-                lblBalance.Text = resumen.Balance.ToString("N2");
+                lblIngresos.Text = Formato.Monto(resumen.TotalIngresos);
+                lblEgresos.Text = Formato.Monto(resumen.TotalEgresos);
+                lblBalance.Text = Formato.Monto(resumen.Balance);
                 lblProyectos.Text = resumen.ProyectosActivos.ToString();
                 lblSubproyectos.Text = resumen.SubproyectosActivos.ToString();
                 lblProveedores.Text = resumen.ProveedoresActivos.ToString();
@@ -59,9 +59,9 @@ public partial class ctlDashboard : UserControl
                 pnlPresupuesto.Visibility = Visibility.Visible;
                 pnlAlertas.Visibility = Visibility.Visible;
 
-                lblAprobado.Text = resumen.TotalAprobado.ToString("N2");
-                lblAsignado.Text = resumen.TotalAsignado.ToString("N2");
-                lblEjecutado.Text = resumen.TotalEjecutado.ToString("N2");
+                lblAprobado.Text = Formato.Monto(resumen.TotalAprobado);
+                lblAsignado.Text = Formato.Monto(resumen.TotalAsignado);
+                lblEjecutado.Text = Formato.Monto(resumen.TotalEjecutado);
                 lblPorcentaje.Text = resumen.PorcentajeEjecutado.ToString("N1") + " % de lo asignado";
 
                 dgAlertas.ItemsSource = resumen.Alertas;

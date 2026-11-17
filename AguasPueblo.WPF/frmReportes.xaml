@@ -74,11 +74,11 @@
                                   SelectionMode="Single" SelectionUnit="FullRow"
                                   CanUserAddRows="False">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat=dd/MM/yyyy}" Width="95"/>
+                                <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, Converter={StaticResource ConvFecha}}" Width="95"/>
                                 <DataGridTextColumn Header="Proyecto" Binding="{Binding NombreProyecto}" Width="*"/>
                                 <DataGridTextColumn Header="Categoría" Binding="{Binding NombreCategoria}" Width="140"/>
                                 <DataGridTextColumn Header="Forma de pago" Binding="{Binding FormaPago}" Width="120"/>
-                                <DataGridTextColumn Header="Monto" Binding="{Binding Monto, StringFormat=N2}" Width="110"/>
+                                <DataGridTextColumn Header="Monto" Binding="{Binding Monto, Converter={StaticResource ConvMonto}}" Width="110"/>
                                 <DataGridTextColumn Header="Descripción" Binding="{Binding Descripcion}" Width="*"/>
                             </DataGrid.Columns>
                         </DataGrid>
@@ -99,13 +99,13 @@
                                   SelectionMode="Single" SelectionUnit="FullRow"
                                   CanUserAddRows="False">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat=dd/MM/yyyy}" Width="95"/>
+                                <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, Converter={StaticResource ConvFecha}}" Width="95"/>
                                 <DataGridTextColumn Header="Proyecto" Binding="{Binding NombreProyecto}" Width="*"/>
                                 <DataGridTextColumn Header="Subproyecto" Binding="{Binding NombreSubproyecto}" Width="*"/>
                                 <DataGridTextColumn Header="Proveedor" Binding="{Binding NombreProveedor}" Width="*"/>
                                 <DataGridTextColumn Header="Categoría" Binding="{Binding NombreCategoria}" Width="130"/>
                                 <DataGridTextColumn Header="Forma de pago" Binding="{Binding FormaPago}" Width="115"/>
-                                <DataGridTextColumn Header="Monto" Binding="{Binding Monto, StringFormat=N2}" Width="110"/>
+                                <DataGridTextColumn Header="Monto" Binding="{Binding Monto, Converter={StaticResource ConvMonto}}" Width="110"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </Grid>
@@ -151,7 +151,7 @@
                               CanUserAddRows="False">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="N°" Binding="{Binding CodigoReporte}" Width="60"/>
-                            <DataGridTextColumn Header="Generado" Binding="{Binding FechaGeneracion, StringFormat=dd/MM/yyyy HH:mm}" Width="140"/>
+                            <DataGridTextColumn Header="Generado" Binding="{Binding FechaGeneracion, Converter={StaticResource ConvFechaHora}}" Width="140"/>
                             <DataGridTextColumn Header="Tipo" Binding="{Binding Tipo}" Width="100"/>
                             <DataGridTextColumn Header="Proyecto" Binding="{Binding TextoProyecto}" Width="*"/>
                             <DataGridTextColumn Header="Período" Binding="{Binding TextoPeriodo}" Width="190"/>

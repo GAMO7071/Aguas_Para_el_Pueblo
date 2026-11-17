@@ -331,7 +331,7 @@ public class EgresoNegocio
         if (monto > saldo)
         {
             throw new NegocioException("El monto supera el saldo disponible del subproyecto ("
-                + saldo.ToString("N2") + ").");
+                + Formato.Monto(saldo) + ").");
         }
     }
 

@@ -35,12 +35,12 @@
                   SelectionChanged="dgvEgresos_SelectionChanged">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Código" Binding="{Binding CodigoEgreso}" Width="70"/>
-                <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat=dd/MM/yyyy}" Width="100"/>
+                <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, Converter={StaticResource ConvFecha}}" Width="100"/>
                 <DataGridTextColumn Header="Proyecto" Binding="{Binding NombreProyecto}" Width="*"/>
                 <DataGridTextColumn Header="Subproyecto" Binding="{Binding NombreSubproyecto}" Width="*"/>
                 <DataGridTextColumn Header="Proveedor" Binding="{Binding NombreProveedor}" Width="*"/>
                 <DataGridTextColumn Header="Categoría" Binding="{Binding NombreCategoria}" Width="*"/>
-                <DataGridTextColumn Header="Monto" Binding="{Binding Monto, StringFormat=N2}" Width="110"/>
+                <DataGridTextColumn Header="Monto" Binding="{Binding Monto, Converter={StaticResource ConvMonto}}" Width="110"/>
                 <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="90"/>
             </DataGrid.Columns>
         </DataGrid>

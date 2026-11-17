@@ -130,8 +130,8 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Proyecto" Binding="{Binding NombreProyecto}" Width="*"/>
                         <DataGridTextColumn Header="Subproyecto" Binding="{Binding NombreSubproyecto}" Width="*"/>
-                        <DataGridTextColumn Header="Asignado" Binding="{Binding Asignado, StringFormat=N2}" Width="110"/>
-                        <DataGridTextColumn Header="Ejecutado" Binding="{Binding Ejecutado, StringFormat=N2}" Width="110"/>
+                        <DataGridTextColumn Header="Asignado" Binding="{Binding Asignado, Converter={StaticResource ConvMonto}}" Width="110"/>
+                        <DataGridTextColumn Header="Ejecutado" Binding="{Binding Ejecutado, Converter={StaticResource ConvMonto}}" Width="110"/>
                         <DataGridTextColumn Header="% ejecutado" Binding="{Binding Porcentaje, StringFormat=N1}" Width="90"/>
                         <DataGridTextColumn Header="Alerta" Binding="{Binding Alerta}" Width="100">
                             <DataGridTextColumn.ElementStyle>
@@ -166,7 +166,7 @@
                 <DataGrid x:Name="dgMovimientos" AutoGenerateColumns="False" IsReadOnly="True"
                           MaxHeight="300">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat='dd/MM/yyyy HH:mm'}" Width="140"/>
+                        <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, Converter={StaticResource ConvFechaHora}}" Width="140"/>
                         <DataGridTextColumn Header="Usuario" Binding="{Binding NombreUsuario}" Width="*"/>
                         <DataGridTextColumn Header="Acción" Binding="{Binding Accion}" Width="*"/>
                         <DataGridTextColumn Header="Módulo" Binding="{Binding Modulo}" Width="110"/>

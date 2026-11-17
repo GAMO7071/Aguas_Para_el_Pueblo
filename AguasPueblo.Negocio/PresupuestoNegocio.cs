@@ -48,7 +48,7 @@ public class PresupuestoNegocio
         if (limpio.MontoAprobado < existente.TotalAsignado)
         {
             throw new NegocioException("El monto aprobado no puede ser menor que lo ya asignado a los subproyectos ("
-                + existente.TotalAsignado.ToString("N2") + ").");
+               + Formato.Monto(existente.TotalAsignado) + ").");
         }
 
         int filas;

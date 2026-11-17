@@ -171,7 +171,7 @@ public class SubproyectoNegocio
             if (monto > disponible)
             {
                 throw new NegocioException("El monto supera el presupuesto disponible ("
-                    + disponible.ToString("N2") + ").");
+                    + Formato.Monto(disponible) + ").");
             }
         }
 

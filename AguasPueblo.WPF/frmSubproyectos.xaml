@@ -47,8 +47,8 @@
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Código" Binding="{Binding CodigoSubproyecto}" Width="80"/>
                     <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="*"/>
-                    <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat=dd/MM/yyyy}" Width="100"/>
-                    <DataGridTextColumn Header="Presupuesto asignado" Binding="{Binding PresupuestoAsignado, StringFormat=N2}" Width="160"/>
+                    <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, Converter={StaticResource ConvFecha}}" Width="100"/>
+                    <DataGridTextColumn Header="Presupuesto asignado" Binding="{Binding PresupuestoAsignado, Converter={StaticResource ConvMonto}}" Width="160"/>
                     <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="90"/>
                 </DataGrid.Columns>
             </DataGrid>
@@ -114,7 +114,7 @@
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="{Binding CodigoPresupuesto, StringFormat=Presupuesto {0}}"/>
                                     <TextBlock Text="{Binding Tipo}" Margin="8,0,0,0"/>
-                                    <TextBlock Text="{Binding Disponible, StringFormat=disponible {0:N2}}" Margin="8,0,0,0"/>
+                                    <TextBlock Text="{Binding Disponible, Converter={StaticResource ConvMonto}, ConverterParameter='disponible '}" Margin="8,0,0,0"/>
                                 </StackPanel>
                             </DataTemplate>
                         </ComboBox.ItemTemplate>

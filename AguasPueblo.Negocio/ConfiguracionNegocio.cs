@@ -50,6 +50,9 @@ public class ConfiguracionNegocio
         {
             throw new NegocioException("No se encontró la configuración del sistema. Avise a quien administra la base de datos.");
         }
+
+        // Los montos y las fechas de todo el sistema usan lo que se acaba de guardar.
+        Formato.Recargar();
     }
 
     // Solo Gerente y Administrador gestionan la configuración.

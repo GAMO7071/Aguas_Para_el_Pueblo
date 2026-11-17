@@ -35,9 +35,9 @@ public partial class ctlBalance : UserControl
         {
             BalanceProyecto balance = _balanceNegocio.Obtener(codigoProyecto);
 
-            lblTotalIngresos.Text = "L " + balance.TotalIngresos.ToString("N2");
-            lblTotalEgresos.Text = "L " + balance.TotalEgresos.ToString("N2");
-            lblBalance.Text = "L " + balance.Balance.ToString("N2");
+            lblTotalIngresos.Text = Formato.MontoConSimbolo(balance.TotalIngresos);
+            lblTotalEgresos.Text = Formato.MontoConSimbolo(balance.TotalEgresos);
+            lblBalance.Text = Formato.MontoConSimbolo(balance.Balance);
 
             // Si se gastó más de lo que entró, el balance sale en rojo.
             if (balance.Balance < 0)
