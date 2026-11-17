@@ -19,6 +19,9 @@ public partial class frmReportes : UserControl
     // Se ejecuta cuando la pantalla termina de cargar.
     private void CargarPantalla(object sender, RoutedEventArgs e)
     {
+        // Se lee la configuración al abrir, para que el historial use el formato de fecha vigente.
+        Formato.Recargar();
+
         cmbTipo.ItemsSource = TiposReporte.Todos();
         cmbTipo.SelectedIndex = 0;
 
@@ -159,30 +162,30 @@ public partial class frmReportes : UserControl
         }
 
         lblEncabezado.Text = reporte.TextoTitulo + numero
-            + "   |   Período: " + reporte.FechaDesde.ToString("dd/MM/yyyy")
-            + " al " + reporte.FechaHasta.ToString("dd/MM/yyyy")
+            + "   |   Período: " + Formato.Fecha(reporte.FechaDesde)
+            + " al " + Formato.Fecha(reporte.FechaHasta)
             + "   |   Proyecto: " + reporte.NombreProyecto
             + "   |   Generado por: " + reporte.NombreUsuario
-            + " el " + reporte.FechaGeneracion.ToString("dd/MM/yyyy HH:mm");
+            + " el " + Formato.FechaHora(reporte.FechaGeneracion);
 
         if (reporte.Tipo == TiposReporte.Ingresos)
         {
-            lblTotales.Text = "Total ingresos: " + reporte.TotalIngresos.ToString("N2");
+            lblTotales.Text = "Total ingresos: " + Formato.Monto(reporte.TotalIngresos);
             lblBalance.Text = "";
         }
         else if (reporte.Tipo == TiposReporte.Egresos)
         {
-            lblTotales.Text = "Total egresos: " + reporte.TotalEgresos.ToString("N2");
+            lblTotales.Text = "Total egresos: " + Formato.Monto(reporte.TotalEgresos);
             lblBalance.Text = "";
         }
         else
         {
-            lblTotales.Text = "Total ingresos: " + reporte.TotalIngresos.ToString("N2")
-                + "   |   Total egresos: " + reporte.TotalEgresos.ToString("N2");
+            lblTotales.Text = "Total ingresos: " + Formato.Monto(reporte.TotalIngresos)
+                + "   |   Total egresos: " + Formato.Monto(reporte.TotalEgresos);
 
             bool esNegativo = reporte.Balance < 0;
             Estilos.MostrarMensaje(lblBalance,
-                "Balance (ingresos − egresos): " + reporte.Balance.ToString("N2"),
+                "Balance (ingresos − egresos): " + Formato.Monto(reporte.Balance),
                 esNegativo);
         }
 

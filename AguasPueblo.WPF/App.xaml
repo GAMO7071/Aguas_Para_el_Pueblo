@@ -8,6 +8,10 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Estilos.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+
+            <local:ConvMonto x:Key="ConvMonto"/>
+            <local:ConvFecha x:Key="ConvFecha"/>
+            <local:ConvFechaHora x:Key="ConvFechaHora"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

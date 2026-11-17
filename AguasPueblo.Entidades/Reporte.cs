@@ -1,4 +1,6 @@
-﻿namespace AguasPueblo.Entidades;
+﻿using System.Globalization;
+
+namespace AguasPueblo.Entidades;
 
 // Un reporte guardado en el historial (tabla Reportes).
 public class Reporte
@@ -26,7 +28,7 @@ public class Reporte
         }
     }
 
-    // Solo para mostrar en la tabla del historial.
+    // Solo para mostrar en la tabla del historial. Usa el formato de fecha de la configuración.
     public string TextoPeriodo
     {
         get
@@ -35,7 +37,10 @@ public class Reporte
             {
                 return "Sin período";
             }
-            return FechaDesde.Value.ToString("dd/MM/yyyy") + " al " + FechaHasta.Value.ToString("dd/MM/yyyy");
+
+            string desde = FechaDesde.Value.ToString(FormatoActual.Fecha, CultureInfo.InvariantCulture);
+            string hasta = FechaHasta.Value.ToString(FormatoActual.Fecha, CultureInfo.InvariantCulture);
+            return desde + " al " + hasta;
         }
     }
 }

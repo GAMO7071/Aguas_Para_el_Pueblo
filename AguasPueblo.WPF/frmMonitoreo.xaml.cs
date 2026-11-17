@@ -83,10 +83,10 @@ public partial class frmMonitoreo : UserControl
 
         decimal disponible = asignado - ejecutado;
 
-        lblResumen.Text = "Aprobado: " + aprobado.ToString("N2")
-            + "   |   Asignado: " + asignado.ToString("N2")
-            + "   |   Ejecutado: " + ejecutado.ToString("N2")
-            + "   |   Disponible: " + disponible.ToString("N2");
+        lblResumen.Text = "Aprobado: " + Formato.Monto(aprobado)
+            + "   |   Asignado: " + Formato.Monto(asignado)
+            + "   |   Ejecutado: " + Formato.Monto(ejecutado)
+            + "   |   Disponible: " + Formato.Monto(disponible);
 
         int conAlerta = 0;
         foreach (MonitoreoPresupuesto fila in _subproyectos)

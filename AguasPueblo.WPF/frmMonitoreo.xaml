@@ -62,10 +62,10 @@
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Proyecto" Binding="{Binding NombreProyecto}" Width="*"/>
                 <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="90"/>
-                <DataGridTextColumn Header="Aprobado" Binding="{Binding Aprobado, StringFormat=N2}" Width="120"/>
-                <DataGridTextColumn Header="Asignado" Binding="{Binding Asignado, StringFormat=N2}" Width="120"/>
-                <DataGridTextColumn Header="Ejecutado" Binding="{Binding Ejecutado, StringFormat=N2}" Width="120"/>
-                <DataGridTextColumn Header="Disponible" Binding="{Binding Disponible, StringFormat=N2}" Width="120"/>
+                <DataGridTextColumn Header="Aprobado" Binding="{Binding Aprobado, Converter={StaticResource ConvMonto}}" Width="120"/>
+                <DataGridTextColumn Header="Asignado" Binding="{Binding Asignado, Converter={StaticResource ConvMonto}}" Width="120"/>
+                <DataGridTextColumn Header="Ejecutado" Binding="{Binding Ejecutado, Converter={StaticResource ConvMonto}}" Width="120"/>
+                <DataGridTextColumn Header="Disponible" Binding="{Binding Disponible, Converter={StaticResource ConvMonto}}" Width="120"/>
                 <DataGridTextColumn Header="% ejecutado" Binding="{Binding Porcentaje, StringFormat=N1}" Width="100"/>
                 <DataGridTextColumn Header="Alerta" Binding="{Binding Alerta}" Width="130"
                                     ElementStyle="{StaticResource EstiloAlerta}"/>
@@ -91,9 +91,9 @@
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Proyecto" Binding="{Binding NombreProyecto}" Width="*"/>
                 <DataGridTextColumn Header="Subproyecto" Binding="{Binding NombreSubproyecto}" Width="*"/>
-                <DataGridTextColumn Header="Asignado" Binding="{Binding Asignado, StringFormat=N2}" Width="120"/>
-                <DataGridTextColumn Header="Ejecutado" Binding="{Binding Ejecutado, StringFormat=N2}" Width="120"/>
-                <DataGridTextColumn Header="Disponible" Binding="{Binding Disponible, StringFormat=N2}" Width="120"/>
+                <DataGridTextColumn Header="Asignado" Binding="{Binding Asignado, Converter={StaticResource ConvMonto}}" Width="120"/>
+                <DataGridTextColumn Header="Ejecutado" Binding="{Binding Ejecutado, Converter={StaticResource ConvMonto}}" Width="120"/>
+                <DataGridTextColumn Header="Disponible" Binding="{Binding Disponible, Converter={StaticResource ConvMonto}}" Width="120"/>
                 <DataGridTextColumn Header="% ejecutado" Binding="{Binding Porcentaje, StringFormat=N1}" Width="100"/>
                 <DataGridTextColumn Header="Alerta" Binding="{Binding Alerta}" Width="130"
                                     ElementStyle="{StaticResource EstiloAlerta}"/>
