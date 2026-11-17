@@ -46,6 +46,9 @@ public partial class frmPrincipal : Window
                 }
             }
         }
+
+        // Al entrar se muestra el dashboard de Inicio.
+        AbrirModulo(OpcionMenu.Inicio, "Inicio");
     }
 
     // Lee el Tag del botón y lo convierte en OpcionMenu con un switch.
@@ -134,7 +137,7 @@ public partial class frmPrincipal : Window
         switch (opcion)
         {
             case OpcionMenu.Inicio:
-                pnlContenido.Content = null;
+                pnlContenido.Content = new ctlDashboard();
                 break;
 
             case OpcionMenu.Proveedores:
@@ -190,14 +193,8 @@ public partial class frmPrincipal : Window
 
         lblSeccion.Text = titulo;
 
-        if (opcion == OpcionMenu.Inicio)
-        {
-            lblBienvenida.Visibility = Visibility.Visible;
-        }
-        else
-        {
-            lblBienvenida.Visibility = Visibility.Collapsed;
-        }
+        // El dashboard trae su propio saludo; el logo y el texto viejos quedan ocultos.
+        lblBienvenida.Visibility = Visibility.Collapsed;
     }
 
     private void btnCerrarSesion_Click(object sender, RoutedEventArgs e)

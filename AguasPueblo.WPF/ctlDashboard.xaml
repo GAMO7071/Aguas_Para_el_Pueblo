@@ -1,0 +1,180 @@
+﻿<UserControl x:Class="AguasPueblo.WPF.ctlDashboard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{StaticResource ColorFondo}">
+        <StackPanel Margin="28,24,28,24">
+
+            <TextBlock x:Name="lblSaludo" FontSize="22" FontWeight="SemiBold"
+                       Foreground="{StaticResource ColorMarino}"/>
+            <TextBlock x:Name="lblFecha" FontSize="12" Margin="0,2,0,16"
+                       Foreground="{StaticResource ColorPrincipal}"/>
+
+            <TextBlock x:Name="lblMensaje" TextWrapping="Wrap" Margin="0,0,0,12"/>
+
+            <!-- Indicadores financieros (Gerente y Contador) -->
+            <UniformGrid x:Name="pnlFinanzas" Columns="3" Margin="0,0,-16,0">
+
+                <Border Margin="0,0,16,16" Padding="16" Background="White" CornerRadius="8"
+                        BorderBrush="{StaticResource ColorBorde}" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="Ingresos totales" FontSize="12"/>
+                        <TextBlock x:Name="lblIngresos" FontSize="24" FontWeight="SemiBold" Margin="0,6,0,0"
+                                   Foreground="{StaticResource ColorPrincipal}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="0,0,16,16" Padding="16" Background="White" CornerRadius="8"
+                        BorderBrush="{StaticResource ColorBorde}" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="Egresos totales" FontSize="12"/>
+                        <TextBlock x:Name="lblEgresos" FontSize="24" FontWeight="SemiBold" Margin="0,6,0,0"
+                                   Foreground="{StaticResource ColorError}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="0,0,16,16" Padding="16" Background="White" CornerRadius="8"
+                        BorderBrush="{StaticResource ColorBorde}" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="Balance" FontSize="12"/>
+                        <TextBlock x:Name="lblBalance" FontSize="24" FontWeight="SemiBold" Margin="0,6,0,0"
+                                   Foreground="{StaticResource ColorMarino}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="0,0,16,16" Padding="16" Background="White" CornerRadius="8"
+                        BorderBrush="{StaticResource ColorBorde}" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="Proyectos activos" FontSize="12"/>
+                        <TextBlock x:Name="lblProyectos" FontSize="24" FontWeight="SemiBold" Margin="0,6,0,0"
+                                   Foreground="{StaticResource ColorMarino}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="0,0,16,16" Padding="16" Background="White" CornerRadius="8"
+                        BorderBrush="{StaticResource ColorBorde}" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="Subproyectos activos" FontSize="12"/>
+                        <TextBlock x:Name="lblSubproyectos" FontSize="24" FontWeight="SemiBold" Margin="0,6,0,0"
+                                   Foreground="{StaticResource ColorMarino}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="0,0,16,16" Padding="16" Background="White" CornerRadius="8"
+                        BorderBrush="{StaticResource ColorBorde}" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="Proveedores activos" FontSize="12"/>
+                        <TextBlock x:Name="lblProveedores" FontSize="24" FontWeight="SemiBold" Margin="0,6,0,0"
+                                   Foreground="{StaticResource ColorMarino}"/>
+                    </StackPanel>
+                </Border>
+
+            </UniformGrid>
+
+            <!-- Presupuesto (Gerente y Contador) -->
+            <UniformGrid x:Name="pnlPresupuesto" Columns="3" Margin="0,0,-16,0">
+
+                <Border Margin="0,0,16,16" Padding="16" Background="White" CornerRadius="8"
+                        BorderBrush="{StaticResource ColorBorde}" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="Presupuesto aprobado" FontSize="12"/>
+                        <TextBlock x:Name="lblAprobado" FontSize="24" FontWeight="SemiBold" Margin="0,6,0,0"
+                                   Foreground="{StaticResource ColorMarino}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="0,0,16,16" Padding="16" Background="White" CornerRadius="8"
+                        BorderBrush="{StaticResource ColorBorde}" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="Presupuesto asignado" FontSize="12"/>
+                        <TextBlock x:Name="lblAsignado" FontSize="24" FontWeight="SemiBold" Margin="0,6,0,0"
+                                   Foreground="{StaticResource ColorMarino}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="0,0,16,16" Padding="16" Background="White" CornerRadius="8"
+                        BorderBrush="{StaticResource ColorBorde}" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="Presupuesto ejecutado" FontSize="12"/>
+                        <TextBlock x:Name="lblEjecutado" FontSize="24" FontWeight="SemiBold" Margin="0,6,0,0"
+                                   Foreground="{StaticResource ColorMarino}"/>
+                        <TextBlock x:Name="lblPorcentaje" FontSize="12" Margin="0,2,0,0"
+                                   Foreground="{StaticResource ColorPrincipal}"/>
+                    </StackPanel>
+                </Border>
+
+            </UniformGrid>
+
+            <!-- Usuarios (Gerente, Contador y Administrador) -->
+            <UniformGrid x:Name="pnlUsuarios" Columns="3" Margin="0,0,-16,0">
+                <Border Margin="0,0,16,16" Padding="16" Background="White" CornerRadius="8"
+                        BorderBrush="{StaticResource ColorBorde}" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="Usuarios activos" FontSize="12"/>
+                        <TextBlock x:Name="lblUsuarios" FontSize="24" FontWeight="SemiBold" Margin="0,6,0,0"
+                                   Foreground="{StaticResource ColorMarino}"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Alertas de presupuesto (Gerente y Contador) -->
+            <StackPanel x:Name="pnlAlertas" Margin="0,8,0,16">
+                <TextBlock Text="Alertas de presupuesto" FontSize="16" FontWeight="SemiBold"
+                           Foreground="{StaticResource ColorMarino}" Margin="0,0,0,8"/>
+
+                <TextBlock x:Name="lblSinAlertas" Text="Ningún subproyecto tiene alertas."
+                           Foreground="{StaticResource ColorPrincipal}"/>
+
+                <DataGrid x:Name="dgAlertas" AutoGenerateColumns="False" IsReadOnly="True"
+                          MaxHeight="260">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Proyecto" Binding="{Binding NombreProyecto}" Width="*"/>
+                        <DataGridTextColumn Header="Subproyecto" Binding="{Binding NombreSubproyecto}" Width="*"/>
+                        <DataGridTextColumn Header="Asignado" Binding="{Binding Asignado, StringFormat=N2}" Width="110"/>
+                        <DataGridTextColumn Header="Ejecutado" Binding="{Binding Ejecutado, StringFormat=N2}" Width="110"/>
+                        <DataGridTextColumn Header="% ejecutado" Binding="{Binding Porcentaje, StringFormat=N1}" Width="90"/>
+                        <DataGridTextColumn Header="Alerta" Binding="{Binding Alerta}" Width="100">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Alerta}" Value="Excedido">
+                                            <Setter Property="Foreground" Value="{StaticResource ColorError}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Alerta}" Value="Agotado">
+                                            <Setter Property="Foreground" Value="{StaticResource ColorAdvertencia}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Alerta}" Value="Atención">
+                                            <Setter Property="Foreground" Value="{StaticResource ColorAdvertencia}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+
+            <!-- Últimos movimientos de la auditoría (Gerente y Administrador) -->
+            <StackPanel x:Name="pnlMovimientos" Margin="0,8,0,0">
+                <TextBlock Text="Últimos movimientos" FontSize="16" FontWeight="SemiBold"
+                           Foreground="{StaticResource ColorMarino}" Margin="0,0,0,8"/>
+
+                <TextBlock x:Name="lblSinMovimientos" Text="Todavía no hay movimientos registrados."
+                           Foreground="{StaticResource ColorPrincipal}"/>
+
+                <DataGrid x:Name="dgMovimientos" AutoGenerateColumns="False" IsReadOnly="True"
+                          MaxHeight="300">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat='dd/MM/yyyy HH:mm'}" Width="140"/>
+                        <DataGridTextColumn Header="Usuario" Binding="{Binding NombreUsuario}" Width="*"/>
+                        <DataGridTextColumn Header="Acción" Binding="{Binding Accion}" Width="*"/>
+                        <DataGridTextColumn Header="Módulo" Binding="{Binding Modulo}" Width="110"/>
+                        <DataGridTextColumn Header="Proyecto" Binding="{Binding NombreProyecto}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
