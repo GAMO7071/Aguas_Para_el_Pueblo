@@ -10,6 +10,9 @@ public partial class frmReportes : UserControl
     private readonly ReporteNegocio _reporteNegocio = new ReporteNegocio();
     private readonly ProyectoNegocio _proyectoNegocio = new ProyectoNegocio();
 
+    // El reporte que se está viendo en la pestaña "Reporte" (generado o abierto del historial).
+    private ReporteFinanciero? _reporteActual = null;
+
     public frmReportes()
     {
         InitializeComponent();
@@ -155,6 +158,8 @@ public partial class frmReportes : UserControl
     // Muestra solo los totales y las tablas que corresponden al tipo de reporte.
     private void MostrarReporte(ReporteFinanciero reporte)
     {
+        _reporteActual = reporte;
+
         string numero = "";
         if (reporte.CodigoReporte > 0)
         {
@@ -230,6 +235,31 @@ public partial class frmReportes : UserControl
         cmbTipo.SelectedIndex = 0;
         cmbProyecto.SelectedIndex = 0;
         PonerPeriodoPorDefecto();
+    }
+
+    // Imprime el reporte que está en pantalla (generado o abierto del historial).
+    private void btnImprimir_Click(object sender, RoutedEventArgs e)
+    {
+        lblMensaje.Text = "";
+
+        if (_reporteActual == null)
+        {
+            MostrarMensaje("Genere un reporte o abra uno del historial para imprimirlo.", true);
+            return;
+        }
+
+        try
+        {
+            bool impreso = ImpresionReporte.Imprimir(_reporteActual);
+            if (impreso)
+            {
+                MostrarMensaje("Reporte enviado a la impresora.", false);
+            }
+        }
+        catch (Exception)
+        {
+            MostrarMensaje("No se pudo imprimir el reporte.", true);
+        }
     }
 
     private void btnBuscarHistorial_Click(object sender, RoutedEventArgs e)

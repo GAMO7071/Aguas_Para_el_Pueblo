@@ -34,6 +34,9 @@
             <Button x:Name="btnLimpiar" Content="Limpiar" Height="34" Padding="20,0"
                     VerticalAlignment="Bottom"
                     Style="{StaticResource EstiloBotonSecundario}" Click="btnLimpiar_Click"/>
+            <Button x:Name="btnImprimir" Content="Imprimir" Height="34" Padding="20,0"
+                    VerticalAlignment="Bottom" Margin="8,0,0,0"
+                    Style="{StaticResource EstiloBotonSecundario}" Click="btnImprimir_Click"/>
         </StackPanel>
 
         <TextBlock x:Name="lblMensaje" Grid.Row="1" TextWrapping="Wrap"
