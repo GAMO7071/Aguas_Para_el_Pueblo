@@ -10,9 +10,11 @@ public class SubproyectoNegocio
     private readonly AuditoriaNegocio _auditoria = new AuditoriaNegocio();
 
     private readonly PresupuestoDatos _presupuestoDatos = new PresupuestoDatos();
+    private readonly EgresoDatos _egresoDatos = new EgresoDatos();
 
-    // CU-18: agrega un subproyecto a un proyecto activo. Devuelve el código nuevo.
-    public int Insertar(Subproyecto subproyecto)
+    // CU-18: agrega un subproyecto a un proyecto activo que ya tenga presupuesto activo.
+    // Se crea con su monto, que sale del presupuesto del proyecto. Devuelve el código nuevo.
+    public int Insertar(Subproyecto subproyecto, string textoMonto)
     {
         Usuario usuario = ValidarPermiso();
         Subproyecto limpio = ValidarYLimpiar(subproyecto);
@@ -24,10 +26,14 @@ public class SubproyectoNegocio
         ValidarProyecto(subproyecto.CodigoProyecto);
         limpio.CodigoProyecto = subproyecto.CodigoProyecto;
 
+        Presupuesto presupuesto = ValidarPresupuestoDelProyecto(subproyecto.CodigoProyecto);
+        decimal monto = Validador.Monto(textoMonto, false);
+        ValidarMontoDisponible(presupuesto, monto, 0);
+
         int codigo;
         try
         {
-            codigo = _subproyectoDatos.Insertar(limpio);
+            codigo = _subproyectoDatos.Insertar(limpio, monto);
         }
         catch (DatosException ex)
         {
@@ -42,8 +48,9 @@ public class SubproyectoNegocio
         return codigo;
     }
 
-    // CU-19: modifica nombre, fecha y descripción. El proyecto y el presupuesto no cambian aquí.
-    public void Modificar(Subproyecto subproyecto)
+    // CU-19: modifica nombre, fecha y descripción. Si el subproyecto está Activo, también su monto
+    // asignado (que sale del presupuesto del proyecto). El proyecto no cambia.
+    public void Modificar(Subproyecto subproyecto, string textoMonto)
     {
         Usuario usuario = ValidarPermiso();
 
@@ -56,6 +63,21 @@ public class SubproyectoNegocio
         limpio.CodigoSubproyecto = subproyecto.CodigoSubproyecto;
 
         Subproyecto existente = BuscarExistente(subproyecto.CodigoSubproyecto);
+
+        // El monto solo se cambia en subproyectos Activos. Se valida antes de guardar nada.
+        bool cambiaMonto = false;
+        decimal montoNuevo = 0;
+        if (existente.Estado == Estados.Activo)
+        {
+            montoNuevo = Validador.Monto(textoMonto, false);
+            if (montoNuevo != existente.PresupuestoAsignado)
+            {
+                Presupuesto presupuesto = ValidarPresupuestoDelProyecto(existente.CodigoProyecto);
+                ValidarMontoDisponible(presupuesto, montoNuevo, existente.PresupuestoAsignado);
+                ValidarNoMenorQueEjecutado(existente.CodigoSubproyecto, montoNuevo);
+                cambiaMonto = true;
+            }
+        }
 
         int filas;
         try
@@ -76,6 +98,11 @@ public class SubproyectoNegocio
             AuditoriaNegocio.Acciones.ModificarSubproyecto,
             AuditoriaNegocio.Modulos.Subproyectos,
             existente.CodigoProyecto);
+
+        if (cambiaMonto)
+        {
+            AsignarPresupuesto(subproyecto.CodigoSubproyecto, montoNuevo.ToString("0.00"));
+        }
     }
 
     // CU-21: "eliminar" un subproyecto es cambiarle el estado (Inactivo o Finalizado).
@@ -89,6 +116,22 @@ public class SubproyectoNegocio
         }
 
         Subproyecto existente = BuscarExistente(codigoSubproyecto);
+
+        // Al reactivar un subproyecto, lo que tiene asignado vuelve a contar contra el presupuesto.
+        if (estado != Estados.Inactivo && existente.Estado == Estados.Inactivo
+            && existente.PresupuestoAsignado > 0)
+        {
+            Presupuesto? presupuestoProyecto = BuscarPresupuestoDelProyecto(existente.CodigoProyecto);
+            if (presupuestoProyecto != null)
+            {
+                decimal libre = presupuestoProyecto.MontoAprobado - presupuestoProyecto.TotalAsignado;
+                if (existente.PresupuestoAsignado > libre)
+                {
+                    throw new NegocioException("No se puede reactivar: lo asignado a este subproyecto supera el presupuesto disponible del proyecto ("
+                        + Formato.Monto(libre) + ").");
+                }
+            }
+        }
 
         int filas;
         try
@@ -123,62 +166,30 @@ public class SubproyectoNegocio
             AuditoriaNegocio.Modulos.Subproyectos, existente.CodigoProyecto);
     }
 
-    // CU-24 Asignar presupuesto a un subproyecto activo. Reemplaza la asignación anterior.
-    // codigoPresupuesto = null quita el presupuesto del subproyecto.
-    public void AsignarPresupuesto(int codigoSubproyecto, int? codigoPresupuesto, string textoMonto)
+    // CU-24 Asignar presupuesto a un subproyecto activo. El monto sale del presupuesto de su
+    // proyecto y reemplaza la asignación anterior. La suma de los subproyectos no puede pasar
+    // del monto aprobado del proyecto.
+    public void AsignarPresupuesto(int codigoSubproyecto, string textoMonto)
     {
         Usuario usuario = ValidarPermiso();
 
         Subproyecto existente = BuscarExistente(codigoSubproyecto);
 
-        decimal monto = 0;
-        if (codigoPresupuesto != null)
+        if (existente.Estado != Estados.Activo)
         {
-            if (existente.Estado != Estados.Activo)
-            {
-                throw new NegocioException("Solo se puede asignar presupuesto a un subproyecto activo.");
-            }
-
-            monto = Validador.Monto(textoMonto, false);
-
-            Presupuesto? presupuesto;
-            try
-            {
-                presupuesto = _presupuestoDatos.ObtenerPorCodigo(codigoPresupuesto.Value);
-            }
-            catch (DatosException ex)
-            {
-                throw NegocioException.Desde(ex);
-            }
-
-            if (presupuesto == null)
-            {
-                throw new NegocioException("El presupuesto seleccionado no existe.");
-            }
-            if (presupuesto.Estado != Estados.Activo)
-            {
-                throw new NegocioException("El presupuesto seleccionado está inactivo.");
-            }
-
-            // Lo que ya tiene este subproyecto en ese presupuesto se libera al reemplazarlo.
-            decimal otrosAsignados = presupuesto.TotalAsignado;
-            if (existente.CodigoPresupuesto == codigoPresupuesto && existente.Estado != Estados.Inactivo)
-            {
-                otrosAsignados = otrosAsignados - existente.PresupuestoAsignado;
-            }
-
-            decimal disponible = presupuesto.MontoAprobado - otrosAsignados;
-            if (monto > disponible)
-            {
-                throw new NegocioException("El monto supera el presupuesto disponible ("
-                    + Formato.Monto(disponible) + ").");
-            }
+            throw new NegocioException("Solo se puede asignar presupuesto a un subproyecto activo.");
         }
+
+        decimal monto = Validador.Monto(textoMonto, false);
+
+        Presupuesto presupuesto = ValidarPresupuestoDelProyecto(existente.CodigoProyecto);
+        ValidarMontoDisponible(presupuesto, monto, existente.PresupuestoAsignado);
+        ValidarNoMenorQueEjecutado(codigoSubproyecto, monto);
 
         int filas;
         try
         {
-            filas = _subproyectoDatos.AsignarPresupuesto(codigoSubproyecto, codigoPresupuesto, monto);
+            filas = _subproyectoDatos.AsignarPresupuesto(codigoSubproyecto, monto);
         }
         catch (DatosException ex)
         {
@@ -276,6 +287,73 @@ public class SubproyectoNegocio
         if (proyecto.Estado != Estados.Activo)
         {
             throw new NegocioException("El proyecto seleccionado no está activo.");
+        }
+    }
+
+    // El monto debe caber en lo que queda del presupuesto del proyecto.
+    // montoActual es lo que el subproyecto ya tiene asignado (se libera al reemplazarlo; 0 si es nuevo).
+    private static void ValidarMontoDisponible(Presupuesto presupuesto, decimal monto, decimal montoActual)
+    {
+        decimal disponible = presupuesto.MontoAprobado - presupuesto.TotalAsignado + montoActual;
+
+        if (disponible <= 0)
+        {
+            throw new NegocioException("El presupuesto del proyecto no tiene saldo disponible. "
+                + "Aumente el presupuesto o reduzca lo asignado a otro subproyecto.");
+        }
+        if (monto > disponible)
+        {
+            throw new NegocioException("El monto supera el presupuesto disponible del proyecto ("
+                + Formato.Monto(disponible) + ").");
+        }
+    }
+
+    // El monto asignado no puede quedar por debajo de lo ya gastado (egresos activos del subproyecto).
+    private void ValidarNoMenorQueEjecutado(int codigoSubproyecto, decimal monto)
+    {
+        decimal ejecutado;
+        try
+        {
+            ejecutado = _egresoDatos.TotalPorSubproyecto(codigoSubproyecto, null);
+        }
+        catch (DatosException ex)
+        {
+            throw NegocioException.Desde(ex);
+        }
+
+        if (monto < ejecutado)
+        {
+            throw new NegocioException("El monto no puede ser menor que lo ya ejecutado en egresos de este subproyecto ("
+                + Formato.Monto(ejecutado) + ").");
+        }
+    }
+
+    // El proyecto debe tener un presupuesto Activo. Devuelve ese presupuesto.
+    private Presupuesto ValidarPresupuestoDelProyecto(int codigoProyecto)
+    {
+        Presupuesto? presupuesto = BuscarPresupuestoDelProyecto(codigoProyecto);
+
+        if (presupuesto == null)
+        {
+            throw new NegocioException("El proyecto no tiene presupuesto. Asígnele un presupuesto antes de agregar o presupuestar subproyectos.");
+        }
+        if (presupuesto.Estado != Estados.Activo)
+        {
+            throw new NegocioException("El presupuesto del proyecto está inactivo. Reactívelo primero.");
+        }
+
+        return presupuesto;
+    }
+
+    private Presupuesto? BuscarPresupuestoDelProyecto(int codigoProyecto)
+    {
+        try
+        {
+            return _presupuestoDatos.ObtenerPorProyecto(codigoProyecto);
+        }
+        catch (DatosException ex)
+        {
+            throw NegocioException.Desde(ex);
         }
     }
 

@@ -43,17 +43,30 @@ public partial class frmSubproyectos : UserControl
     // Se ejecuta cuando la pantalla termina de cargar.
     private void CargarPantalla(object sender, RoutedEventArgs e)
     {
-        CargarPresupuestos();
+        CargarPresupuestoInfo();
         CargarProveedores();
         CargarLista();
     }
 
-    // Llena el combo con los presupuestos activos (muestra cuánto queda disponible en cada uno).
-    private void CargarPresupuestos()
+    // Muestra el presupuesto del proyecto: de ahí salen los montos de todos sus subproyectos.
+    private void CargarPresupuestoInfo()
     {
         try
         {
-            cmbPresupuesto.ItemsSource = _presupuestoNegocio.Listar(null, Estados.Activo);
+            Presupuesto? presupuesto = _presupuestoNegocio.ObtenerPorProyecto(_codigoProyecto);
+
+            if (presupuesto == null)
+            {
+                lblPresupuestoInfo.Text = "Este proyecto todavía no tiene presupuesto. "
+                    + "Créelo en Presupuestos antes de agregar subproyectos.";
+            }
+            else
+            {
+                lblPresupuestoInfo.Text = "Presupuesto del proyecto (" + presupuesto.Estado + ")  |  Aprobado: "
+                    + Formato.Monto(presupuesto.MontoAprobado)
+                    + "  |  Asignado: " + Formato.Monto(presupuesto.TotalAsignado)
+                    + "  |  Disponible: " + Formato.Monto(presupuesto.Disponible);
+            }
         }
         catch (NegocioException ex)
         {
@@ -122,9 +135,8 @@ public partial class frmSubproyectos : UserControl
         rbActivo.IsChecked = true;
         pnlEstado.IsEnabled = false;    // un subproyecto nuevo siempre nace Activo
 
-        cmbPresupuesto.SelectedIndex = -1;
         txtMontoAsignado.Text = "";
-        grpPresupuesto.IsEnabled = false;   // se activa al seleccionar un subproyecto
+        txtMontoAsignado.IsEnabled = true;
 
         cmbProveedor.SelectedIndex = -1;
         dgvProveedores.ItemsSource = null;
@@ -137,26 +149,6 @@ public partial class frmSubproyectos : UserControl
     private void MostrarMensaje(string mensaje, bool esError)
     {
         Estilos.MostrarMensaje(lblMensaje, mensaje, esError);
-    }
-
-    // Selecciona en el combo el presupuesto con ese código (si no está en la lista, queda vacío).
-    private void SeleccionarPresupuesto(int? codigoPresupuesto)
-    {
-        cmbPresupuesto.SelectedIndex = -1;
-
-        if (codigoPresupuesto == null)
-        {
-            return;
-        }
-
-        for (int i = 0; i < cmbPresupuesto.Items.Count; i++)
-        {
-            Presupuesto presupuesto = (Presupuesto)cmbPresupuesto.Items[i];
-            if (presupuesto.CodigoPresupuesto == codigoPresupuesto.Value)
-            {
-                cmbPresupuesto.SelectedIndex = i;
-            }
-        }
     }
 
     private void btnVolver_Click(object sender, RoutedEventArgs e)
@@ -209,17 +201,9 @@ public partial class frmSubproyectos : UserControl
         rbFinalizado.IsChecked = subproyecto.Estado == Estados.Finalizado;
         pnlEstado.IsEnabled = true;
 
-        // Presupuesto actual del subproyecto
-        SeleccionarPresupuesto(subproyecto.CodigoPresupuesto);
-        if (subproyecto.CodigoPresupuesto != null)
-        {
-            txtMontoAsignado.Text = subproyecto.PresupuestoAsignado.ToString("0.00");
-        }
-        else
-        {
-            txtMontoAsignado.Text = "";
-        }
-        grpPresupuesto.IsEnabled = true;
+        // Monto asignado: solo se puede cambiar en un subproyecto Activo.
+        txtMontoAsignado.Text = subproyecto.PresupuestoAsignado.ToString("0.00");
+        txtMontoAsignado.IsEnabled = subproyecto.Estado == Estados.Activo;
 
         // Proveedores asignados al subproyecto
         cmbProveedor.SelectedIndex = -1;
@@ -249,11 +233,11 @@ public partial class frmSubproyectos : UserControl
         {
             if (_codigoSeleccionado == 0)
             {
-                _subproyectoNegocio.Insertar(subproyecto);
+                _subproyectoNegocio.Insertar(subproyecto, txtMontoAsignado.Text);
             }
             else
             {
-                _subproyectoNegocio.Modificar(subproyecto);
+                _subproyectoNegocio.Modificar(subproyecto, txtMontoAsignado.Text);
 
                 string estadoNuevo = LeerEstado();
                 if (estadoNuevo != _estadoOriginal)
@@ -264,69 +248,8 @@ public partial class frmSubproyectos : UserControl
 
             LimpiarFormulario();
             CargarLista();
-            CargarPresupuestos();   // un cambio de estado puede liberar o tomar dinero de un presupuesto
+            CargarPresupuestoInfo();   // crear, cambiar el monto o el estado cambia lo disponible
             MostrarMensaje("Subproyecto guardado correctamente.", false);
-        }
-        catch (NegocioException ex)
-        {
-            MostrarMensaje(ex.Message, true);
-        }
-    }
-
-    // Asigna al subproyecto seleccionado el presupuesto y el monto elegidos.
-    private void btnAsignar_Click(object sender, RoutedEventArgs e)
-    {
-        lblMensaje.Text = "";
-
-        if (_codigoSeleccionado == 0)
-        {
-            MostrarMensaje("Seleccione un subproyecto de la lista.", true);
-            return;
-        }
-
-        if (!(cmbPresupuesto.SelectedItem is Presupuesto))
-        {
-            MostrarMensaje("Seleccione el presupuesto.", true);
-            return;
-        }
-
-        Presupuesto presupuesto = (Presupuesto)cmbPresupuesto.SelectedItem;
-
-        try
-        {
-            _subproyectoNegocio.AsignarPresupuesto(_codigoSeleccionado,
-                presupuesto.CodigoPresupuesto, txtMontoAsignado.Text);
-
-            LimpiarFormulario();
-            CargarLista();
-            CargarPresupuestos();
-            MostrarMensaje("Presupuesto asignado correctamente.", false);
-        }
-        catch (NegocioException ex)
-        {
-            MostrarMensaje(ex.Message, true);
-        }
-    }
-
-    // Quita el presupuesto del subproyecto seleccionado (el monto vuelve a 0).
-    private void btnQuitar_Click(object sender, RoutedEventArgs e)
-    {
-        lblMensaje.Text = "";
-
-        if (_codigoSeleccionado == 0)
-        {
-            MostrarMensaje("Seleccione un subproyecto de la lista.", true);
-            return;
-        }
-
-        try
-        {
-            _subproyectoNegocio.AsignarPresupuesto(_codigoSeleccionado, null, "");
-
-            LimpiarFormulario();
-            CargarLista();
-            CargarPresupuestos();
-            MostrarMensaje("Presupuesto retirado del subproyecto.", false);
         }
         catch (NegocioException ex)
         {

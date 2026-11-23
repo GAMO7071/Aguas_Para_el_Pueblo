@@ -8,6 +8,7 @@ namespace AguasPueblo.WPF;
 public partial class frmPresupuestos : UserControl
 {
     private readonly PresupuestoNegocio _presupuestoNegocio = new PresupuestoNegocio();
+    private readonly ProyectoNegocio _proyectoNegocio = new ProyectoNegocio();
     private int _codigoSeleccionado = 0;          // 0 = presupuesto nuevo
     private string _estadoOriginal = Estados.Activo;
 
@@ -15,14 +16,9 @@ public partial class frmPresupuestos : UserControl
     {
         InitializeComponent();
 
-        // Los estados y los tipos salen de sus clases; nadie los escribe a mano.
+        // Los estados salen de su clase; nadie los escribe a mano.
         rbActivo.Content = Estados.Activo;
         rbInactivo.Content = Estados.Inactivo;
-
-        cmbTipo.Items.Add(FormasPago.Efectivo);
-        cmbTipo.Items.Add(FormasPago.Transferencia);
-        cmbTipo.Items.Add(FormasPago.Cheque);
-        cmbTipo.Items.Add(FormasPago.Deposito);
 
         cmbFiltroEstado.Items.Add("Todos");
         cmbFiltroEstado.Items.Add(Estados.Activo);
@@ -36,7 +32,45 @@ public partial class frmPresupuestos : UserControl
     // Se ejecuta cuando la pantalla termina de cargar.
     private void CargarPantalla(object sender, RoutedEventArgs e)
     {
+        CargarProyectosDisponibles();
         CargarLista();
+    }
+
+    // Llena el combo con los proyectos activos que todavía NO tienen presupuesto
+    // (cada proyecto tiene un solo presupuesto).
+    private void CargarProyectosDisponibles()
+    {
+        try
+        {
+            List<Proyecto> activos = _proyectoNegocio.Listar(null, Estados.Activo);
+            List<Presupuesto> presupuestos = _presupuestoNegocio.Listar(null, null);
+            List<Proyecto> disponibles = new List<Proyecto>();
+
+            foreach (Proyecto proyecto in activos)
+            {
+                bool tienePresupuesto = false;
+                foreach (Presupuesto presupuesto in presupuestos)
+                {
+                    if (presupuesto.CodigoProyecto == proyecto.CodigoProyecto)
+                    {
+                        tienePresupuesto = true;
+                    }
+                }
+
+                if (!tienePresupuesto)
+                {
+                    disponibles.Add(proyecto);
+                }
+            }
+
+            cmbProyecto.ItemsSource = disponibles;
+            cmbProyecto.SelectedIndex = -1;
+            cmbProyecto.IsEnabled = true;
+        }
+        catch (NegocioException ex)
+        {
+            MostrarMensaje(ex.Message, true);
+        }
     }
 
     private void CargarLista()
@@ -67,8 +101,9 @@ public partial class frmPresupuestos : UserControl
         _codigoSeleccionado = 0;
         _estadoOriginal = Estados.Activo;
 
+        cmbProyecto.SelectedIndex = -1;
+        cmbProyecto.IsEnabled = true;
         dtpFecha.SelectedDate = DateTime.Today;
-        cmbTipo.SelectedIndex = -1;
         txtMonto.Text = "";
         txtMotivo.Text = "";
 
@@ -93,7 +128,8 @@ public partial class frmPresupuestos : UserControl
     {
         lblMensaje.Text = "";
         LimpiarFormulario();
-        dtpFecha.Focus();
+        CargarProyectosDisponibles();
+        cmbProyecto.Focus();
     }
 
     private void dgvPresupuestos_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -108,8 +144,17 @@ public partial class frmPresupuestos : UserControl
         _codigoSeleccionado = presupuesto.CodigoPresupuesto;
         _estadoOriginal = presupuesto.Estado;
 
+        // El proyecto de un presupuesto no cambia: el combo muestra solo ese proyecto y se bloquea.
+        Proyecto delPresupuesto = new Proyecto();
+        delPresupuesto.CodigoProyecto = presupuesto.CodigoProyecto;
+        delPresupuesto.Nombre = presupuesto.NombreProyecto;
+        List<Proyecto> unico = new List<Proyecto>();
+        unico.Add(delPresupuesto);
+        cmbProyecto.ItemsSource = unico;
+        cmbProyecto.SelectedIndex = 0;
+        cmbProyecto.IsEnabled = false;
+
         dtpFecha.SelectedDate = presupuesto.Fecha;
-        cmbTipo.SelectedItem = presupuesto.Tipo;
         txtMonto.Text = presupuesto.MontoAprobado.ToString("0.00");
 
         if (presupuesto.Motivo != null)
@@ -136,20 +181,17 @@ public partial class frmPresupuestos : UserControl
         presupuesto.CodigoPresupuesto = _codigoSeleccionado;
         presupuesto.Motivo = txtMotivo.Text;
 
+        // Si no hay proyecto elegido, queda en 0 y Negocio avisa que falta.
+        if (cmbProyecto.SelectedItem is Proyecto)
+        {
+            Proyecto proyecto = (Proyecto)cmbProyecto.SelectedItem;
+            presupuesto.CodigoProyecto = proyecto.CodigoProyecto;
+        }
+
         // Si no hay fecha, se deja la fecha vacía y Negocio avisa que falta.
         if (dtpFecha.SelectedDate != null)
         {
             presupuesto.Fecha = dtpFecha.SelectedDate.Value;
-        }
-
-        // Si no hay tipo elegido, queda vacío y Negocio avisa que falta.
-        if (cmbTipo.SelectedItem != null)
-        {
-            string? tipo = cmbTipo.SelectedItem.ToString();
-            if (tipo != null)
-            {
-                presupuesto.Tipo = tipo;
-            }
         }
 
         try
@@ -175,6 +217,7 @@ public partial class frmPresupuestos : UserControl
             }
 
             LimpiarFormulario();
+            CargarProyectosDisponibles();
             CargarLista();
             MostrarMensaje("Presupuesto guardado correctamente.", false);
         }

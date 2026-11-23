@@ -10,6 +10,9 @@ public class MonitoreoNegocio
     // A partir de este porcentaje ejecutado, la alerta pasa a "Atención".
     private const decimal LimiteAtencion = 80;
 
+    // El porcentaje que se muestra nunca pasa de 100 (el exceso se indica con la alerta "Excedido").
+    private const decimal PorcentajeMaximo = 100;
+
     // Monitoreo por proyecto.
     public List<MonitoreoPresupuesto> ListarProyectos()
     {
@@ -105,6 +108,12 @@ public class MonitoreoNegocio
         else
         {
             fila.Alerta = NivelesAlerta.Normal;
+        }
+
+        // Se limita después de decidir la alerta, para no cambiar ninguna regla.
+        if (fila.Porcentaje > PorcentajeMaximo)
+        {
+            fila.Porcentaje = PorcentajeMaximo;
         }
     }
 }

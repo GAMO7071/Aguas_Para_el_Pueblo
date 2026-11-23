@@ -6,8 +6,9 @@ namespace AguasPueblo.Datos;
 
 public class SubproyectoDatos
 {
-    // Llama a Subproyecto_Insertar. Nace sin presupuesto. Devuelve el código nuevo.
-    public int Insertar(Subproyecto subproyecto)
+    // Llama a Subproyecto_Insertar. Nace con el monto indicado, tomado del presupuesto activo del
+    // proyecto (todo o nada). Devuelve el código nuevo.
+    public int Insertar(Subproyecto subproyecto, decimal monto)
     {
         try
         {
@@ -20,6 +21,11 @@ public class SubproyectoDatos
                     comando.Parameters.Add("@Nombre", SqlDbType.VarChar, 100).Value = subproyecto.Nombre;
                     comando.Parameters.Add("@Fecha", SqlDbType.Date).Value = subproyecto.Fecha;
                     comando.Parameters.Add("@Descripcion", SqlDbType.VarChar, 255).Value = ValorONulo(subproyecto.Descripcion);
+
+                    SqlParameter parametroMonto = comando.Parameters.Add("@Monto", SqlDbType.Decimal);
+                    parametroMonto.Precision = 12;
+                    parametroMonto.Scale = 2;
+                    parametroMonto.Value = monto;
 
                     conexion.Open();
                     object? resultado = comando.ExecuteScalar();
@@ -158,9 +164,9 @@ public class SubproyectoDatos
         }
     }
 
-    // Llama a Subproyecto_AsignarPresupuesto. codigoPresupuesto = null quita el presupuesto.
+    // Llama a Subproyecto_AsignarPresupuesto. El monto sale del presupuesto del proyecto.
     // Devuelve las filas cambiadas (0 = el subproyecto no existe).
-    public int AsignarPresupuesto(int codigoSubproyecto, int? codigoPresupuesto, decimal monto)
+    public int AsignarPresupuesto(int codigoSubproyecto, decimal monto)
     {
         try
         {
@@ -168,15 +174,8 @@ public class SubproyectoDatos
             {
                 using (SqlCommand comando = new SqlCommand("Subproyecto_AsignarPresupuesto", conexion))
                 {
-                    object valorPresupuesto = DBNull.Value;
-                    if (codigoPresupuesto != null)
-                    {
-                        valorPresupuesto = codigoPresupuesto.Value;
-                    }
-
                     comando.CommandType = CommandType.StoredProcedure;
                     comando.Parameters.Add("@CodigoSubproyecto", SqlDbType.Int).Value = codigoSubproyecto;
-                    comando.Parameters.Add("@CodigoPresupuesto", SqlDbType.Int).Value = valorPresupuesto;
 
                     SqlParameter parametroMonto = comando.Parameters.Add("@Monto", SqlDbType.Decimal);
                     parametroMonto.Precision = 12;
@@ -202,7 +201,6 @@ public class SubproyectoDatos
         int posCodigo = lector.GetOrdinal("CodigoSubproyecto");
         int posCodigoProyecto = lector.GetOrdinal("CodigoProyecto");
         int posProyecto = lector.GetOrdinal("NombreProyecto");
-        int posPresupuesto = lector.GetOrdinal("CodigoPresupuesto");
         int posNombre = lector.GetOrdinal("Nombre");
         int posFecha = lector.GetOrdinal("Fecha");
         int posDescripcion = lector.GetOrdinal("Descripcion");
@@ -213,11 +211,6 @@ public class SubproyectoDatos
         subproyecto.CodigoSubproyecto = lector.GetInt32(posCodigo);
         subproyecto.CodigoProyecto = lector.GetInt32(posCodigoProyecto);
         subproyecto.NombreProyecto = lector.GetString(posProyecto);
-
-        if (!lector.IsDBNull(posPresupuesto))
-        {
-            subproyecto.CodigoPresupuesto = lector.GetInt32(posPresupuesto);
-        }
 
         subproyecto.Nombre = lector.GetString(posNombre);
         subproyecto.Fecha = lector.GetDateTime(posFecha);

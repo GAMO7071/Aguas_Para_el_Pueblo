@@ -12,7 +12,7 @@
 
         <!-- Filtros -->
         <StackPanel x:Name="pnlFiltros" Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
-            <TextBlock x:Name="lblBuscar" Text="Buscar (tipo o motivo):"
+            <TextBlock x:Name="lblBuscar" Text="Buscar (proyecto o motivo):"
                        VerticalAlignment="Center" Margin="0,0,8,0"/>
             <TextBox x:Name="txtBuscar" Width="220" Height="34"
                      VerticalAlignment="Center" Margin="0,0,16,0"/>
@@ -33,17 +33,17 @@
                   SelectionChanged="dgvPresupuestos_SelectionChanged">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Código" Binding="{Binding CodigoPresupuesto}" Width="70"/>
+                <DataGridTextColumn Header="Proyecto" Binding="{Binding NombreProyecto}" Width="*"/>
                 <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, Converter={StaticResource ConvFecha}}" Width="100"/>
-                <DataGridTextColumn Header="Tipo" Binding="{Binding Tipo}" Width="120"/>
                 <DataGridTextColumn Header="Monto aprobado" Binding="{Binding MontoAprobado, Converter={StaticResource ConvMonto}}" Width="130"/>
                 <DataGridTextColumn Header="Asignado" Binding="{Binding TotalAsignado, Converter={StaticResource ConvMonto}}" Width="120"/>
                 <DataGridTextColumn Header="Disponible" Binding="{Binding Disponible, Converter={StaticResource ConvMonto}}" Width="120"/>
-                <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="*"/>
+                <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="90"/>
             </DataGrid.Columns>
         </DataGrid>
 
         <!-- Formulario -->
-        <GroupBox x:Name="grpDatos" Grid.Row="2" Header="Datos del presupuesto">
+        <GroupBox x:Name="grpDatos" Grid.Row="2" Header="Presupuesto del proyecto">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -55,33 +55,36 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock x:Name="lblFecha" Grid.Row="0" Grid.Column="0" Text="Fecha:"
+                <TextBlock x:Name="lblProyecto" Grid.Row="0" Grid.Column="0" Text="Proyecto:"
                            VerticalAlignment="Center" Margin="0,0,10,8"/>
-                <DatePicker x:Name="dtpFecha" Grid.Row="0" Grid.Column="1" Height="34"
+                <ComboBox x:Name="cmbProyecto" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="3" Height="34"
+                          DisplayMemberPath="Nombre" Margin="0,0,0,8"/>
+
+                <TextBlock x:Name="lblFecha" Grid.Row="1" Grid.Column="0" Text="Fecha:"
+                           VerticalAlignment="Center" Margin="0,0,10,8"/>
+                <DatePicker x:Name="dtpFecha" Grid.Row="1" Grid.Column="1" Height="34"
                             VerticalContentAlignment="Center" Margin="0,0,20,8"/>
 
-                <TextBlock x:Name="lblTipo" Grid.Row="0" Grid.Column="2" Text="Tipo:"
+                <TextBlock x:Name="lblMonto" Grid.Row="1" Grid.Column="2" Text="Monto aprobado:"
                            VerticalAlignment="Center" Margin="0,0,10,8"/>
-                <ComboBox x:Name="cmbTipo" Grid.Row="0" Grid.Column="3" Height="34" Margin="0,0,0,8"/>
+                <TextBox x:Name="txtMonto" Grid.Row="1" Grid.Column="3" Height="34" Margin="0,0,0,8"/>
 
-                <TextBlock x:Name="lblMonto" Grid.Row="1" Grid.Column="0" Text="Monto aprobado:"
+                <TextBlock x:Name="lblMotivo" Grid.Row="2" Grid.Column="0" Text="Motivo:"
                            VerticalAlignment="Center" Margin="0,0,10,8"/>
-                <TextBox x:Name="txtMonto" Grid.Row="1" Grid.Column="1" Height="34" Margin="0,0,20,8"/>
+                <TextBox x:Name="txtMotivo" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3"
+                         Height="34" Margin="0,0,0,8"/>
 
-                <TextBlock x:Name="lblMotivo" Grid.Row="1" Grid.Column="2" Text="Motivo:"
-                           VerticalAlignment="Center" Margin="0,0,10,8"/>
-                <TextBox x:Name="txtMotivo" Grid.Row="1" Grid.Column="3" Height="34" Margin="0,0,0,8"/>
-
-                <StackPanel x:Name="pnlEstado" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                <StackPanel x:Name="pnlEstado" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
                             Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock x:Name="lblEstado" Text="Estado:" VerticalAlignment="Center" Margin="0,0,14,0"/>
                     <RadioButton x:Name="rbActivo" GroupName="Estado" Margin="0,0,14,0" VerticalAlignment="Center"/>
                     <RadioButton x:Name="rbInactivo" GroupName="Estado" VerticalAlignment="Center"/>
                 </StackPanel>
 
-                <StackPanel Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="2"
+                <StackPanel Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="2"
                             Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button x:Name="btnNuevo" Content="Nuevo" Height="34" Padding="20,0" Margin="0,0,10,0"
                             Style="{StaticResource EstiloBotonSecundario}"
@@ -92,7 +95,6 @@
                 </StackPanel>
             </Grid>
         </GroupBox>
-
         <TextBlock x:Name="lblMensaje" Grid.Row="3" TextWrapping="Wrap"
                    FontWeight="SemiBold" MinHeight="24" Margin="0,8,0,0"/>
     </Grid>

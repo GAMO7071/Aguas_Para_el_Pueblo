@@ -173,7 +173,7 @@ public class IngresoNegocio
         }
         ValidarCategoria(ingreso.CodigoCategoria);
 
-        decimal monto = Validador.Monto(textoMonto, false);
+        decimal monto = Validador.MontoConMinimo(textoMonto, Validador.MontoMinimoPermitido);
         string formaPago = Validador.FormaPago(ingreso.FormaPago);
 
         string? descripcion = Validador.TextoOpcional(ingreso.Descripcion, 255,
