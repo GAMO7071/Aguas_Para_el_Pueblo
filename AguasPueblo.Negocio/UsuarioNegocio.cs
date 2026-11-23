@@ -261,7 +261,7 @@ public class UsuarioNegocio
     // Valida los datos y devuelve una copia limpia (sin espacios sobrantes).
     private static Usuario ValidarYLimpiar(Usuario usuario)
     {
-        string nombre = Validador.TextoObligatorio(usuario.Nombre,
+        string nombre = Validador.NombrePersona(usuario.Nombre,
             "Ingrese el nombre del usuario.", 100,
             "El nombre no puede tener más de 100 caracteres.");
 

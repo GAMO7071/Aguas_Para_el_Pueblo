@@ -6,13 +6,29 @@ namespace AguasPueblo.Negocio;
 public class PresupuestoNegocio
 {
     private readonly PresupuestoDatos _presupuestoDatos = new PresupuestoDatos();
+    private readonly ProyectoDatos _proyectoDatos = new ProyectoDatos();
     private readonly AuditoriaNegocio _auditoria = new AuditoriaNegocio();
 
-    // CU-24 Formular presupuesto. El monto llega como texto. Devuelve el código nuevo.
+    // CU-24 Formular presupuesto de un proyecto (un solo presupuesto por proyecto).
+    // El monto llega como texto. Devuelve el código nuevo.
     public int Insertar(Presupuesto presupuesto, string textoMonto)
     {
         Usuario usuario = ValidarPermiso();
+
+        if (presupuesto.CodigoProyecto <= 0)
+        {
+            throw new NegocioException("Seleccione el proyecto del presupuesto.");
+        }
+        ValidarProyecto(presupuesto.CodigoProyecto);
+
+        Presupuesto? delProyecto = BuscarDelProyecto(presupuesto.CodigoProyecto);
+        if (delProyecto != null)
+        {
+            throw new NegocioException("El proyecto ya tiene un presupuesto. Para cambiar el monto, modifique el presupuesto existente.");
+        }
+
         Presupuesto limpio = ValidarYLimpiar(presupuesto, textoMonto);
+        limpio.CodigoProyecto = presupuesto.CodigoProyecto;
 
         int codigo;
         try
@@ -26,12 +42,14 @@ public class PresupuestoNegocio
 
         _auditoria.Registrar(usuario.CodigoUsuario,
             AuditoriaNegocio.Acciones.FormularPresupuesto,
-            AuditoriaNegocio.Modulos.Presupuesto);
+            AuditoriaNegocio.Modulos.Presupuesto,
+            limpio.CodigoProyecto);
 
         return codigo;
     }
 
-    // Modifica el presupuesto. El monto aprobado no puede quedar por debajo de lo ya asignado.
+    // Modifica el presupuesto (el monto puede subir o bajar, pero no quedar por debajo de lo ya
+    // asignado a los subproyectos). El proyecto del presupuesto no cambia.
     public void Modificar(Presupuesto presupuesto, string textoMonto)
     {
         Usuario usuario = ValidarPermiso();
@@ -68,7 +86,8 @@ public class PresupuestoNegocio
 
         _auditoria.Registrar(usuario.CodigoUsuario,
             AuditoriaNegocio.Acciones.ModificarPresupuesto,
-            AuditoriaNegocio.Modulos.Presupuesto);
+            AuditoriaNegocio.Modulos.Presupuesto,
+            existente.CodigoProyecto);
     }
 
     // Desactiva o reactiva un presupuesto. No se desactiva si tiene montos asignados.
@@ -112,7 +131,8 @@ public class PresupuestoNegocio
             accion = AuditoriaNegocio.Acciones.DesactivarPresupuesto;
         }
 
-        _auditoria.Registrar(usuario.CodigoUsuario, accion, AuditoriaNegocio.Modulos.Presupuesto);
+        _auditoria.Registrar(usuario.CodigoUsuario, accion,
+            AuditoriaNegocio.Modulos.Presupuesto, existente.CodigoProyecto);
     }
 
     // Consultar presupuestos. Calcula el disponible de cada uno. Consultar no se audita.
@@ -163,6 +183,21 @@ public class PresupuestoNegocio
         return presupuesto;
     }
 
+    // El presupuesto de un proyecto (null si todavía no tiene).
+    public Presupuesto? ObtenerPorProyecto(int codigoProyecto)
+    {
+        ValidarPermiso();
+
+        Presupuesto? presupuesto = BuscarDelProyecto(codigoProyecto);
+
+        if (presupuesto != null)
+        {
+            CalcularDisponible(presupuesto);
+        }
+
+        return presupuesto;
+    }
+
     // Solo Gerente y Contador gestionan presupuestos. Devuelve el usuario de la sesión.
     private static Usuario ValidarPermiso()
     {
@@ -183,25 +218,13 @@ public class PresupuestoNegocio
             throw new NegocioException("Seleccione la fecha del presupuesto.");
         }
 
-        string tipo = "";
-        if (presupuesto.Tipo != null)
-        {
-            tipo = presupuesto.Tipo.Trim();
-        }
-        if (tipo != FormasPago.Efectivo && tipo != FormasPago.Transferencia
-            && tipo != FormasPago.Cheque && tipo != FormasPago.Deposito)
-        {
-            throw new NegocioException("Seleccione un tipo de presupuesto válido.");
-        }
-
-        decimal monto = Validador.Monto(textoMonto, true);
+        decimal monto = Validador.MontoConMinimo(textoMonto, Validador.MontoMinimoPermitido);
 
         string? motivo = Validador.TextoOpcional(presupuesto.Motivo, 255,
             "El motivo no puede tener más de 255 caracteres.");
 
         Presupuesto limpio = new Presupuesto();
         limpio.Fecha = presupuesto.Fecha;
-        limpio.Tipo = tipo;
         limpio.MontoAprobado = monto;
         limpio.Motivo = motivo;
         return limpio;
@@ -226,5 +249,41 @@ public class PresupuestoNegocio
         }
 
         return existente;
+    }
+
+    // Busca el presupuesto de un proyecto (null si no tiene).
+    private Presupuesto? BuscarDelProyecto(int codigoProyecto)
+    {
+        try
+        {
+            return _presupuestoDatos.ObtenerPorProyecto(codigoProyecto);
+        }
+        catch (DatosException ex)
+        {
+            throw NegocioException.Desde(ex);
+        }
+    }
+
+    // El proyecto debe existir y estar activo para recibir un presupuesto.
+    private void ValidarProyecto(int codigoProyecto)
+    {
+        Proyecto? proyecto;
+        try
+        {
+            proyecto = _proyectoDatos.ObtenerPorCodigo(codigoProyecto);
+        }
+        catch (DatosException ex)
+        {
+            throw NegocioException.Desde(ex);
+        }
+
+        if (proyecto == null)
+        {
+            throw new NegocioException("El proyecto seleccionado no existe.");
+        }
+        if (proyecto.Estado != Estados.Activo)
+        {
+            throw new NegocioException("El proyecto seleccionado no está activo.");
+        }
     }
 }

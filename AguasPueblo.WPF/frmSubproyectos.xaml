@@ -53,8 +53,12 @@
                 </DataGrid.Columns>
             </DataGrid>
 
+            <!-- Presupuesto del proyecto: de aquí salen los montos de sus subproyectos -->
+            <TextBlock x:Name="lblPresupuestoInfo" Grid.Row="3" TextWrapping="Wrap" FontWeight="SemiBold"
+                       Foreground="{StaticResource ColorMarino}" Margin="0,0,0,10"/>
+
             <!-- Formulario -->
-            <GroupBox x:Name="grpDatos" Grid.Row="3" Header="Datos del subproyecto">
+            <GroupBox x:Name="grpDatos" Grid.Row="4" Header="Datos del subproyecto">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -63,6 +67,7 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -82,7 +87,11 @@
                     <TextBox x:Name="txtDescripcion" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3"
                              Height="34" Margin="0,0,0,8"/>
 
-                    <StackPanel x:Name="pnlEstado" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                    <TextBlock x:Name="lblMontoAsignado" Grid.Row="2" Grid.Column="0" Text="Monto asignado:"
+                               VerticalAlignment="Center" Margin="0,0,10,8"/>
+                    <TextBox x:Name="txtMontoAsignado" Grid.Row="2" Grid.Column="1" Height="34" Margin="0,0,20,8"/>
+
+                    <StackPanel x:Name="pnlEstado" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
                                 Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock x:Name="lblEstado" Text="Estado:" VerticalAlignment="Center" Margin="0,0,14,0"/>
                         <RadioButton x:Name="rbActivo" GroupName="Estado" Margin="0,0,14,0" VerticalAlignment="Center"/>
@@ -90,7 +99,7 @@
                         <RadioButton x:Name="rbFinalizado" GroupName="Estado" VerticalAlignment="Center"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="2"
+                    <StackPanel Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="2"
                                 Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button x:Name="btnNuevo" Content="Nuevo" Height="34" Padding="20,0" Margin="0,0,10,0"
                                 Style="{StaticResource EstiloBotonSecundario}"
@@ -100,33 +109,6 @@
                                 Click="btnGuardar_Click"/>
                     </StackPanel>
                 </Grid>
-            </GroupBox>
-
-            <!-- Presupuesto del subproyecto seleccionado -->
-            <GroupBox x:Name="grpPresupuesto" Grid.Row="4" Header="Presupuesto del subproyecto"
-                      Margin="0,12,0,0">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock x:Name="lblPresupuesto" Text="Presupuesto:"
-                               VerticalAlignment="Center" Margin="0,0,10,0"/>
-                    <ComboBox x:Name="cmbPresupuesto" Width="320" Height="34" Margin="0,0,20,0">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{Binding CodigoPresupuesto, StringFormat=Presupuesto {0}}"/>
-                                    <TextBlock Text="{Binding Tipo}" Margin="8,0,0,0"/>
-                                    <TextBlock Text="{Binding Disponible, Converter={StaticResource ConvMonto}, ConverterParameter='disponible '}" Margin="8,0,0,0"/>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-                    <TextBlock x:Name="lblMontoAsignado" Text="Monto:"
-                               VerticalAlignment="Center" Margin="0,0,10,0"/>
-                    <TextBox x:Name="txtMontoAsignado" Width="130" Height="34" Margin="0,0,20,0"/>
-                    <Button x:Name="btnAsignar" Content="Asignar" Height="34" Padding="20,0" Margin="0,0,10,0"
-                            Style="{StaticResource EstiloBotonPrimario}" Click="btnAsignar_Click"/>
-                    <Button x:Name="btnQuitar" Content="Quitar presupuesto" Height="34" Padding="20,0"
-                            Style="{StaticResource EstiloBotonSecundario}" Click="btnQuitar_Click"/>
-                </StackPanel>
             </GroupBox>
 
             <!-- Proveedores del subproyecto seleccionado -->

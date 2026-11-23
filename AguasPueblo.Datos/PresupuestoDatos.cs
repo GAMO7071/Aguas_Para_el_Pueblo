@@ -16,8 +16,8 @@ public class PresupuestoDatos
                 using (SqlCommand comando = new SqlCommand("Presupuesto_Insertar", conexion))
                 {
                     comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@CodigoProyecto", SqlDbType.Int).Value = presupuesto.CodigoProyecto;
                     comando.Parameters.Add("@Fecha", SqlDbType.Date).Value = presupuesto.Fecha;
-                    comando.Parameters.Add("@Tipo", SqlDbType.VarChar, 30).Value = presupuesto.Tipo;
 
                     SqlParameter parametroMonto = comando.Parameters.Add("@MontoAprobado", SqlDbType.Decimal);
                     parametroMonto.Precision = 12;
@@ -51,7 +51,6 @@ public class PresupuestoDatos
                     comando.CommandType = CommandType.StoredProcedure;
                     comando.Parameters.Add("@CodigoPresupuesto", SqlDbType.Int).Value = presupuesto.CodigoPresupuesto;
                     comando.Parameters.Add("@Fecha", SqlDbType.Date).Value = presupuesto.Fecha;
-                    comando.Parameters.Add("@Tipo", SqlDbType.VarChar, 30).Value = presupuesto.Tipo;
 
                     SqlParameter parametroMonto = comando.Parameters.Add("@MontoAprobado", SqlDbType.Decimal);
                     parametroMonto.Precision = 12;
@@ -162,12 +161,45 @@ public class PresupuestoDatos
         }
     }
 
+    // Llama a Presupuesto_ObtenerPorProyecto. Devuelve null si el proyecto no tiene presupuesto.
+    public Presupuesto? ObtenerPorProyecto(int codigoProyecto)
+    {
+        try
+        {
+            using (SqlConnection conexion = Conexion.Crear())
+            {
+                using (SqlCommand comando = new SqlCommand("Presupuesto_ObtenerPorProyecto", conexion))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@CodigoProyecto", SqlDbType.Int).Value = codigoProyecto;
+
+                    conexion.Open();
+                    using (SqlDataReader lector = comando.ExecuteReader())
+                    {
+                        if (!lector.Read())
+                        {
+                            return null;
+                        }
+
+                        Presupuesto presupuesto = Leer(lector);
+                        return presupuesto;
+                    }
+                }
+            }
+        }
+        catch (SqlException ex)
+        {
+            throw ManejadorErrores.Convertir(ex);
+        }
+    }
+
     // Convierte la fila actual en un Presupuesto (Disponible lo calcula Negocio).
     private static Presupuesto Leer(SqlDataReader lector)
     {
         int posCodigo = lector.GetOrdinal("CodigoPresupuesto");
+        int posProyecto = lector.GetOrdinal("CodigoProyecto");
+        int posNombreProyecto = lector.GetOrdinal("NombreProyecto");
         int posFecha = lector.GetOrdinal("Fecha");
-        int posTipo = lector.GetOrdinal("Tipo");
         int posMonto = lector.GetOrdinal("MontoAprobado");
         int posMotivo = lector.GetOrdinal("Motivo");
         int posEstado = lector.GetOrdinal("Estado");
@@ -175,8 +207,9 @@ public class PresupuestoDatos
 
         Presupuesto presupuesto = new Presupuesto();
         presupuesto.CodigoPresupuesto = lector.GetInt32(posCodigo);
+        presupuesto.CodigoProyecto = lector.GetInt32(posProyecto);
+        presupuesto.NombreProyecto = lector.GetString(posNombreProyecto);
         presupuesto.Fecha = lector.GetDateTime(posFecha);
-        presupuesto.Tipo = lector.GetString(posTipo);
         presupuesto.MontoAprobado = lector.GetDecimal(posMonto);
 
         if (!lector.IsDBNull(posMotivo))

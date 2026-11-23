@@ -86,6 +86,12 @@ public class DashboardNegocio
         if (resumen.TotalAsignado > 0)
         {
             resumen.PorcentajeEjecutado = decimal.Round(resumen.TotalEjecutado * 100 / resumen.TotalAsignado, 1);
+
+            // Si se ejecutó más de lo asignado, se muestra 100 % (la alerta "Excedido" indica el exceso).
+            if (resumen.PorcentajeEjecutado > 100)
+            {
+                resumen.PorcentajeEjecutado = 100;
+            }
         }
         else
         {

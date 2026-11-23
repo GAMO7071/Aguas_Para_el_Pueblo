@@ -8,6 +8,10 @@ namespace AguasPueblo.Negocio;
 // Cada método devuelve el valor ya limpio o lanza NegocioException con el mensaje a mostrar.
 public static class Validador
 {
+    // Monto mínimo (en lempiras) para ingresos y para el presupuesto de un proyecto.
+    // Los egresos no tienen mínimo.
+    public const decimal MontoMinimoPermitido = 100m;
+
     // Texto vacío o con solo espacios = null. Si trae texto, lo devuelve sin espacios sobrantes.
     public static string? Vacio(string? texto)
     {
@@ -52,6 +56,29 @@ public static class Validador
         }
 
         return limpio;
+    }
+
+    // Nombre de una persona: obligatorio, con largo máximo y que no sea solo números o símbolos
+    // (debe tener al menos una letra).
+    public static string NombrePersona(string? valor, string mensajeVacio, int maximo, string mensajeLargo)
+    {
+        string nombre = TextoObligatorio(valor, mensajeVacio, maximo, mensajeLargo);
+
+        bool tieneLetra = false;
+        foreach (char caracter in nombre)
+        {
+            if (char.IsLetter(caracter))
+            {
+                tieneLetra = true;
+            }
+        }
+
+        if (!tieneLetra)
+        {
+            throw new NegocioException("El nombre no puede ser un número; debe contener letras.");
+        }
+
+        return nombre;
     }
 
     // Correo que no puede quedar vacío, de hasta 100 caracteres y con formato válido.
@@ -118,23 +145,123 @@ public static class Validador
         return monto;
     }
 
+    // Igual que Monto(texto, false), pero además exige un mínimo (por ejemplo L 100.00).
+    public static decimal MontoConMinimo(string? texto, decimal minimo)
+    {
+        decimal monto = Monto(texto, false);
+
+        if (monto < minimo)
+        {
+            throw new NegocioException("El monto debe ser de al menos " + Formato.Monto(minimo) + ".");
+        }
+
+        return monto;
+    }
+
     // Revisa el largo y el formato de un correo que ya trae texto.
-    // Si el formato es malo, MailAddress lanza FormatException y se convierte en mensaje claro.
+    // Reglas: una sola @; la parte de antes de la @ lleva al menos una letra (no puede ser solo
+    // números) y solo letras, números y . _ - +; el dominio tiene al menos un punto, cada parte
+    // solo letras, números y guion, y termina en una extensión de 2 o más letras (.com, .hn).
     private static void ValidarFormatoCorreo(string correo)
     {
+        string mensaje = "El correo electrónico no tiene un formato válido.";
+
         if (correo.Length > 100)
         {
             throw new NegocioException("El correo no puede tener más de 100 caracteres.");
         }
 
+        // MailAddress descarta direcciones mal formadas (espacios, varias @, formas con nombre).
         try
         {
             MailAddress direccion = new MailAddress(correo);
+            if (direccion.Address != correo)
+            {
+                throw new NegocioException(mensaje);
+            }
         }
         catch (FormatException)
         {
-            throw new NegocioException("El correo electrónico no tiene un formato válido.");
+            throw new NegocioException(mensaje);
         }
+
+        int posArroba = correo.IndexOf('@');
+        string local = correo.Substring(0, posArroba);
+        string dominio = correo.Substring(posArroba + 1);
+
+        if (!LocalDeCorreoValido(local) || !DominioDeCorreoValido(dominio))
+        {
+            throw new NegocioException(mensaje);
+        }
+    }
+
+    // Parte del correo antes de la @.
+    private static bool LocalDeCorreoValido(string local)
+    {
+        if (local.Length == 0 || local.StartsWith(".") || local.EndsWith(".") || local.Contains(".."))
+        {
+            return false;
+        }
+
+        bool tieneLetra = false;
+        foreach (char caracter in local)
+        {
+            if (char.IsLetter(caracter))
+            {
+                tieneLetra = true;
+            }
+            else if (!char.IsDigit(caracter) && caracter != '.' && caracter != '_'
+                     && caracter != '-' && caracter != '+')
+            {
+                return false;
+            }
+        }
+
+        return tieneLetra;
+    }
+
+    // Parte del correo después de la @.
+    private static bool DominioDeCorreoValido(string dominio)
+    {
+        string[] partes = dominio.Split('.');
+        if (partes.Length < 2)
+        {
+            return false;
+        }
+
+        foreach (string parte in partes)
+        {
+            if (parte.Length == 0 || parte.StartsWith("-") || parte.EndsWith("-"))
+            {
+                return false;
+            }
+
+            foreach (char caracter in parte)
+            {
+                bool esLetraAscii = (caracter >= 'a' && caracter <= 'z') || (caracter >= 'A' && caracter <= 'Z');
+                if (!esLetraAscii && !char.IsDigit(caracter) && caracter != '-')
+                {
+                    return false;
+                }
+            }
+        }
+
+        string extension = partes[partes.Length - 1];
+        if (extension.Length < 2)
+        {
+            return false;
+        }
+
+        foreach (char caracter in extension)
+        {
+            bool esLetraAscii = (caracter >= 'a' && caracter <= 'z') || (caracter >= 'A' && caracter <= 'Z');
+            if (!esLetraAscii)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // La forma de pago debe ser una de FormasPago. Devuelve el valor sin espacios sobrantes.

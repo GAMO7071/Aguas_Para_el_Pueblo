@@ -3,6 +3,8 @@
 public class Presupuesto
 {
     public int CodigoPresupuesto { get; set; }
+    public int CodigoProyecto { get; set; }
+    public string NombreProyecto { get; set; } = string.Empty;
     public DateTime Fecha { get; set; }
     public string Tipo { get; set; } = string.Empty;
     public decimal MontoAprobado { get; set; }
