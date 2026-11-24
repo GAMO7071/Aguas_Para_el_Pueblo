@@ -155,7 +155,7 @@ public class CategoriaNegocio
     // Valida los datos y devuelve una copia limpia (sin espacios sobrantes, vacíos como null).
     private static Categoria ValidarYLimpiar(Categoria categoria)
     {
-        string nombre = Validador.TextoObligatorio(categoria.Nombre,
+        string nombre = Validador.NombrePersona(categoria.Nombre,
             "Ingrese el nombre de la categoría.", 100,
             "El nombre no puede tener más de 100 caracteres.");
 

@@ -81,6 +81,61 @@ public static class Validador
         return nombre;
     }
 
+    // RTN: obligatorio y exactamente 14 números (sin guiones, espacios ni letras).
+    public static string Rtn(string? valor)
+    {
+        string? rtn = Vacio(valor);
+
+        if (rtn == null)
+        {
+            throw new NegocioException("Ingrese el RTN del proveedor.");
+        }
+
+        bool soloNumeros = true;
+        foreach (char caracter in rtn)
+        {
+            if (caracter < '0' || caracter > '9')
+            {
+                soloNumeros = false;
+            }
+        }
+
+        if (!soloNumeros || rtn.Length != 14)
+        {
+            throw new NegocioException("El RTN debe tener exactamente 14 números.");
+        }
+
+        return rtn;
+    }
+
+    // Teléfono obligatorio: hasta 15 caracteres; solo números y los símbolos + - ( ) y espacio,
+    // con al menos un número.
+    public static string TelefonoObligatorio(string? valor, string mensajeVacio)
+    {
+        string telefono = TextoObligatorio(valor, mensajeVacio, 15,
+            "El teléfono no puede tener más de 15 caracteres.");
+
+        bool tieneNumero = false;
+        foreach (char caracter in telefono)
+        {
+            if (caracter >= '0' && caracter <= '9')
+            {
+                tieneNumero = true;
+            }
+            else if (caracter != '+' && caracter != '-' && caracter != '(' && caracter != ')' && caracter != ' ')
+            {
+                throw new NegocioException("El teléfono solo puede contener números.");
+            }
+        }
+
+        if (!tieneNumero)
+        {
+            throw new NegocioException("El teléfono solo puede contener números.");
+        }
+
+        return telefono;
+    }
+
     // Correo que no puede quedar vacío, de hasta 100 caracteres y con formato válido.
     public static string CorreoObligatorio(string? valor, string mensajeVacio)
     {

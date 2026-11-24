@@ -26,33 +26,28 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock x:Name="lblNombreCompania" Grid.Row="0" Grid.Column="0" Text="Nombre de la compañía:"
+                <TextBlock x:Name="lblMoneda" Grid.Row="0" Grid.Column="0" Text="Moneda:"
                            VerticalAlignment="Center" Margin="0,0,10,8"/>
-                <TextBox x:Name="txtNombreCompania" Grid.Row="0" Grid.Column="1" Height="34" Margin="0,0,0,8"/>
+                <ComboBox x:Name="cmbMoneda" Grid.Row="0" Grid.Column="1" Height="34" Margin="0,0,0,8"/>
 
-                <TextBlock x:Name="lblMoneda" Grid.Row="1" Grid.Column="0" Text="Moneda:"
+                <TextBlock x:Name="lblZonaHoraria" Grid.Row="1" Grid.Column="0" Text="Zona horaria:"
                            VerticalAlignment="Center" Margin="0,0,10,8"/>
-                <ComboBox x:Name="cmbMoneda" Grid.Row="1" Grid.Column="1" Height="34" Margin="0,0,0,8"/>
-
-                <TextBlock x:Name="lblZonaHoraria" Grid.Row="2" Grid.Column="0" Text="Zona horaria:"
-                           VerticalAlignment="Center" Margin="0,0,10,8"/>
-                <ComboBox x:Name="cmbZonaHoraria" Grid.Row="2" Grid.Column="1" Height="34" Margin="0,0,0,8"
+                <ComboBox x:Name="cmbZonaHoraria" Grid.Row="1" Grid.Column="1" Height="34" Margin="0,0,0,8"
                           DisplayMemberPath="DisplayName" SelectedValuePath="Id"/>
 
-                <TextBlock x:Name="lblFormatoFecha" Grid.Row="3" Grid.Column="0" Text="Formato de fecha:"
+                <TextBlock x:Name="lblFormatoFecha" Grid.Row="2" Grid.Column="0" Text="Formato de fecha:"
                            VerticalAlignment="Center" Margin="0,0,10,8"/>
-                <ComboBox x:Name="cmbFormatoFecha" Grid.Row="3" Grid.Column="1" Height="34" Margin="0,0,0,8"/>
+                <ComboBox x:Name="cmbFormatoFecha" Grid.Row="2" Grid.Column="1" Height="34" Margin="0,0,0,8"/>
 
-                <TextBlock x:Name="lblFormatoNumero" Grid.Row="4" Grid.Column="0" Text="Formato de número:"
+                <TextBlock x:Name="lblFormatoNumero" Grid.Row="3" Grid.Column="0" Text="Formato de número:"
                            VerticalAlignment="Center" Margin="0,0,10,8"/>
-                <ComboBox x:Name="cmbFormatoNumero" Grid.Row="4" Grid.Column="1" Height="34" Margin="0,0,0,8"/>
+                <ComboBox x:Name="cmbFormatoNumero" Grid.Row="3" Grid.Column="1" Height="34" Margin="0,0,0,8"/>
 
-                <CheckBox x:Name="chkVerificacion" Grid.Row="5" Grid.Column="1"
+                <CheckBox x:Name="chkVerificacion" Grid.Row="4" Grid.Column="1"
                           Content="Verificación en dos pasos" Margin="0,4,0,2"/>
-                <TextBlock x:Name="lblNotaVerificacion" Grid.Row="6" Grid.Column="1" TextWrapping="Wrap"
+                <TextBlock x:Name="lblNotaVerificacion" Grid.Row="5" Grid.Column="1" TextWrapping="Wrap"
                            Foreground="{StaticResource ColorTextoSuave}" Margin="0,0,0,10"
                            Text="Se guarda como preferencia; todavía no se aplica al inicio de sesión."/>
             </Grid>
