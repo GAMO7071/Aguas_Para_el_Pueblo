@@ -153,16 +153,14 @@ public class ProveedorNegocio
     // Valida los datos y devuelve una copia limpia (sin espacios sobrantes, vacíos como null).
     private static Proveedor ValidarYLimpiar(Proveedor proveedor)
     {
-        string nombre = Validador.TextoObligatorio(proveedor.Nombre,
+        string nombre = Validador.NombrePersona(proveedor.Nombre,
             "Ingrese el nombre del proveedor.", 100,
             "El nombre no puede tener más de 100 caracteres.");
 
-        string rtn = Validador.TextoObligatorio(proveedor.RTN,
-            "Ingrese el RTN del proveedor.", 20,
-            "El RTN no puede tener más de 20 caracteres.");
+        string rtn = Validador.Rtn(proveedor.RTN);
 
-        string? telefono = Validador.TextoOpcional(proveedor.Telefono, 15,
-            "El teléfono no puede tener más de 15 caracteres.");
+        string telefono = Validador.TelefonoObligatorio(proveedor.Telefono,
+            "Ingrese el teléfono del proveedor.");
 
         string? email = Validador.CorreoOpcional(proveedor.Email);
 

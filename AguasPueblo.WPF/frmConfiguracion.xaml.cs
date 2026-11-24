@@ -42,7 +42,6 @@ public partial class frmConfiguracion : UserControl
         {
             Configuracion configuracion = _configuracionNegocio.Obtener();
 
-            txtNombreCompania.Text = configuracion.NombreCompania;
             cmbMoneda.SelectedItem = configuracion.Moneda;
             cmbZonaHoraria.SelectedValue = configuracion.ZonaHoraria;
             cmbFormatoFecha.SelectedItem = configuracion.FormatoFecha;
@@ -72,7 +71,6 @@ public partial class frmConfiguracion : UserControl
         lblMensaje.Text = "";
 
         Configuracion configuracion = new Configuracion();
-        configuracion.NombreCompania = txtNombreCompania.Text;
         configuracion.VerificacionDosPasos = chkVerificacion.IsChecked == true;
 
         // Lo que no se elija queda vacío y Negocio avisa que falta.

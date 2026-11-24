@@ -203,7 +203,7 @@ public class ProyectoNegocio
     // Valida los datos y devuelve una copia limpia (sin espacios sobrantes).
     private Proyecto ValidarYLimpiar(Proyecto proyecto)
     {
-        string nombre = Validador.TextoObligatorio(proyecto.Nombre,
+        string nombre = Validador.NombrePersona(proyecto.Nombre,
             "Ingrese el nombre del proyecto.", 100,
             "El nombre no puede tener más de 100 caracteres.");
 

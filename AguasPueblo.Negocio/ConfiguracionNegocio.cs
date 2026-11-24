@@ -39,6 +39,14 @@ public class ConfiguracionNegocio
         int filas;
         try
         {
+            // El nombre de la compañía ya no se edita en pantalla: se conserva el que está guardado.
+            Configuracion? actual = _configuracionDatos.Obtener();
+            if (actual == null)
+            {
+                throw new NegocioException("No se encontró la configuración del sistema. Avise a quien administra la base de datos.");
+            }
+            limpia.NombreCompania = actual.NombreCompania;
+
             filas = _configuracionDatos.Actualizar(limpia);
         }
         catch (DatosException ex)
@@ -50,9 +58,6 @@ public class ConfiguracionNegocio
         {
             throw new NegocioException("No se encontró la configuración del sistema. Avise a quien administra la base de datos.");
         }
-
-        // Los montos y las fechas de todo el sistema usan lo que se acaba de guardar.
-        Formato.Recargar();
     }
 
     // Solo Gerente y Administrador gestionan la configuración.
@@ -64,10 +69,6 @@ public class ConfiguracionNegocio
     // Valida todos los campos y devuelve una copia limpia.
     private static Configuracion ValidarYLimpiar(Configuracion configuracion)
     {
-        string nombre = Validador.TextoObligatorio(configuracion.NombreCompania,
-            "Ingrese el nombre de la compañía.", 100,
-            "El nombre no puede tener más de 100 caracteres.");
-
         string moneda = "";
         if (configuracion.Moneda != null)
         {
@@ -130,7 +131,6 @@ public class ConfiguracionNegocio
         }
 
         Configuracion limpia = new Configuracion();
-        limpia.NombreCompania = nombre;
         limpia.Moneda = moneda;
         limpia.ZonaHoraria = zona;
         limpia.FormatoFecha = formatoFecha;

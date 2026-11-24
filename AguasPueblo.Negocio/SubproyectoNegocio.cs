@@ -248,7 +248,7 @@ public class SubproyectoNegocio
     // Valida nombre, descripción y fecha. Devuelve una copia limpia (sin espacios sobrantes).
     private static Subproyecto ValidarYLimpiar(Subproyecto subproyecto)
     {
-        string nombre = Validador.TextoObligatorio(subproyecto.Nombre,
+        string nombre = Validador.NombrePersona(subproyecto.Nombre,
             "Ingrese el nombre del subproyecto.", 100,
             "El nombre no puede tener más de 100 caracteres.");
 
