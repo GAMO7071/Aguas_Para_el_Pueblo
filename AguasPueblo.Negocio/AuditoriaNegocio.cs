@@ -28,7 +28,7 @@ public class AuditoriaNegocio
         public const string ModificarProveedor = "Modificacion de proveedor";
         public const string DesactivarProveedor = "Desactivacion de proveedor";
         public const string ReactivarProveedor = "Reactivacion de proveedor";
-        
+
         // Proyectos (eliminar un proyecto = desactivarlo)
         public const string CrearProyecto = "Creacion de proyecto";
         public const string ModificarProyecto = "Modificacion de proyecto";
@@ -67,6 +67,8 @@ public class AuditoriaNegocio
         // Reportes
         public const string GenerarReporte = "Generacion de reporte";
 
+        // Configuracion
+        public const string GenerarRespaldo = "Generacion de respaldo";
     }
 
     public static class Modulos
@@ -81,6 +83,7 @@ public class AuditoriaNegocio
         public const string Ingresos = "Ingresos";
         public const string Egresos = "Egresos";
         public const string Reportes = "Reportes";
+        public const string Configuracion = "Configuracion";
     }
 
     private readonly AuditoriaDatos _auditoriaDatos = new AuditoriaDatos();
