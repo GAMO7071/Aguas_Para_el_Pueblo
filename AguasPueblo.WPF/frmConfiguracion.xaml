@@ -7,6 +7,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <TextBlock x:Name="lblTitulo" Grid.Row="0" Text="Configuración del sistema"
@@ -61,5 +62,19 @@
             <TextBlock x:Name="lblMensaje" VerticalAlignment="Center" TextWrapping="Wrap"
                        FontWeight="SemiBold" MinHeight="24"/>
         </StackPanel>
+
+        <GroupBox x:Name="grpRespaldo" Grid.Row="3" Header="Respaldo de la base de datos"
+                  MaxWidth="760" HorizontalAlignment="Left" Margin="0,20,0,0">
+            <StackPanel>
+                <TextBlock x:Name="lblNotaRespaldo" TextWrapping="Wrap"
+                           Foreground="{StaticResource ColorTextoSuave}" Margin="0,0,0,10"
+                           Text="Crea una copia completa de la base de datos en la carpeta C:\Respaldos\AguasPueblo del equipo donde está SQL Server. Para restaurar un respaldo avise a quien administra la base de datos."/>
+                <Button x:Name="btnRespaldo" Content="Generar respaldo" Height="34" Padding="20,0"
+                        HorizontalAlignment="Left" Margin="0,0,0,8"
+                        Style="{StaticResource EstiloBotonPrimario}" Click="btnRespaldo_Click"/>
+                <TextBlock x:Name="lblMensajeRespaldo" TextWrapping="Wrap"
+                           FontWeight="SemiBold" MinHeight="24"/>
+            </StackPanel>
+        </GroupBox>
     </Grid>
 </UserControl>

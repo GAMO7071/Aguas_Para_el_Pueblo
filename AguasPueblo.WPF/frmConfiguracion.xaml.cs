@@ -1,5 +1,6 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using AguasPueblo.Entidades;
 using AguasPueblo.Negocio;
 
@@ -8,6 +9,7 @@ namespace AguasPueblo.WPF;
 public partial class frmConfiguracion : UserControl
 {
     private readonly ConfiguracionNegocio _configuracionNegocio = new ConfiguracionNegocio();
+    private readonly RespaldoNegocio _respaldoNegocio = new RespaldoNegocio();
 
     public frmConfiguracion()
     {
@@ -118,6 +120,29 @@ public partial class frmConfiguracion : UserControl
         catch (NegocioException ex)
         {
             MostrarMensaje(ex.Message, true);
+        }
+    }
+
+    // Genera el respaldo de la base de datos y muestra dónde quedó guardado.
+    private void btnRespaldo_Click(object sender, RoutedEventArgs e)
+    {
+        lblMensajeRespaldo.Text = "";
+        btnRespaldo.IsEnabled = false;
+        Mouse.OverrideCursor = Cursors.Wait;
+
+        try
+        {
+            string archivo = _respaldoNegocio.Generar();
+            Estilos.MostrarMensaje(lblMensajeRespaldo, "Respaldo generado correctamente en: " + archivo, false);
+        }
+        catch (NegocioException ex)
+        {
+            Estilos.MostrarMensaje(lblMensajeRespaldo, ex.Message, true);
+        }
+        finally
+        {
+            Mouse.OverrideCursor = null;
+            btnRespaldo.IsEnabled = true;
         }
     }
 }
