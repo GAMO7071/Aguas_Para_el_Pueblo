@@ -124,6 +124,78 @@ public class UsuarioDatos
         }
     }
 
+    // Llama a Usuarios_ObtenerSecreto. Devuelve la clave del autenticador del usuario,
+    // o null si todavía no la ha configurado (o si el usuario no existe).
+    public string? ObtenerSecretoDosPasos(int codigoUsuario)
+    {
+        try
+        {
+            using (SqlConnection conexion = Conexion.Crear())
+            {
+                using (SqlCommand comando = new SqlCommand("Usuarios_ObtenerSecreto", conexion))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@CodigoUsuario", SqlDbType.Int).Value = codigoUsuario;
+
+                    conexion.Open();
+                    using (SqlDataReader lector = comando.ExecuteReader())
+                    {
+                        if (!lector.Read())
+                        {
+                            return null;
+                        }
+
+                        if (lector.IsDBNull(0))
+                        {
+                            return null;
+                        }
+
+                        return lector.GetString(0);
+                    }
+                }
+            }
+        }
+        catch (SqlException ex)
+        {
+            throw ManejadorErrores.Convertir(ex);
+        }
+    }
+
+    // Llama a Usuarios_GuardarSecreto. Con secreto = null se restablece la verificación.
+    // Devuelve las filas cambiadas (0 = el código no existe).
+    public int GuardarSecretoDosPasos(int codigoUsuario, string? secreto)
+    {
+        try
+        {
+            using (SqlConnection conexion = Conexion.Crear())
+            {
+                using (SqlCommand comando = new SqlCommand("Usuarios_GuardarSecreto", conexion))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+                    comando.Parameters.Add("@CodigoUsuario", SqlDbType.Int).Value = codigoUsuario;
+
+                    SqlParameter parametro = comando.Parameters.Add("@Secreto", SqlDbType.VarChar, 64);
+                    if (secreto == null)
+                    {
+                        parametro.Value = DBNull.Value;
+                    }
+                    else
+                    {
+                        parametro.Value = secreto;
+                    }
+
+                    conexion.Open();
+                    int filas = comando.ExecuteNonQuery();
+                    return filas;
+                }
+            }
+        }
+        catch (SqlException ex)
+        {
+            throw ManejadorErrores.Convertir(ex);
+        }
+    }
+
     // Llama a Usuarios_Listar. Los tres filtros son opcionales (null = sin filtro).
     // La lista nunca trae la contraseña.
     public List<Usuario> Listar(string? texto, string? perfil, string? estado)
