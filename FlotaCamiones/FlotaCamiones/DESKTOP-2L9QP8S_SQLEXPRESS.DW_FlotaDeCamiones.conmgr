@@ -1,0 +1,10 @@
+﻿<?xml version="1.0"?>
+<DTS:ConnectionManager xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:ObjectName="DESKTOP-2L9QP8S_SQLEXPRESS.DW_FlotaDeCamiones"
+  DTS:DTSID="{C95E5D1D-77B4-4935-8602-3FB4C32F85E0}"
+  DTS:CreationName="ADO.NET:System.Data.SqlClient.SqlConnection, System.Data, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+  <DTS:ObjectData>
+    <DTS:ConnectionManager
+      DTS:ConnectionString="Data Source=DESKTOP-2L9QP8S\SQLEXPRESS;Initial Catalog=DW_FlotaDeCamiones;Integrated Security=True;TrustServerCertificate=True;Application Name=SSIS-{C95E5D1D-77B4-4935-8602-3FB4C32F85E0}DESKTOP-2L9QP8S_SQLEXPRESS.DW_FlotaDeCamiones;" />
+  </DTS:ObjectData>
+</DTS:ConnectionManager>

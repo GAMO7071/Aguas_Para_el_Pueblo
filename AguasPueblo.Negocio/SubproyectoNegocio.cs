@@ -9,12 +9,15 @@ public class SubproyectoNegocio
     private readonly ProyectoDatos _proyectoDatos = new ProyectoDatos();
     private readonly AuditoriaNegocio _auditoria = new AuditoriaNegocio();
 
+    private readonly ProveedorDatos _proveedorDatos = new ProveedorDatos();
+    private readonly SubproyectoProveedorNegocio _subproyectoProveedorNegocio = new SubproyectoProveedorNegocio();
     private readonly PresupuestoDatos _presupuestoDatos = new PresupuestoDatos();
     private readonly EgresoDatos _egresoDatos = new EgresoDatos();
 
     // CU-18: agrega un subproyecto a un proyecto activo que ya tenga presupuesto activo.
-    // Se crea con su monto, que sale del presupuesto del proyecto. Devuelve el código nuevo.
-    public int Insertar(Subproyecto subproyecto, string textoMonto)
+    // Se crea con su monto, que sale del presupuesto del proyecto, y con su proveedor (el que dio
+    // la cotización). La fecha no puede ser anterior a la del proyecto. Devuelve el código nuevo.
+    public int Insertar(Subproyecto subproyecto, string textoMonto, int codigoProveedor)
     {
         Usuario usuario = ValidarPermiso();
         Subproyecto limpio = ValidarYLimpiar(subproyecto);
@@ -23,12 +26,16 @@ public class SubproyectoNegocio
         {
             throw new NegocioException("Seleccione el proyecto del subproyecto.");
         }
-        ValidarProyecto(subproyecto.CodigoProyecto);
+        Proyecto proyecto = ValidarProyecto(subproyecto.CodigoProyecto);
+        ValidarFechaContraProyecto(limpio.Fecha, proyecto);
         limpio.CodigoProyecto = subproyecto.CodigoProyecto;
 
         Presupuesto presupuesto = ValidarPresupuestoDelProyecto(subproyecto.CodigoProyecto);
         decimal monto = Validador.Monto(textoMonto, false);
         ValidarMontoDisponible(presupuesto, monto, 0);
+
+        // El proveedor se revisa antes de guardar para no dejar un subproyecto sin proveedor.
+        ValidarProveedorInicial(codigoProveedor);
 
         int codigo;
         try
@@ -39,6 +46,8 @@ public class SubproyectoNegocio
         {
             throw Traducir(ex);
         }
+
+        _subproyectoProveedorNegocio.Agregar(codigo, codigoProveedor);
 
         _auditoria.Registrar(usuario.CodigoUsuario,
             AuditoriaNegocio.Acciones.CrearSubproyecto,
@@ -63,6 +72,9 @@ public class SubproyectoNegocio
         limpio.CodigoSubproyecto = subproyecto.CodigoSubproyecto;
 
         Subproyecto existente = BuscarExistente(subproyecto.CodigoSubproyecto);
+
+        Proyecto proyectoDelSubproyecto = BuscarProyecto(existente.CodigoProyecto);
+        ValidarFechaContraProyecto(limpio.Fecha, proyectoDelSubproyecto);
 
         // El monto solo se cambia en subproyectos Activos. Se valida antes de guardar nada.
         bool cambiaMonto = false;
@@ -251,6 +263,7 @@ public class SubproyectoNegocio
         string nombre = Validador.NombrePersona(subproyecto.Nombre,
             "Ingrese el nombre del subproyecto.", 100,
             "El nombre no puede tener más de 100 caracteres.");
+        Validador.LargoMinimo(nombre, 4, "El nombre del subproyecto debe tener al menos 4 caracteres.");
 
         string? descripcion = Validador.TextoOpcional(subproyecto.Descripcion, 255,
             "La descripción no puede tener más de 255 caracteres.");
@@ -267,8 +280,8 @@ public class SubproyectoNegocio
         return limpio;
     }
 
-    // El proyecto debe existir y estar activo.
-    private void ValidarProyecto(int codigoProyecto)
+    // Busca el proyecto; si no existe, avisa. Devuelve el proyecto.
+    private Proyecto BuscarProyecto(int codigoProyecto)
     {
         Proyecto? proyecto;
         try
@@ -284,9 +297,58 @@ public class SubproyectoNegocio
         {
             throw new NegocioException("El proyecto seleccionado no existe.");
         }
+
+        return proyecto;
+    }
+
+    // El proyecto debe existir y estar activo. Devuelve el proyecto.
+    private Proyecto ValidarProyecto(int codigoProyecto)
+    {
+        Proyecto proyecto = BuscarProyecto(codigoProyecto);
+
         if (proyecto.Estado != Estados.Activo)
         {
             throw new NegocioException("El proyecto seleccionado no está activo.");
+        }
+
+        return proyecto;
+    }
+
+    // Un subproyecto no puede empezar antes que su proyecto.
+    private static void ValidarFechaContraProyecto(DateTime fecha, Proyecto proyecto)
+    {
+        if (fecha.Date < proyecto.Fecha.Date)
+        {
+            throw new NegocioException("La fecha del subproyecto no puede ser anterior a la del proyecto ("
+                + proyecto.Fecha.ToString("dd/MM/yyyy") + ").");
+        }
+    }
+
+    // Al crear un subproyecto se elige su proveedor: debe existir y estar activo.
+    private void ValidarProveedorInicial(int codigoProveedor)
+    {
+        if (codigoProveedor <= 0)
+        {
+            throw new NegocioException("Seleccione el proveedor del subproyecto.");
+        }
+
+        Proveedor? proveedor;
+        try
+        {
+            proveedor = _proveedorDatos.ObtenerPorCodigo(codigoProveedor);
+        }
+        catch (DatosException ex)
+        {
+            throw NegocioException.Desde(ex);
+        }
+
+        if (proveedor == null)
+        {
+            throw new NegocioException("El proveedor seleccionado no existe.");
+        }
+        if (proveedor.Estado != Estados.Activo)
+        {
+            throw new NegocioException("El proveedor seleccionado está inactivo.");
         }
     }
 

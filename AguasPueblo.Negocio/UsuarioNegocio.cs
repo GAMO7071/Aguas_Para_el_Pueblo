@@ -285,17 +285,10 @@ public class UsuarioNegocio
         return limpio;
     }
 
-    // Valida la longitud de la contraseña y devuelve su hash BCrypt.
+    // Valida la contraseña (largo y que no sea solo espacios) y devuelve su hash BCrypt.
     private static string ValidarYHashear(string contrasena)
     {
-        if (contrasena.Length < 8)
-        {
-            throw new NegocioException("La contraseña debe tener al menos 8 caracteres.");
-        }
-        if (contrasena.Length > 72)
-        {
-            throw new NegocioException("La contraseña no puede tener más de 72 caracteres.");
-        }
+        Validador.Contrasena(contrasena);
 
         string hash = BCrypt.Net.BCrypt.HashPassword(contrasena);
         return hash;

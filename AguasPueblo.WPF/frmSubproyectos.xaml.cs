@@ -138,9 +138,15 @@ public partial class frmSubproyectos : UserControl
         txtMontoAsignado.Text = "";
         txtMontoAsignado.IsEnabled = true;
 
+        // Un subproyecto nuevo se crea con su proveedor: solo se puede elegir en el combo.
+        // Agregar y quitar más proveedores se activa al seleccionar un subproyecto.
         cmbProveedor.SelectedIndex = -1;
         dgvProveedores.ItemsSource = null;
-        grpProveedores.IsEnabled = false;   // se activa al seleccionar un subproyecto
+        grpProveedores.IsEnabled = true;
+        lblProveedor.Text = "Proveedor del subproyecto:";
+        btnAgregarProveedor.IsEnabled = false;
+        btnQuitarProveedor.IsEnabled = false;
+        dgvProveedores.IsEnabled = false;
 
         dgvSubproyectos.UnselectAll();
     }
@@ -208,6 +214,10 @@ public partial class frmSubproyectos : UserControl
         // Proveedores asignados al subproyecto
         cmbProveedor.SelectedIndex = -1;
         grpProveedores.IsEnabled = true;
+        lblProveedor.Text = "Proveedor:";
+        btnAgregarProveedor.IsEnabled = true;
+        btnQuitarProveedor.IsEnabled = true;
+        dgvProveedores.IsEnabled = true;
         CargarProveedoresDelSubproyecto();
 
         lblMensaje.Text = "";
@@ -233,7 +243,14 @@ public partial class frmSubproyectos : UserControl
         {
             if (_codigoSeleccionado == 0)
             {
-                _subproyectoNegocio.Insertar(subproyecto, txtMontoAsignado.Text);
+                // Un subproyecto nuevo se crea con el proveedor elegido (0 = no eligió ninguno).
+                int codigoProveedor = 0;
+                if (cmbProveedor.SelectedValue != null)
+                {
+                    codigoProveedor = Convert.ToInt32(cmbProveedor.SelectedValue);
+                }
+
+                _subproyectoNegocio.Insertar(subproyecto, txtMontoAsignado.Text, codigoProveedor);
             }
             else
             {
