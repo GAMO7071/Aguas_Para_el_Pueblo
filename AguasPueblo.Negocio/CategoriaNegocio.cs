@@ -158,6 +158,7 @@ public class CategoriaNegocio
         string nombre = Validador.NombrePersona(categoria.Nombre,
             "Ingrese el nombre de la categoría.", 100,
             "El nombre no puede tener más de 100 caracteres.");
+        Validador.LargoMinimo(nombre, 4, "El nombre de la categoría debe tener al menos 4 caracteres.");
 
         string tipo = "";
         if (categoria.Tipo != null)

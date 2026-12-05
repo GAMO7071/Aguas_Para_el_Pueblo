@@ -25,15 +25,12 @@ public static class Validador
     }
 
     // Texto que no puede quedar vacío ni pasar del largo máximo.
+    // Usa Vacio para limpiar el texto, así la limpieza vive en un solo método.
     public static string TextoObligatorio(string? valor, string mensajeVacio, int maximo, string mensajeLargo)
     {
-        string limpio = "";
-        if (valor != null)
-        {
-            limpio = valor.Trim();
-        }
+        string? limpio = Vacio(valor);
 
-        if (limpio == "")
+        if (limpio == null)
         {
             throw new NegocioException(mensajeVacio);
         }
@@ -42,6 +39,7 @@ public static class Validador
             throw new NegocioException(mensajeLargo);
         }
 
+        ValidarCadena(limpio);
         return limpio;
     }
 
@@ -54,8 +52,51 @@ public static class Validador
         {
             throw new NegocioException(mensajeLargo);
         }
+        if (limpio != null)
+        {
+            ValidarCadena(limpio);
+        }
 
         return limpio;
+    }
+
+    // Reglas para cualquier texto escrito por el usuario (ya sin espacios al inicio ni al final):
+    // un solo espacio entre palabras y no más de dos letras iguales seguidas.
+    private static void ValidarCadena(string texto)
+    {
+        int repetidas = 1;
+        char anterior = ' ';
+        bool primero = true;
+
+        foreach (char caracter in texto)
+        {
+            if (!primero)
+            {
+                if (caracter == ' ' && anterior == ' ')
+                {
+                    throw new NegocioException("Use un solo espacio entre las palabras.");
+                }
+
+                bool mismaLetra = char.IsLetter(caracter) && char.IsLetter(anterior)
+                    && char.ToLower(caracter) == char.ToLower(anterior);
+                if (mismaLetra)
+                {
+                    repetidas = repetidas + 1;
+                }
+                else
+                {
+                    repetidas = 1;
+                }
+
+                if (repetidas > 2)
+                {
+                    throw new NegocioException("No puede repetir la misma letra más de dos veces seguidas.");
+                }
+            }
+
+            anterior = caracter;
+            primero = false;
+        }
     }
 
     // Nombre de una persona: obligatorio, con largo máximo y que no sea solo números o símbolos
@@ -77,8 +118,21 @@ public static class Validador
         {
             throw new NegocioException("El nombre no puede ser un número; debe contener letras.");
         }
+        if (nombre.Length < 2)
+        {
+            throw new NegocioException("El nombre debe tener al menos 2 letras.");
+        }
 
         return nombre;
+    }
+
+    // Revisa que un texto ya limpio tenga al menos el largo mínimo indicado.
+    public static void LargoMinimo(string texto, int minimo, string mensaje)
+    {
+        if (texto.Length < minimo)
+        {
+            throw new NegocioException(mensaje);
+        }
     }
 
     // RTN: obligatorio y exactamente 14 números (sin guiones, espacios ni letras).
@@ -105,35 +159,71 @@ public static class Validador
             throw new NegocioException("El RTN debe tener exactamente 14 números.");
         }
 
+        // Un RTN con todos los números iguales (por ejemplo 11111111111111) no es válido.
+        bool todosIguales = true;
+        foreach (char caracter in rtn)
+        {
+            if (caracter != rtn[0])
+            {
+                todosIguales = false;
+            }
+        }
+        if (todosIguales)
+        {
+            throw new NegocioException("El RTN no puede tener todos los números iguales.");
+        }
+
         return rtn;
     }
 
-    // Teléfono obligatorio: hasta 15 caracteres; solo números y los símbolos + - ( ) y espacio,
-    // con al menos un número.
+    // Teléfono obligatorio: exactamente 8 números, solo números, y el primero debe ser
+    // 2, 3, 8 o 9 (números de Honduras).
     public static string TelefonoObligatorio(string? valor, string mensajeVacio)
     {
-        string telefono = TextoObligatorio(valor, mensajeVacio, 15,
-            "El teléfono no puede tener más de 15 caracteres.");
+        string? telefono = Vacio(valor);
 
-        bool tieneNumero = false;
+        if (telefono == null)
+        {
+            throw new NegocioException(mensajeVacio);
+        }
+
         foreach (char caracter in telefono)
         {
-            if (caracter >= '0' && caracter <= '9')
-            {
-                tieneNumero = true;
-            }
-            else if (caracter != '+' && caracter != '-' && caracter != '(' && caracter != ')' && caracter != ' ')
+            if (caracter < '0' || caracter > '9')
             {
                 throw new NegocioException("El teléfono solo puede contener números.");
             }
         }
 
-        if (!tieneNumero)
+        if (telefono.Length != 8)
         {
-            throw new NegocioException("El teléfono solo puede contener números.");
+            throw new NegocioException("El teléfono debe tener exactamente 8 números.");
+        }
+
+        char primero = telefono[0];
+        if (primero != '2' && primero != '3' && primero != '8' && primero != '9')
+        {
+            throw new NegocioException("El teléfono debe empezar con 2, 3, 8 o 9.");
         }
 
         return telefono;
+    }
+
+    // Contraseña: de 8 a 72 caracteres y que no esté formada solo por espacios.
+    public static void Contrasena(string contrasena)
+    {
+        if (contrasena.Trim().Length == 0)
+        {
+            throw new NegocioException("La contraseña no puede estar formada solo por espacios.");
+        }
+        if (contrasena.Length < 8)
+        {
+            throw new NegocioException("La contraseña debe tener al menos 8 caracteres.");
+        }
+        if (contrasena.Length > 72)
+        {
+            throw new NegocioException("La contraseña no puede tener más de 72 caracteres.");
+        }
     }
 
     // Correo que no puede quedar vacío, de hasta 100 caracteres y con formato válido.

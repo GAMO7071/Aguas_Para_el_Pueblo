@@ -1,0 +1,3019 @@
+﻿<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/1/2026 8:20:00 PM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="DESKTOP-2L9QP8S"
+  DTS:CreatorName="DESKTOP-2L9QP8S\HP"
+  DTS:DTSID="{9D20E149-E1E0-4938-8955-67D2D7C8CB64}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="17.0.1016.0"
+  DTS:LocaleID="18442"
+  DTS:ObjectName="Package"
+  DTS:PackageType="5"
+  DTS:VersionBuild="14"
+  DTS:VersionGUID="{238D5F5B-29DD-4264-A775-71E2E008F56E}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:Variables />
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\Crear DW"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Tarea Ejecutar SQL"
+      DTS:DTSID="{C82987DE-E255-414D-AEE4-F69AC35D8297}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Crear DW"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{C95E5D1D-77B4-4935-8602-3FB4C32F85E0}"
+          SQLTask:SqlStatementSource="CREATE TABLE DW_Camiones(codigoCamion INT NOT NULL PRIMARY KEY, descripcion NVARCHAR(50) NOT NULL, fechaMatricula DATE NOT NULL, nombreModelo NVARCHAR(50) NOT NULL); CREATE TABLE DW_camionesEmpleados(codigoCamionesEmpleados INT NOT NULL PRIMARY KEY, nombreEmpleado NVARCHAR(120) NOT NULL, placaCamion NVARCHAR(50) NOT NULL); CREATE TABLE DW_Clientes(codigoCliente INT NOT NULL PRIMARY KEY, nombreCliente NVARCHAR(100) NOT NULL, nombreRuta NVARCHAR(100) NOT NULL, cantidadVentas INT NOT NULL); CREATE TABLE DW_Empleados(codigoEmpleado INT NOT NULL PRIMARY KEY, nombreCompleto NVARCHAR(120) NOT NULL, edadActual DATE NOT NULL, ciudad NVARCHAR(50) NOT NULL, puesto NVARCHAR(50) NOT NULL); CREATE TABLE DW_Productos(codigoProducto INT NOT NULL PRIMARY KEY, nombreProducto NVARCHAR(50) NOT NULL, precio FLOAT NOT NULL, unidadesVendidas INT NOT NULL); CREATE TABLE DW_Tiempo(codigoTiempo INT NOT NULL PRIMARY KEY, anio INT NOT NULL, mes INT NOT NULL, dia INT NOT NULL); CREATE TABLE Hechos(codigo INT NOT NULL PRIMARY KEY, codigoEmpleado INT NOT NULL REFERENCES DW_Empleados(codigoEmpleado), codigoTiempo INT NOT NULL REFERENCES DW_Tiempo(codigoTiempo), codigoCamionesEmpleados INT NOT NULL REFERENCES DW_camionesEmpleados(codigoCamionesEmpleados), codigoProducto INT NOT NULL REFERENCES DW_Productos(codigoProducto), codigoCamion INT NOT NULL REFERENCES DW_Camiones(codigoCamion), codigoCliente INT NOT NULL REFERENCES DW_Clientes(codigoCliente));" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\DW_Camiones"
+      DTS:CreationName="Microsoft.Pipeline"
+      DTS:DelayValidation="True"
+      DTS:Description="Tarea Flujo de datos"
+      DTS:DTSID="{65A47FCD-F079-4066-A160-D26564CF740B}"
+      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="DW_Camiones"
+      DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <pipeline
+          version="1">
+          <components>
+            <component
+              refId="Package\DW_Camiones\Destino de ADO NET"
+              componentClassID="Microsoft.ManagedComponentHost"
+              contactInfo="Carga datos en una base de datos compatible con ADO.NET que use una vista o tabla de base de datos. Se cargan datos en una tabla nueva o existente. Por ejemplo, se usa un proveedor ADO.NET para ODBC para cargar datos en un destino ODBC.;Microsoft Corporation; Microsoft SQL Server; © Microsoft Corporation; Todos los derechos reservados; http://www.microsoft.com/sql/support;2"
+              description="Carga datos en una base de datos compatible con ADO.NET que use una vista o tabla de base de datos. Se cargan datos en una tabla nueva o existente. Por ejemplo, se usa un proveedor ADO.NET para ODBC para cargar datos en un destino ODBC."
+              name="Destino de ADO NET"
+              usesDispositions="true"
+              version="2">
+              <properties>
+                <property
+                  dataType="System.String"
+                  description="Nombre de la tabla de la base de datos de destino."
+                  expressionType="Notify"
+                  name="TableOrViewName"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">"dbo"."DW_Camiones"</property>
+                <property
+                  dataType="System.Int32"
+                  description="Especifique el número de filas por lote. El valor predeterminado es 0, que utiliza el mismo tamaño que el búfer interno de SSIS. "
+                  expressionType="Notify"
+                  name="BatchSize">0</property>
+                <property
+                  dataType="System.Int32"
+                  description="Número de segundos antes de que se agote el tiempo de espera de un comando. Un valor de 0 indica un tiempo de espera infinito. "
+                  expressionType="Notify"
+                  name="CommandTimeout">30</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Especifica si se debe usar la interfaz SqlBulkCopy para mejorar el rendimiento de las operaciones de inserción masiva. No todos los proveedores admiten esta interfaz."
+                  expressionType="Notify"
+                  name="UseBulkInsertWhenPossible">true</property>
+                <property
+                  dataType="System.String"
+                  name="UserComponentTypeName">Microsoft.ADONETDestination</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DW_Camiones\Destino de ADO NET.Connections[IDbConnection]"
+                  connectionManagerID="{C95E5D1D-77B4-4935-8602-3FB4C32F85E0}:external"
+                  connectionManagerRefId="Project.ConnectionManagers[DESKTOP-2L9QP8S_SQLEXPRESS.DW_FlotaDeCamiones]"
+                  description="Administrador de conexiones administrado"
+                  name="IDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\DW_Camiones\Destino de ADO NET.Inputs[Entrada de destino de ADO NET]"
+                  errorRowDisposition="FailComponent"
+                  hasSideEffects="true"
+                  name="Entrada de destino de ADO NET">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\DW_Camiones\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[codigoCamion]"
+                      cachedDataType="i4"
+                      cachedName="codigoCamion"
+                      externalMetadataColumnId="Package\DW_Camiones\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoCamion]"
+                      lineageId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoCamion]" />
+                    <inputColumn
+                      refId="Package\DW_Camiones\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[descripcion]"
+                      cachedDataType="wstr"
+                      cachedLength="50"
+                      cachedName="descripcion"
+                      externalMetadataColumnId="Package\DW_Camiones\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[descripcion]"
+                      lineageId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[descripcion]" />
+                    <inputColumn
+                      refId="Package\DW_Camiones\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[fechaMatricula]"
+                      cachedDataType="dbDate"
+                      cachedName="fechaMatricula"
+                      externalMetadataColumnId="Package\DW_Camiones\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[fechaMatricula]"
+                      lineageId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[fechaMatricula]" />
+                    <inputColumn
+                      refId="Package\DW_Camiones\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[nombreModelo]"
+                      cachedDataType="wstr"
+                      cachedLength="50"
+                      cachedName="nombreModelo"
+                      externalMetadataColumnId="Package\DW_Camiones\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[nombreModelo]"
+                      lineageId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[nombreModelo]" />
+                  </inputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DW_Camiones\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoCamion]"
+                      dataType="i4"
+                      name="codigoCamion" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Camiones\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[descripcion]"
+                      dataType="wstr"
+                      length="50"
+                      name="descripcion" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Camiones\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[fechaMatricula]"
+                      dataType="dbTimeStamp"
+                      name="fechaMatricula" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Camiones\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[nombreModelo]"
+                      dataType="wstr"
+                      length="50"
+                      name="nombreModelo" />
+                  </externalMetadataColumns>
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\DW_Camiones\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="Salida de error de destino de ADO NET"
+                  synchronousInputId="Package\DW_Camiones\Destino de ADO NET.Inputs[Entrada de destino de ADO NET]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DW_Camiones\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DW_Camiones\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DW_Camiones\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DW_Camiones\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\DW_Camiones\Origen de ADO NET"
+              componentClassID="Microsoft.ManagedComponentHost"
+              contactInfo="Consume datos de SQL Server, OLE DB, ODBC u Oracle mediante el correspondiente proveedor de datos de .NET Framework. Se usa una instrucción Transact-SQL para definir el conjunto de resultados. Por ejemplo, se extraen datos de SQL Server con el proveedor de datos de .NET Framework para SQL Server.;Microsoft Corporation; Microsoft SQL Server; © Microsoft Corporation; Todos los derechos reservados; http://www.microsoft.com/sql/support;4"
+              description="Consume datos de SQL Server, OLE DB, ODBC u Oracle mediante el correspondiente proveedor de datos de .NET Framework. Se usa una instrucción Transact-SQL para definir el conjunto de resultados. Por ejemplo, se extraen datos de SQL Server con el proveedor de datos de .NET Framework para SQL Server."
+              name="Origen de ADO NET"
+              usesDispositions="true"
+              version="4">
+              <properties>
+                <property
+                  dataType="System.String"
+                  description="Especifica la instrucción SQL utilizada por el componente para extraer datos."
+                  expressionType="Notify"
+                  name="SqlCommand"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT c.CodigoCamion   AS codigoCamion,
+       c.Descripcion    AS descripcion,
+       c.FechaMatricula AS fechaMatricula,
+       m.Descripcion    AS nombreModelo
+FROM Camiones c
+INNER JOIN Modelos m ON c.CodigoModelo = m.Codigo_Modelo</property>
+                <property
+                  dataType="System.Int32"
+                  description="Número de segundos antes de que se agote el tiempo de espera de un comando. Un valor de 0 indica un tiempo de espera infinito."
+                  name="CommandTimeout">30</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Indica si se debe permitir que columnas externas que no sean de cadenas se conviertan implícitamente en cadenas en las columnas de salida."
+                  name="AllowImplicitStringConversion">true</property>
+                <property
+                  dataType="System.String"
+                  description="Nombre de la tabla de la base de datos de origen."
+                  expressionType="Notify"
+                  name="TableOrViewName"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+                <property
+                  dataType="System.Int32"
+                  description="Especificar el modo de recuperar información de columnas externas"
+                  name="AccessMode"
+                  typeConverter="Microsoft.SqlServer.Dts.Pipeline.DataReaderSourceAdapter+EnumToStringConverter">2</property>
+                <property
+                  dataType="System.String"
+                  name="UserComponentTypeName">Microsoft.DataReaderSourceAdapter</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DW_Camiones\Origen de ADO NET.Connections[IDbConnection]"
+                  connectionManagerID="{EAFEA7B8-FD61-4542-9B76-1471EE954613}:external"
+                  connectionManagerRefId="Project.ConnectionManagers[DESKTOP-2L9QP8S_SQLEXPRESS.FlotaDeCamiones]"
+                  description="Administrador de conexiones administrado"
+                  name="IDbConnection" />
+              </connections>
+              <outputs>
+                <output
+                  refId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET]"
+                  name="Salida de origen de ADO NET">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoCamion]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoCamion]"
+                      lineageId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoCamion]"
+                      name="codigoCamion"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[descripcion]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[descripcion]"
+                      length="50"
+                      lineageId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[descripcion]"
+                      name="descripcion"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[fechaMatricula]"
+                      dataType="dbDate"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[fechaMatricula]"
+                      lineageId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[fechaMatricula]"
+                      name="fechaMatricula"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[nombreModelo]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[nombreModelo]"
+                      length="50"
+                      lineageId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[nombreModelo]"
+                      name="nombreModelo"
+                      truncationRowDisposition="FailComponent" />
+                  </outputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoCamion]"
+                      dataType="i4"
+                      name="codigoCamion" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[descripcion]"
+                      dataType="wstr"
+                      length="50"
+                      name="descripcion" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[fechaMatricula]"
+                      dataType="dbDate"
+                      name="fechaMatricula" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[nombreModelo]"
+                      dataType="wstr"
+                      length="50"
+                      name="nombreModelo" />
+                  </externalMetadataColumns>
+                </output>
+                <output
+                  refId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET]"
+                  isErrorOut="true"
+                  name="Salida de error de origen de ADO NET">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoCamion]"
+                      dataType="i4"
+                      lineageId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoCamion]"
+                      name="codigoCamion" />
+                    <outputColumn
+                      refId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[descripcion]"
+                      dataType="wstr"
+                      length="50"
+                      lineageId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[descripcion]"
+                      name="descripcion" />
+                    <outputColumn
+                      refId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[fechaMatricula]"
+                      dataType="dbDate"
+                      lineageId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[fechaMatricula]"
+                      name="fechaMatricula" />
+                    <outputColumn
+                      refId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[nombreModelo]"
+                      dataType="wstr"
+                      length="50"
+                      lineageId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[nombreModelo]"
+                      name="nombreModelo" />
+                    <outputColumn
+                      refId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+          </components>
+          <paths>
+            <path
+              refId="Package\DW_Camiones.Paths[Salida de origen de ADO NET]"
+              endId="Package\DW_Camiones\Destino de ADO NET.Inputs[Entrada de destino de ADO NET]"
+              name="Salida de origen de ADO NET"
+              startId="Package\DW_Camiones\Origen de ADO NET.Outputs[Salida de origen de ADO NET]" />
+          </paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\DW_camionesEmpleados"
+      DTS:CreationName="Microsoft.Pipeline"
+      DTS:DelayValidation="True"
+      DTS:Description="Tarea Flujo de datos"
+      DTS:DTSID="{8632E814-F7F5-417D-B618-3C8C74074E86}"
+      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="DW_camionesEmpleados"
+      DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <pipeline
+          version="1">
+          <components>
+            <component
+              refId="Package\DW_camionesEmpleados\Destino de ADO NET"
+              componentClassID="Microsoft.ManagedComponentHost"
+              contactInfo="Carga datos en una base de datos compatible con ADO.NET que use una vista o tabla de base de datos. Se cargan datos en una tabla nueva o existente. Por ejemplo, se usa un proveedor ADO.NET para ODBC para cargar datos en un destino ODBC.;Microsoft Corporation; Microsoft SQL Server; © Microsoft Corporation; Todos los derechos reservados; http://www.microsoft.com/sql/support;2"
+              description="Carga datos en una base de datos compatible con ADO.NET que use una vista o tabla de base de datos. Se cargan datos en una tabla nueva o existente. Por ejemplo, se usa un proveedor ADO.NET para ODBC para cargar datos en un destino ODBC."
+              name="Destino de ADO NET"
+              usesDispositions="true"
+              version="2">
+              <properties>
+                <property
+                  dataType="System.String"
+                  description="Nombre de la tabla de la base de datos de destino."
+                  expressionType="Notify"
+                  name="TableOrViewName"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">"dbo"."DW_camionesEmpleados"</property>
+                <property
+                  dataType="System.Int32"
+                  description="Especifique el número de filas por lote. El valor predeterminado es 0, que utiliza el mismo tamaño que el búfer interno de SSIS. "
+                  expressionType="Notify"
+                  name="BatchSize">0</property>
+                <property
+                  dataType="System.Int32"
+                  description="Número de segundos antes de que se agote el tiempo de espera de un comando. Un valor de 0 indica un tiempo de espera infinito. "
+                  expressionType="Notify"
+                  name="CommandTimeout">30</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Especifica si se debe usar la interfaz SqlBulkCopy para mejorar el rendimiento de las operaciones de inserción masiva. No todos los proveedores admiten esta interfaz."
+                  expressionType="Notify"
+                  name="UseBulkInsertWhenPossible">true</property>
+                <property
+                  dataType="System.String"
+                  name="UserComponentTypeName">Microsoft.ADONETDestination</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DW_camionesEmpleados\Destino de ADO NET.Connections[IDbConnection]"
+                  connectionManagerID="{C95E5D1D-77B4-4935-8602-3FB4C32F85E0}:external"
+                  connectionManagerRefId="Project.ConnectionManagers[DESKTOP-2L9QP8S_SQLEXPRESS.DW_FlotaDeCamiones]"
+                  description="Administrador de conexiones administrado"
+                  name="IDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\DW_camionesEmpleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET]"
+                  errorRowDisposition="FailComponent"
+                  hasSideEffects="true"
+                  name="Entrada de destino de ADO NET">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\DW_camionesEmpleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[codigoCamionesEmpleados]"
+                      cachedDataType="i4"
+                      cachedName="codigoCamionesEmpleados"
+                      externalMetadataColumnId="Package\DW_camionesEmpleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoCamionesEmpleados]"
+                      lineageId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoCamionesEmpleados]" />
+                    <inputColumn
+                      refId="Package\DW_camionesEmpleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[nombreEmpleado]"
+                      cachedDataType="wstr"
+                      cachedLength="120"
+                      cachedName="nombreEmpleado"
+                      externalMetadataColumnId="Package\DW_camionesEmpleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[nombreEmpleado]"
+                      lineageId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[nombreEmpleado]" />
+                    <inputColumn
+                      refId="Package\DW_camionesEmpleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[placaCamion]"
+                      cachedDataType="wstr"
+                      cachedLength="50"
+                      cachedName="placaCamion"
+                      externalMetadataColumnId="Package\DW_camionesEmpleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[placaCamion]"
+                      lineageId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[placaCamion]" />
+                  </inputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DW_camionesEmpleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoCamionesEmpleados]"
+                      dataType="i4"
+                      name="codigoCamionesEmpleados" />
+                    <externalMetadataColumn
+                      refId="Package\DW_camionesEmpleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[nombreEmpleado]"
+                      dataType="wstr"
+                      length="120"
+                      name="nombreEmpleado" />
+                    <externalMetadataColumn
+                      refId="Package\DW_camionesEmpleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[placaCamion]"
+                      dataType="wstr"
+                      length="50"
+                      name="placaCamion" />
+                  </externalMetadataColumns>
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\DW_camionesEmpleados\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="Salida de error de destino de ADO NET"
+                  synchronousInputId="Package\DW_camionesEmpleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DW_camionesEmpleados\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DW_camionesEmpleados\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DW_camionesEmpleados\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DW_camionesEmpleados\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\DW_camionesEmpleados\Origen de ADO NET"
+              componentClassID="Microsoft.ManagedComponentHost"
+              contactInfo="Consume datos de SQL Server, OLE DB, ODBC u Oracle mediante el correspondiente proveedor de datos de .NET Framework. Se usa una instrucción Transact-SQL para definir el conjunto de resultados. Por ejemplo, se extraen datos de SQL Server con el proveedor de datos de .NET Framework para SQL Server.;Microsoft Corporation; Microsoft SQL Server; © Microsoft Corporation; Todos los derechos reservados; http://www.microsoft.com/sql/support;4"
+              description="Consume datos de SQL Server, OLE DB, ODBC u Oracle mediante el correspondiente proveedor de datos de .NET Framework. Se usa una instrucción Transact-SQL para definir el conjunto de resultados. Por ejemplo, se extraen datos de SQL Server con el proveedor de datos de .NET Framework para SQL Server."
+              name="Origen de ADO NET"
+              usesDispositions="true"
+              version="4">
+              <properties>
+                <property
+                  dataType="System.String"
+                  description="Especifica la instrucción SQL utilizada por el componente para extraer datos."
+                  expressionType="Notify"
+                  name="SqlCommand"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT ce.Codigo AS codigoCamionesEmpleados,
+       CAST(e.Nombres + ' ' + e.Apellidos AS NVARCHAR(120)) AS nombreEmpleado,
+       c.PlacadelCamion AS placaCamion
+FROM [Camiones-Empleados] ce
+INNER JOIN Empleados e ON ce.CodigoEmpleado = e.CodigoEmpleado
+INNER JOIN Camiones  c ON ce.CodigoCamion   = c.CodigoCamion</property>
+                <property
+                  dataType="System.Int32"
+                  description="Número de segundos antes de que se agote el tiempo de espera de un comando. Un valor de 0 indica un tiempo de espera infinito."
+                  name="CommandTimeout">30</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Indica si se debe permitir que columnas externas que no sean de cadenas se conviertan implícitamente en cadenas en las columnas de salida."
+                  name="AllowImplicitStringConversion">true</property>
+                <property
+                  dataType="System.String"
+                  description="Nombre de la tabla de la base de datos de origen."
+                  expressionType="Notify"
+                  name="TableOrViewName"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+                <property
+                  dataType="System.Int32"
+                  description="Especificar el modo de recuperar información de columnas externas"
+                  name="AccessMode"
+                  typeConverter="Microsoft.SqlServer.Dts.Pipeline.DataReaderSourceAdapter+EnumToStringConverter">2</property>
+                <property
+                  dataType="System.String"
+                  name="UserComponentTypeName">Microsoft.DataReaderSourceAdapter</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DW_camionesEmpleados\Origen de ADO NET.Connections[IDbConnection]"
+                  connectionManagerID="{EAFEA7B8-FD61-4542-9B76-1471EE954613}:external"
+                  connectionManagerRefId="Project.ConnectionManagers[DESKTOP-2L9QP8S_SQLEXPRESS.FlotaDeCamiones]"
+                  description="Administrador de conexiones administrado"
+                  name="IDbConnection" />
+              </connections>
+              <outputs>
+                <output
+                  refId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET]"
+                  name="Salida de origen de ADO NET">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoCamionesEmpleados]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoCamionesEmpleados]"
+                      lineageId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoCamionesEmpleados]"
+                      name="codigoCamionesEmpleados"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[nombreEmpleado]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[nombreEmpleado]"
+                      length="120"
+                      lineageId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[nombreEmpleado]"
+                      name="nombreEmpleado"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[placaCamion]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[placaCamion]"
+                      length="50"
+                      lineageId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[placaCamion]"
+                      name="placaCamion"
+                      truncationRowDisposition="FailComponent" />
+                  </outputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoCamionesEmpleados]"
+                      dataType="i4"
+                      name="codigoCamionesEmpleados" />
+                    <externalMetadataColumn
+                      refId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[nombreEmpleado]"
+                      dataType="wstr"
+                      length="120"
+                      name="nombreEmpleado" />
+                    <externalMetadataColumn
+                      refId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[placaCamion]"
+                      dataType="wstr"
+                      length="50"
+                      name="placaCamion" />
+                  </externalMetadataColumns>
+                </output>
+                <output
+                  refId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET]"
+                  isErrorOut="true"
+                  name="Salida de error de origen de ADO NET">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoCamionesEmpleados]"
+                      dataType="i4"
+                      lineageId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoCamionesEmpleados]"
+                      name="codigoCamionesEmpleados" />
+                    <outputColumn
+                      refId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[nombreEmpleado]"
+                      dataType="wstr"
+                      length="120"
+                      lineageId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[nombreEmpleado]"
+                      name="nombreEmpleado" />
+                    <outputColumn
+                      refId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[placaCamion]"
+                      dataType="wstr"
+                      length="50"
+                      lineageId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[placaCamion]"
+                      name="placaCamion" />
+                    <outputColumn
+                      refId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+          </components>
+          <paths>
+            <path
+              refId="Package\DW_camionesEmpleados.Paths[Salida de origen de ADO NET]"
+              endId="Package\DW_camionesEmpleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET]"
+              name="Salida de origen de ADO NET"
+              startId="Package\DW_camionesEmpleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET]" />
+          </paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\DW_Clientes"
+      DTS:CreationName="Microsoft.Pipeline"
+      DTS:DelayValidation="True"
+      DTS:Description="Tarea Flujo de datos"
+      DTS:DTSID="{40F99006-FD18-4922-A744-11CB2BE318CD}"
+      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="DW_Clientes"
+      DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <pipeline
+          version="1">
+          <components>
+            <component
+              refId="Package\DW_Clientes\Destino de ADO NET"
+              componentClassID="Microsoft.ManagedComponentHost"
+              contactInfo="Carga datos en una base de datos compatible con ADO.NET que use una vista o tabla de base de datos. Se cargan datos en una tabla nueva o existente. Por ejemplo, se usa un proveedor ADO.NET para ODBC para cargar datos en un destino ODBC.;Microsoft Corporation; Microsoft SQL Server; © Microsoft Corporation; Todos los derechos reservados; http://www.microsoft.com/sql/support;2"
+              description="Carga datos en una base de datos compatible con ADO.NET que use una vista o tabla de base de datos. Se cargan datos en una tabla nueva o existente. Por ejemplo, se usa un proveedor ADO.NET para ODBC para cargar datos en un destino ODBC."
+              name="Destino de ADO NET"
+              usesDispositions="true"
+              version="2">
+              <properties>
+                <property
+                  dataType="System.String"
+                  description="Nombre de la tabla de la base de datos de destino."
+                  expressionType="Notify"
+                  name="TableOrViewName"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">"dbo"."DW_Clientes"</property>
+                <property
+                  dataType="System.Int32"
+                  description="Especifique el número de filas por lote. El valor predeterminado es 0, que utiliza el mismo tamaño que el búfer interno de SSIS. "
+                  expressionType="Notify"
+                  name="BatchSize">0</property>
+                <property
+                  dataType="System.Int32"
+                  description="Número de segundos antes de que se agote el tiempo de espera de un comando. Un valor de 0 indica un tiempo de espera infinito. "
+                  expressionType="Notify"
+                  name="CommandTimeout">30</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Especifica si se debe usar la interfaz SqlBulkCopy para mejorar el rendimiento de las operaciones de inserción masiva. No todos los proveedores admiten esta interfaz."
+                  expressionType="Notify"
+                  name="UseBulkInsertWhenPossible">true</property>
+                <property
+                  dataType="System.String"
+                  name="UserComponentTypeName">Microsoft.ADONETDestination</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DW_Clientes\Destino de ADO NET.Connections[IDbConnection]"
+                  connectionManagerID="{C95E5D1D-77B4-4935-8602-3FB4C32F85E0}:external"
+                  connectionManagerRefId="Project.ConnectionManagers[DESKTOP-2L9QP8S_SQLEXPRESS.DW_FlotaDeCamiones]"
+                  description="Administrador de conexiones administrado"
+                  name="IDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\DW_Clientes\Destino de ADO NET.Inputs[Entrada de destino de ADO NET]"
+                  errorRowDisposition="FailComponent"
+                  hasSideEffects="true"
+                  name="Entrada de destino de ADO NET">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\DW_Clientes\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[codigoCliente]"
+                      cachedDataType="i4"
+                      cachedName="codigoCliente"
+                      externalMetadataColumnId="Package\DW_Clientes\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoCliente]"
+                      lineageId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoCliente]" />
+                    <inputColumn
+                      refId="Package\DW_Clientes\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[nombreCliente]"
+                      cachedDataType="wstr"
+                      cachedLength="100"
+                      cachedName="nombreCliente"
+                      externalMetadataColumnId="Package\DW_Clientes\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[nombreCliente]"
+                      lineageId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[nombreCliente]" />
+                    <inputColumn
+                      refId="Package\DW_Clientes\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[nombreRuta]"
+                      cachedDataType="wstr"
+                      cachedLength="50"
+                      cachedName="nombreRuta"
+                      externalMetadataColumnId="Package\DW_Clientes\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[nombreRuta]"
+                      lineageId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[nombreRuta]" />
+                    <inputColumn
+                      refId="Package\DW_Clientes\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[cantidadVentas]"
+                      cachedDataType="i4"
+                      cachedName="cantidadVentas"
+                      externalMetadataColumnId="Package\DW_Clientes\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[cantidadVentas]"
+                      lineageId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[cantidadVentas]" />
+                  </inputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DW_Clientes\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoCliente]"
+                      dataType="i4"
+                      name="codigoCliente" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Clientes\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[nombreCliente]"
+                      dataType="wstr"
+                      length="100"
+                      name="nombreCliente" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Clientes\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[nombreRuta]"
+                      dataType="wstr"
+                      length="100"
+                      name="nombreRuta" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Clientes\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[cantidadVentas]"
+                      dataType="i4"
+                      name="cantidadVentas" />
+                  </externalMetadataColumns>
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\DW_Clientes\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="Salida de error de destino de ADO NET"
+                  synchronousInputId="Package\DW_Clientes\Destino de ADO NET.Inputs[Entrada de destino de ADO NET]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DW_Clientes\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DW_Clientes\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DW_Clientes\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DW_Clientes\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\DW_Clientes\Origen de ADO NET"
+              componentClassID="Microsoft.ManagedComponentHost"
+              contactInfo="Consume datos de SQL Server, OLE DB, ODBC u Oracle mediante el correspondiente proveedor de datos de .NET Framework. Se usa una instrucción Transact-SQL para definir el conjunto de resultados. Por ejemplo, se extraen datos de SQL Server con el proveedor de datos de .NET Framework para SQL Server.;Microsoft Corporation; Microsoft SQL Server; © Microsoft Corporation; Todos los derechos reservados; http://www.microsoft.com/sql/support;4"
+              description="Consume datos de SQL Server, OLE DB, ODBC u Oracle mediante el correspondiente proveedor de datos de .NET Framework. Se usa una instrucción Transact-SQL para definir el conjunto de resultados. Por ejemplo, se extraen datos de SQL Server con el proveedor de datos de .NET Framework para SQL Server."
+              name="Origen de ADO NET"
+              usesDispositions="true"
+              version="4">
+              <properties>
+                <property
+                  dataType="System.String"
+                  description="Especifica la instrucción SQL utilizada por el componente para extraer datos."
+                  expressionType="Notify"
+                  name="SqlCommand"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT cl.CodigoClientes AS codigoCliente,
+       cl.Nombre         AS nombreCliente,
+       r.Descripcion     AS nombreRuta,
+       COUNT(v.CodigoVentas) AS cantidadVentas
+FROM Clientes cl
+INNER JOIN Rutas r ON cl.CodigoRuta = r.CodigoRuta
+LEFT JOIN Ventas v ON v.CodigoCliente = cl.CodigoClientes
+GROUP BY cl.CodigoClientes, cl.Nombre, r.Descripcion</property>
+                <property
+                  dataType="System.Int32"
+                  description="Número de segundos antes de que se agote el tiempo de espera de un comando. Un valor de 0 indica un tiempo de espera infinito."
+                  name="CommandTimeout">30</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Indica si se debe permitir que columnas externas que no sean de cadenas se conviertan implícitamente en cadenas en las columnas de salida."
+                  name="AllowImplicitStringConversion">true</property>
+                <property
+                  dataType="System.String"
+                  description="Nombre de la tabla de la base de datos de origen."
+                  expressionType="Notify"
+                  name="TableOrViewName"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+                <property
+                  dataType="System.Int32"
+                  description="Especificar el modo de recuperar información de columnas externas"
+                  name="AccessMode"
+                  typeConverter="Microsoft.SqlServer.Dts.Pipeline.DataReaderSourceAdapter+EnumToStringConverter">2</property>
+                <property
+                  dataType="System.String"
+                  name="UserComponentTypeName">Microsoft.DataReaderSourceAdapter</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DW_Clientes\Origen de ADO NET.Connections[IDbConnection]"
+                  connectionManagerID="{EAFEA7B8-FD61-4542-9B76-1471EE954613}:external"
+                  connectionManagerRefId="Project.ConnectionManagers[DESKTOP-2L9QP8S_SQLEXPRESS.FlotaDeCamiones]"
+                  description="Administrador de conexiones administrado"
+                  name="IDbConnection" />
+              </connections>
+              <outputs>
+                <output
+                  refId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET]"
+                  name="Salida de origen de ADO NET">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoCliente]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoCliente]"
+                      lineageId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoCliente]"
+                      name="codigoCliente"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[nombreCliente]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[nombreCliente]"
+                      length="100"
+                      lineageId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[nombreCliente]"
+                      name="nombreCliente"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[nombreRuta]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[nombreRuta]"
+                      length="50"
+                      lineageId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[nombreRuta]"
+                      name="nombreRuta"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[cantidadVentas]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[cantidadVentas]"
+                      lineageId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[cantidadVentas]"
+                      name="cantidadVentas"
+                      truncationRowDisposition="FailComponent" />
+                  </outputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoCliente]"
+                      dataType="i4"
+                      name="codigoCliente" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[nombreCliente]"
+                      dataType="wstr"
+                      length="100"
+                      name="nombreCliente" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[nombreRuta]"
+                      dataType="wstr"
+                      length="50"
+                      name="nombreRuta" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[cantidadVentas]"
+                      dataType="i4"
+                      name="cantidadVentas" />
+                  </externalMetadataColumns>
+                </output>
+                <output
+                  refId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET]"
+                  isErrorOut="true"
+                  name="Salida de error de origen de ADO NET">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoCliente]"
+                      dataType="i4"
+                      lineageId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoCliente]"
+                      name="codigoCliente" />
+                    <outputColumn
+                      refId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[nombreCliente]"
+                      dataType="wstr"
+                      length="100"
+                      lineageId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[nombreCliente]"
+                      name="nombreCliente" />
+                    <outputColumn
+                      refId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[nombreRuta]"
+                      dataType="wstr"
+                      length="50"
+                      lineageId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[nombreRuta]"
+                      name="nombreRuta" />
+                    <outputColumn
+                      refId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[cantidadVentas]"
+                      dataType="i4"
+                      lineageId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[cantidadVentas]"
+                      name="cantidadVentas" />
+                    <outputColumn
+                      refId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+          </components>
+          <paths>
+            <path
+              refId="Package\DW_Clientes.Paths[Salida de origen de ADO NET]"
+              endId="Package\DW_Clientes\Destino de ADO NET.Inputs[Entrada de destino de ADO NET]"
+              name="Salida de origen de ADO NET"
+              startId="Package\DW_Clientes\Origen de ADO NET.Outputs[Salida de origen de ADO NET]" />
+          </paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\DW_Empleados"
+      DTS:CreationName="Microsoft.Pipeline"
+      DTS:DelayValidation="True"
+      DTS:Description="Tarea Flujo de datos"
+      DTS:DTSID="{C6B234D5-A3D0-41C8-BE86-B33780FC98E7}"
+      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="DW_Empleados"
+      DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <pipeline
+          version="1">
+          <components>
+            <component
+              refId="Package\DW_Empleados\Destino de ADO NET"
+              componentClassID="Microsoft.ManagedComponentHost"
+              contactInfo="Carga datos en una base de datos compatible con ADO.NET que use una vista o tabla de base de datos. Se cargan datos en una tabla nueva o existente. Por ejemplo, se usa un proveedor ADO.NET para ODBC para cargar datos en un destino ODBC.;Microsoft Corporation; Microsoft SQL Server; © Microsoft Corporation; Todos los derechos reservados; http://www.microsoft.com/sql/support;2"
+              description="Carga datos en una base de datos compatible con ADO.NET que use una vista o tabla de base de datos. Se cargan datos en una tabla nueva o existente. Por ejemplo, se usa un proveedor ADO.NET para ODBC para cargar datos en un destino ODBC."
+              name="Destino de ADO NET"
+              usesDispositions="true"
+              version="2">
+              <properties>
+                <property
+                  dataType="System.String"
+                  description="Nombre de la tabla de la base de datos de destino."
+                  expressionType="Notify"
+                  name="TableOrViewName"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">"dbo"."DW_Empleados"</property>
+                <property
+                  dataType="System.Int32"
+                  description="Especifique el número de filas por lote. El valor predeterminado es 0, que utiliza el mismo tamaño que el búfer interno de SSIS. "
+                  expressionType="Notify"
+                  name="BatchSize">0</property>
+                <property
+                  dataType="System.Int32"
+                  description="Número de segundos antes de que se agote el tiempo de espera de un comando. Un valor de 0 indica un tiempo de espera infinito. "
+                  expressionType="Notify"
+                  name="CommandTimeout">30</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Especifica si se debe usar la interfaz SqlBulkCopy para mejorar el rendimiento de las operaciones de inserción masiva. No todos los proveedores admiten esta interfaz."
+                  expressionType="Notify"
+                  name="UseBulkInsertWhenPossible">true</property>
+                <property
+                  dataType="System.String"
+                  name="UserComponentTypeName">Microsoft.ADONETDestination</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DW_Empleados\Destino de ADO NET.Connections[IDbConnection]"
+                  connectionManagerID="{C95E5D1D-77B4-4935-8602-3FB4C32F85E0}:external"
+                  connectionManagerRefId="Project.ConnectionManagers[DESKTOP-2L9QP8S_SQLEXPRESS.DW_FlotaDeCamiones]"
+                  description="Administrador de conexiones administrado"
+                  name="IDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\DW_Empleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET]"
+                  errorRowDisposition="FailComponent"
+                  hasSideEffects="true"
+                  name="Entrada de destino de ADO NET">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\DW_Empleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[codigoEmpleado]"
+                      cachedDataType="i4"
+                      cachedName="codigoEmpleado"
+                      externalMetadataColumnId="Package\DW_Empleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoEmpleado]"
+                      lineageId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoEmpleado]" />
+                    <inputColumn
+                      refId="Package\DW_Empleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[nombreCompleto]"
+                      cachedDataType="wstr"
+                      cachedLength="120"
+                      cachedName="nombreCompleto"
+                      externalMetadataColumnId="Package\DW_Empleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[nombreCompleto]"
+                      lineageId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[nombreCompleto]" />
+                    <inputColumn
+                      refId="Package\DW_Empleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[edadActual]"
+                      cachedDataType="dbDate"
+                      cachedName="edadActual"
+                      externalMetadataColumnId="Package\DW_Empleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[edadActual]"
+                      lineageId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[edadActual]" />
+                    <inputColumn
+                      refId="Package\DW_Empleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[ciudad]"
+                      cachedDataType="wstr"
+                      cachedLength="50"
+                      cachedName="ciudad"
+                      externalMetadataColumnId="Package\DW_Empleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[ciudad]"
+                      lineageId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[ciudad]" />
+                    <inputColumn
+                      refId="Package\DW_Empleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[puesto]"
+                      cachedDataType="wstr"
+                      cachedLength="50"
+                      cachedName="puesto"
+                      externalMetadataColumnId="Package\DW_Empleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[puesto]"
+                      lineageId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[puesto]" />
+                  </inputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DW_Empleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoEmpleado]"
+                      dataType="i4"
+                      name="codigoEmpleado" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Empleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[nombreCompleto]"
+                      dataType="wstr"
+                      length="120"
+                      name="nombreCompleto" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Empleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[edadActual]"
+                      dataType="dbTimeStamp"
+                      name="edadActual" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Empleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[ciudad]"
+                      dataType="wstr"
+                      length="50"
+                      name="ciudad" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Empleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[puesto]"
+                      dataType="wstr"
+                      length="50"
+                      name="puesto" />
+                  </externalMetadataColumns>
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\DW_Empleados\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="Salida de error de destino de ADO NET"
+                  synchronousInputId="Package\DW_Empleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DW_Empleados\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DW_Empleados\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DW_Empleados\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DW_Empleados\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\DW_Empleados\Origen de ADO NET"
+              componentClassID="Microsoft.ManagedComponentHost"
+              contactInfo="Consume datos de SQL Server, OLE DB, ODBC u Oracle mediante el correspondiente proveedor de datos de .NET Framework. Se usa una instrucción Transact-SQL para definir el conjunto de resultados. Por ejemplo, se extraen datos de SQL Server con el proveedor de datos de .NET Framework para SQL Server.;Microsoft Corporation; Microsoft SQL Server; © Microsoft Corporation; Todos los derechos reservados; http://www.microsoft.com/sql/support;4"
+              description="Consume datos de SQL Server, OLE DB, ODBC u Oracle mediante el correspondiente proveedor de datos de .NET Framework. Se usa una instrucción Transact-SQL para definir el conjunto de resultados. Por ejemplo, se extraen datos de SQL Server con el proveedor de datos de .NET Framework para SQL Server."
+              name="Origen de ADO NET"
+              usesDispositions="true"
+              version="4">
+              <properties>
+                <property
+                  dataType="System.String"
+                  description="Especifica la instrucción SQL utilizada por el componente para extraer datos."
+                  expressionType="Notify"
+                  name="SqlCommand"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT e.CodigoEmpleado AS codigoEmpleado,
+       CAST(e.Nombres + ' ' + e.Apellidos AS NVARCHAR(120)) AS nombreCompleto,
+       e.Fecha_Nacimiento AS edadActual,
+       ci.Descripcion     AS ciudad,
+       ISNULL((SELECT TOP 1 p.Descripcion
+               FROM [Empleados-Puestos] ep
+               INNER JOIN Puestos p ON ep.CodigoPuesto = p.CodigoPuesto
+               WHERE ep.CodigoEmpleado = e.CodigoEmpleado
+               ORDER BY ep.Codigo DESC), 'Sin puesto') AS puesto
+FROM Empleados e
+INNER JOIN Ciudades ci ON e.Ciudad = ci.CodigoCiudad</property>
+                <property
+                  dataType="System.Int32"
+                  description="Número de segundos antes de que se agote el tiempo de espera de un comando. Un valor de 0 indica un tiempo de espera infinito."
+                  name="CommandTimeout">30</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Indica si se debe permitir que columnas externas que no sean de cadenas se conviertan implícitamente en cadenas en las columnas de salida."
+                  name="AllowImplicitStringConversion">true</property>
+                <property
+                  dataType="System.String"
+                  description="Nombre de la tabla de la base de datos de origen."
+                  expressionType="Notify"
+                  name="TableOrViewName"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+                <property
+                  dataType="System.Int32"
+                  description="Especificar el modo de recuperar información de columnas externas"
+                  name="AccessMode"
+                  typeConverter="Microsoft.SqlServer.Dts.Pipeline.DataReaderSourceAdapter+EnumToStringConverter">2</property>
+                <property
+                  dataType="System.String"
+                  name="UserComponentTypeName">Microsoft.DataReaderSourceAdapter</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DW_Empleados\Origen de ADO NET.Connections[IDbConnection]"
+                  connectionManagerID="{EAFEA7B8-FD61-4542-9B76-1471EE954613}:external"
+                  connectionManagerRefId="Project.ConnectionManagers[DESKTOP-2L9QP8S_SQLEXPRESS.FlotaDeCamiones]"
+                  description="Administrador de conexiones administrado"
+                  name="IDbConnection" />
+              </connections>
+              <outputs>
+                <output
+                  refId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET]"
+                  name="Salida de origen de ADO NET">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoEmpleado]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoEmpleado]"
+                      lineageId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoEmpleado]"
+                      name="codigoEmpleado"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[nombreCompleto]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[nombreCompleto]"
+                      length="120"
+                      lineageId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[nombreCompleto]"
+                      name="nombreCompleto"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[edadActual]"
+                      dataType="dbDate"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[edadActual]"
+                      lineageId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[edadActual]"
+                      name="edadActual"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[ciudad]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[ciudad]"
+                      length="50"
+                      lineageId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[ciudad]"
+                      name="ciudad"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[puesto]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[puesto]"
+                      length="50"
+                      lineageId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[puesto]"
+                      name="puesto"
+                      truncationRowDisposition="FailComponent" />
+                  </outputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoEmpleado]"
+                      dataType="i4"
+                      name="codigoEmpleado" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[nombreCompleto]"
+                      dataType="wstr"
+                      length="120"
+                      name="nombreCompleto" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[edadActual]"
+                      dataType="dbDate"
+                      name="edadActual" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[ciudad]"
+                      dataType="wstr"
+                      length="50"
+                      name="ciudad" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[puesto]"
+                      dataType="wstr"
+                      length="50"
+                      name="puesto" />
+                  </externalMetadataColumns>
+                </output>
+                <output
+                  refId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET]"
+                  isErrorOut="true"
+                  name="Salida de error de origen de ADO NET">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoEmpleado]"
+                      dataType="i4"
+                      lineageId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoEmpleado]"
+                      name="codigoEmpleado" />
+                    <outputColumn
+                      refId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[nombreCompleto]"
+                      dataType="wstr"
+                      length="120"
+                      lineageId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[nombreCompleto]"
+                      name="nombreCompleto" />
+                    <outputColumn
+                      refId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[edadActual]"
+                      dataType="dbDate"
+                      lineageId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[edadActual]"
+                      name="edadActual" />
+                    <outputColumn
+                      refId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ciudad]"
+                      dataType="wstr"
+                      length="50"
+                      lineageId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ciudad]"
+                      name="ciudad" />
+                    <outputColumn
+                      refId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[puesto]"
+                      dataType="wstr"
+                      length="50"
+                      lineageId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[puesto]"
+                      name="puesto" />
+                    <outputColumn
+                      refId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+          </components>
+          <paths>
+            <path
+              refId="Package\DW_Empleados.Paths[Salida de origen de ADO NET]"
+              endId="Package\DW_Empleados\Destino de ADO NET.Inputs[Entrada de destino de ADO NET]"
+              name="Salida de origen de ADO NET"
+              startId="Package\DW_Empleados\Origen de ADO NET.Outputs[Salida de origen de ADO NET]" />
+          </paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\DW_Productos"
+      DTS:CreationName="Microsoft.Pipeline"
+      DTS:DelayValidation="True"
+      DTS:Description="Tarea Flujo de datos"
+      DTS:DTSID="{46ABF78D-5111-439B-A083-29E5087A004D}"
+      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="DW_Productos"
+      DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <pipeline
+          version="1">
+          <components>
+            <component
+              refId="Package\DW_Productos\Destino de ADO NET"
+              componentClassID="Microsoft.ManagedComponentHost"
+              contactInfo="Carga datos en una base de datos compatible con ADO.NET que use una vista o tabla de base de datos. Se cargan datos en una tabla nueva o existente. Por ejemplo, se usa un proveedor ADO.NET para ODBC para cargar datos en un destino ODBC.;Microsoft Corporation; Microsoft SQL Server; © Microsoft Corporation; Todos los derechos reservados; http://www.microsoft.com/sql/support;2"
+              description="Carga datos en una base de datos compatible con ADO.NET que use una vista o tabla de base de datos. Se cargan datos en una tabla nueva o existente. Por ejemplo, se usa un proveedor ADO.NET para ODBC para cargar datos en un destino ODBC."
+              name="Destino de ADO NET"
+              usesDispositions="true"
+              version="2">
+              <properties>
+                <property
+                  dataType="System.String"
+                  description="Nombre de la tabla de la base de datos de destino."
+                  expressionType="Notify"
+                  name="TableOrViewName"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">"dbo"."DW_Productos"</property>
+                <property
+                  dataType="System.Int32"
+                  description="Especifique el número de filas por lote. El valor predeterminado es 0, que utiliza el mismo tamaño que el búfer interno de SSIS. "
+                  expressionType="Notify"
+                  name="BatchSize">0</property>
+                <property
+                  dataType="System.Int32"
+                  description="Número de segundos antes de que se agote el tiempo de espera de un comando. Un valor de 0 indica un tiempo de espera infinito. "
+                  expressionType="Notify"
+                  name="CommandTimeout">30</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Especifica si se debe usar la interfaz SqlBulkCopy para mejorar el rendimiento de las operaciones de inserción masiva. No todos los proveedores admiten esta interfaz."
+                  expressionType="Notify"
+                  name="UseBulkInsertWhenPossible">true</property>
+                <property
+                  dataType="System.String"
+                  name="UserComponentTypeName">Microsoft.ADONETDestination</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DW_Productos\Destino de ADO NET.Connections[IDbConnection]"
+                  connectionManagerID="{C95E5D1D-77B4-4935-8602-3FB4C32F85E0}:external"
+                  connectionManagerRefId="Project.ConnectionManagers[DESKTOP-2L9QP8S_SQLEXPRESS.DW_FlotaDeCamiones]"
+                  description="Administrador de conexiones administrado"
+                  name="IDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\DW_Productos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET]"
+                  errorRowDisposition="FailComponent"
+                  hasSideEffects="true"
+                  name="Entrada de destino de ADO NET">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\DW_Productos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[codigoProducto]"
+                      cachedDataType="i4"
+                      cachedName="codigoProducto"
+                      externalMetadataColumnId="Package\DW_Productos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoProducto]"
+                      lineageId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoProducto]" />
+                    <inputColumn
+                      refId="Package\DW_Productos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[nombreProducto]"
+                      cachedDataType="wstr"
+                      cachedLength="50"
+                      cachedName="nombreProducto"
+                      externalMetadataColumnId="Package\DW_Productos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[nombreProducto]"
+                      lineageId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[nombreProducto]" />
+                    <inputColumn
+                      refId="Package\DW_Productos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[precio]"
+                      cachedDataType="r8"
+                      cachedName="precio"
+                      externalMetadataColumnId="Package\DW_Productos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[precio]"
+                      lineageId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[precio]" />
+                    <inputColumn
+                      refId="Package\DW_Productos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[unidadesVendidas]"
+                      cachedDataType="i4"
+                      cachedName="unidadesVendidas"
+                      externalMetadataColumnId="Package\DW_Productos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[unidadesVendidas]"
+                      lineageId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[unidadesVendidas]" />
+                  </inputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DW_Productos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoProducto]"
+                      dataType="i4"
+                      name="codigoProducto" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Productos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[nombreProducto]"
+                      dataType="wstr"
+                      length="50"
+                      name="nombreProducto" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Productos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[precio]"
+                      dataType="r8"
+                      name="precio" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Productos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[unidadesVendidas]"
+                      dataType="i4"
+                      name="unidadesVendidas" />
+                  </externalMetadataColumns>
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\DW_Productos\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="Salida de error de destino de ADO NET"
+                  synchronousInputId="Package\DW_Productos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DW_Productos\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DW_Productos\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DW_Productos\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DW_Productos\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\DW_Productos\Origen de ADO NET"
+              componentClassID="Microsoft.ManagedComponentHost"
+              contactInfo="Consume datos de SQL Server, OLE DB, ODBC u Oracle mediante el correspondiente proveedor de datos de .NET Framework. Se usa una instrucción Transact-SQL para definir el conjunto de resultados. Por ejemplo, se extraen datos de SQL Server con el proveedor de datos de .NET Framework para SQL Server.;Microsoft Corporation; Microsoft SQL Server; © Microsoft Corporation; Todos los derechos reservados; http://www.microsoft.com/sql/support;4"
+              description="Consume datos de SQL Server, OLE DB, ODBC u Oracle mediante el correspondiente proveedor de datos de .NET Framework. Se usa una instrucción Transact-SQL para definir el conjunto de resultados. Por ejemplo, se extraen datos de SQL Server con el proveedor de datos de .NET Framework para SQL Server."
+              name="Origen de ADO NET"
+              usesDispositions="true"
+              version="4">
+              <properties>
+                <property
+                  dataType="System.String"
+                  description="Especifica la instrucción SQL utilizada por el componente para extraer datos."
+                  expressionType="Notify"
+                  name="SqlCommand"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT p.CodigoProducto AS codigoProducto,
+       p.Descripcion    AS nombreProducto,
+       p.PrecioUnitario AS precio,
+       ISNULL(SUM(vd.Cantidad), 0) AS unidadesVendidas
+FROM Productos p
+LEFT JOIN VentasDetalle vd ON vd.CodigoProducto = p.CodigoProducto
+GROUP BY p.CodigoProducto, p.Descripcion, p.PrecioUnitario</property>
+                <property
+                  dataType="System.Int32"
+                  description="Número de segundos antes de que se agote el tiempo de espera de un comando. Un valor de 0 indica un tiempo de espera infinito."
+                  name="CommandTimeout">30</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Indica si se debe permitir que columnas externas que no sean de cadenas se conviertan implícitamente en cadenas en las columnas de salida."
+                  name="AllowImplicitStringConversion">true</property>
+                <property
+                  dataType="System.String"
+                  description="Nombre de la tabla de la base de datos de origen."
+                  expressionType="Notify"
+                  name="TableOrViewName"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+                <property
+                  dataType="System.Int32"
+                  description="Especificar el modo de recuperar información de columnas externas"
+                  name="AccessMode"
+                  typeConverter="Microsoft.SqlServer.Dts.Pipeline.DataReaderSourceAdapter+EnumToStringConverter">2</property>
+                <property
+                  dataType="System.String"
+                  name="UserComponentTypeName">Microsoft.DataReaderSourceAdapter</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DW_Productos\Origen de ADO NET.Connections[IDbConnection]"
+                  connectionManagerID="{EAFEA7B8-FD61-4542-9B76-1471EE954613}:external"
+                  connectionManagerRefId="Project.ConnectionManagers[DESKTOP-2L9QP8S_SQLEXPRESS.FlotaDeCamiones]"
+                  description="Administrador de conexiones administrado"
+                  name="IDbConnection" />
+              </connections>
+              <outputs>
+                <output
+                  refId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET]"
+                  name="Salida de origen de ADO NET">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoProducto]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoProducto]"
+                      lineageId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoProducto]"
+                      name="codigoProducto"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[nombreProducto]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[nombreProducto]"
+                      length="50"
+                      lineageId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[nombreProducto]"
+                      name="nombreProducto"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[precio]"
+                      dataType="r8"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[precio]"
+                      lineageId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[precio]"
+                      name="precio"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[unidadesVendidas]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[unidadesVendidas]"
+                      lineageId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[unidadesVendidas]"
+                      name="unidadesVendidas"
+                      truncationRowDisposition="FailComponent" />
+                  </outputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoProducto]"
+                      dataType="i4"
+                      name="codigoProducto" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[nombreProducto]"
+                      dataType="wstr"
+                      length="50"
+                      name="nombreProducto" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[precio]"
+                      dataType="r8"
+                      name="precio" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[unidadesVendidas]"
+                      dataType="i4"
+                      name="unidadesVendidas" />
+                  </externalMetadataColumns>
+                </output>
+                <output
+                  refId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET]"
+                  isErrorOut="true"
+                  name="Salida de error de origen de ADO NET">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoProducto]"
+                      dataType="i4"
+                      lineageId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoProducto]"
+                      name="codigoProducto" />
+                    <outputColumn
+                      refId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[nombreProducto]"
+                      dataType="wstr"
+                      length="50"
+                      lineageId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[nombreProducto]"
+                      name="nombreProducto" />
+                    <outputColumn
+                      refId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[precio]"
+                      dataType="r8"
+                      lineageId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[precio]"
+                      name="precio" />
+                    <outputColumn
+                      refId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[unidadesVendidas]"
+                      dataType="i4"
+                      lineageId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[unidadesVendidas]"
+                      name="unidadesVendidas" />
+                    <outputColumn
+                      refId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+          </components>
+          <paths>
+            <path
+              refId="Package\DW_Productos.Paths[Salida de origen de ADO NET]"
+              endId="Package\DW_Productos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET]"
+              name="Salida de origen de ADO NET"
+              startId="Package\DW_Productos\Origen de ADO NET.Outputs[Salida de origen de ADO NET]" />
+          </paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\DW_Tiempo"
+      DTS:CreationName="Microsoft.Pipeline"
+      DTS:DelayValidation="True"
+      DTS:Description="Tarea Flujo de datos"
+      DTS:DTSID="{D0C65A99-7B63-4B6B-9EC5-99602D8EF2CD}"
+      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="DW_Tiempo"
+      DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <pipeline
+          version="1">
+          <components>
+            <component
+              refId="Package\DW_Tiempo\Destino de ADO NET"
+              componentClassID="Microsoft.ManagedComponentHost"
+              contactInfo="Carga datos en una base de datos compatible con ADO.NET que use una vista o tabla de base de datos. Se cargan datos en una tabla nueva o existente. Por ejemplo, se usa un proveedor ADO.NET para ODBC para cargar datos en un destino ODBC.;Microsoft Corporation; Microsoft SQL Server; © Microsoft Corporation; Todos los derechos reservados; http://www.microsoft.com/sql/support;2"
+              description="Carga datos en una base de datos compatible con ADO.NET que use una vista o tabla de base de datos. Se cargan datos en una tabla nueva o existente. Por ejemplo, se usa un proveedor ADO.NET para ODBC para cargar datos en un destino ODBC."
+              name="Destino de ADO NET"
+              usesDispositions="true"
+              version="2">
+              <properties>
+                <property
+                  dataType="System.String"
+                  description="Nombre de la tabla de la base de datos de destino."
+                  expressionType="Notify"
+                  name="TableOrViewName"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">"dbo"."DW_Tiempo"</property>
+                <property
+                  dataType="System.Int32"
+                  description="Especifique el número de filas por lote. El valor predeterminado es 0, que utiliza el mismo tamaño que el búfer interno de SSIS. "
+                  expressionType="Notify"
+                  name="BatchSize">0</property>
+                <property
+                  dataType="System.Int32"
+                  description="Número de segundos antes de que se agote el tiempo de espera de un comando. Un valor de 0 indica un tiempo de espera infinito. "
+                  expressionType="Notify"
+                  name="CommandTimeout">30</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Especifica si se debe usar la interfaz SqlBulkCopy para mejorar el rendimiento de las operaciones de inserción masiva. No todos los proveedores admiten esta interfaz."
+                  expressionType="Notify"
+                  name="UseBulkInsertWhenPossible">true</property>
+                <property
+                  dataType="System.String"
+                  name="UserComponentTypeName">Microsoft.ADONETDestination</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DW_Tiempo\Destino de ADO NET.Connections[IDbConnection]"
+                  connectionManagerID="{C95E5D1D-77B4-4935-8602-3FB4C32F85E0}:external"
+                  connectionManagerRefId="Project.ConnectionManagers[DESKTOP-2L9QP8S_SQLEXPRESS.DW_FlotaDeCamiones]"
+                  description="Administrador de conexiones administrado"
+                  name="IDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\DW_Tiempo\Destino de ADO NET.Inputs[Entrada de destino de ADO NET]"
+                  errorRowDisposition="FailComponent"
+                  hasSideEffects="true"
+                  name="Entrada de destino de ADO NET">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\DW_Tiempo\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[codigoTiempo]"
+                      cachedDataType="i4"
+                      cachedName="codigoTiempo"
+                      externalMetadataColumnId="Package\DW_Tiempo\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoTiempo]"
+                      lineageId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoTiempo]" />
+                    <inputColumn
+                      refId="Package\DW_Tiempo\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[anio]"
+                      cachedDataType="i4"
+                      cachedName="anio"
+                      externalMetadataColumnId="Package\DW_Tiempo\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[anio]"
+                      lineageId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[anio]" />
+                    <inputColumn
+                      refId="Package\DW_Tiempo\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[mes]"
+                      cachedDataType="i4"
+                      cachedName="mes"
+                      externalMetadataColumnId="Package\DW_Tiempo\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[mes]"
+                      lineageId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[mes]" />
+                    <inputColumn
+                      refId="Package\DW_Tiempo\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[dia]"
+                      cachedDataType="i4"
+                      cachedName="dia"
+                      externalMetadataColumnId="Package\DW_Tiempo\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[dia]"
+                      lineageId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[dia]" />
+                  </inputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DW_Tiempo\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoTiempo]"
+                      dataType="i4"
+                      name="codigoTiempo" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Tiempo\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[anio]"
+                      dataType="i4"
+                      name="anio" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Tiempo\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[mes]"
+                      dataType="i4"
+                      name="mes" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Tiempo\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[dia]"
+                      dataType="i4"
+                      name="dia" />
+                  </externalMetadataColumns>
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\DW_Tiempo\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="Salida de error de destino de ADO NET"
+                  synchronousInputId="Package\DW_Tiempo\Destino de ADO NET.Inputs[Entrada de destino de ADO NET]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DW_Tiempo\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DW_Tiempo\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DW_Tiempo\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DW_Tiempo\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\DW_Tiempo\Origen de ADO NET"
+              componentClassID="Microsoft.ManagedComponentHost"
+              contactInfo="Consume datos de SQL Server, OLE DB, ODBC u Oracle mediante el correspondiente proveedor de datos de .NET Framework. Se usa una instrucción Transact-SQL para definir el conjunto de resultados. Por ejemplo, se extraen datos de SQL Server con el proveedor de datos de .NET Framework para SQL Server.;Microsoft Corporation; Microsoft SQL Server; © Microsoft Corporation; Todos los derechos reservados; http://www.microsoft.com/sql/support;4"
+              description="Consume datos de SQL Server, OLE DB, ODBC u Oracle mediante el correspondiente proveedor de datos de .NET Framework. Se usa una instrucción Transact-SQL para definir el conjunto de resultados. Por ejemplo, se extraen datos de SQL Server con el proveedor de datos de .NET Framework para SQL Server."
+              name="Origen de ADO NET"
+              usesDispositions="true"
+              version="4">
+              <properties>
+                <property
+                  dataType="System.String"
+                  description="Especifica la instrucción SQL utilizada por el componente para extraer datos."
+                  expressionType="Notify"
+                  name="SqlCommand"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT DISTINCT
+       YEAR(Fecha)*10000 + MONTH(Fecha)*100 + DAY(Fecha) AS codigoTiempo,
+       YEAR(Fecha)  AS anio,
+       MONTH(Fecha) AS mes,
+       DAY(Fecha)   AS dia
+FROM Ventas</property>
+                <property
+                  dataType="System.Int32"
+                  description="Número de segundos antes de que se agote el tiempo de espera de un comando. Un valor de 0 indica un tiempo de espera infinito."
+                  name="CommandTimeout">30</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Indica si se debe permitir que columnas externas que no sean de cadenas se conviertan implícitamente en cadenas en las columnas de salida."
+                  name="AllowImplicitStringConversion">true</property>
+                <property
+                  dataType="System.String"
+                  description="Nombre de la tabla de la base de datos de origen."
+                  expressionType="Notify"
+                  name="TableOrViewName"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+                <property
+                  dataType="System.Int32"
+                  description="Especificar el modo de recuperar información de columnas externas"
+                  name="AccessMode"
+                  typeConverter="Microsoft.SqlServer.Dts.Pipeline.DataReaderSourceAdapter+EnumToStringConverter">2</property>
+                <property
+                  dataType="System.String"
+                  name="UserComponentTypeName">Microsoft.DataReaderSourceAdapter</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DW_Tiempo\Origen de ADO NET.Connections[IDbConnection]"
+                  connectionManagerID="{EAFEA7B8-FD61-4542-9B76-1471EE954613}:external"
+                  connectionManagerRefId="Project.ConnectionManagers[DESKTOP-2L9QP8S_SQLEXPRESS.FlotaDeCamiones]"
+                  description="Administrador de conexiones administrado"
+                  name="IDbConnection" />
+              </connections>
+              <outputs>
+                <output
+                  refId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET]"
+                  name="Salida de origen de ADO NET">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoTiempo]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoTiempo]"
+                      lineageId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoTiempo]"
+                      name="codigoTiempo"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[anio]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[anio]"
+                      lineageId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[anio]"
+                      name="anio"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[mes]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[mes]"
+                      lineageId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[mes]"
+                      name="mes"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[dia]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[dia]"
+                      lineageId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[dia]"
+                      name="dia"
+                      truncationRowDisposition="FailComponent" />
+                  </outputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoTiempo]"
+                      dataType="i4"
+                      name="codigoTiempo" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[anio]"
+                      dataType="i4"
+                      name="anio" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[mes]"
+                      dataType="i4"
+                      name="mes" />
+                    <externalMetadataColumn
+                      refId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[dia]"
+                      dataType="i4"
+                      name="dia" />
+                  </externalMetadataColumns>
+                </output>
+                <output
+                  refId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET]"
+                  isErrorOut="true"
+                  name="Salida de error de origen de ADO NET">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoTiempo]"
+                      dataType="i4"
+                      lineageId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoTiempo]"
+                      name="codigoTiempo" />
+                    <outputColumn
+                      refId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[anio]"
+                      dataType="i4"
+                      lineageId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[anio]"
+                      name="anio" />
+                    <outputColumn
+                      refId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[mes]"
+                      dataType="i4"
+                      lineageId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[mes]"
+                      name="mes" />
+                    <outputColumn
+                      refId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[dia]"
+                      dataType="i4"
+                      lineageId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[dia]"
+                      name="dia" />
+                    <outputColumn
+                      refId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+          </components>
+          <paths>
+            <path
+              refId="Package\DW_Tiempo.Paths[Salida de origen de ADO NET]"
+              endId="Package\DW_Tiempo\Destino de ADO NET.Inputs[Entrada de destino de ADO NET]"
+              name="Salida de origen de ADO NET"
+              startId="Package\DW_Tiempo\Origen de ADO NET.Outputs[Salida de origen de ADO NET]" />
+          </paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Hechos"
+      DTS:CreationName="Microsoft.Pipeline"
+      DTS:DelayValidation="True"
+      DTS:Description="Tarea Flujo de datos"
+      DTS:DTSID="{BC724624-95A9-47E1-A15E-9B1A02358FE0}"
+      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Hechos"
+      DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <pipeline
+          version="1">
+          <components>
+            <component
+              refId="Package\Hechos\Destino de ADO NET"
+              componentClassID="Microsoft.ManagedComponentHost"
+              contactInfo="Carga datos en una base de datos compatible con ADO.NET que use una vista o tabla de base de datos. Se cargan datos en una tabla nueva o existente. Por ejemplo, se usa un proveedor ADO.NET para ODBC para cargar datos en un destino ODBC.;Microsoft Corporation; Microsoft SQL Server; © Microsoft Corporation; Todos los derechos reservados; http://www.microsoft.com/sql/support;2"
+              description="Carga datos en una base de datos compatible con ADO.NET que use una vista o tabla de base de datos. Se cargan datos en una tabla nueva o existente. Por ejemplo, se usa un proveedor ADO.NET para ODBC para cargar datos en un destino ODBC."
+              name="Destino de ADO NET"
+              usesDispositions="true"
+              version="2">
+              <properties>
+                <property
+                  dataType="System.String"
+                  description="Nombre de la tabla de la base de datos de destino."
+                  expressionType="Notify"
+                  name="TableOrViewName"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">"dbo"."Hechos"</property>
+                <property
+                  dataType="System.Int32"
+                  description="Especifique el número de filas por lote. El valor predeterminado es 0, que utiliza el mismo tamaño que el búfer interno de SSIS. "
+                  expressionType="Notify"
+                  name="BatchSize">0</property>
+                <property
+                  dataType="System.Int32"
+                  description="Número de segundos antes de que se agote el tiempo de espera de un comando. Un valor de 0 indica un tiempo de espera infinito. "
+                  expressionType="Notify"
+                  name="CommandTimeout">30</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Especifica si se debe usar la interfaz SqlBulkCopy para mejorar el rendimiento de las operaciones de inserción masiva. No todos los proveedores admiten esta interfaz."
+                  expressionType="Notify"
+                  name="UseBulkInsertWhenPossible">true</property>
+                <property
+                  dataType="System.String"
+                  name="UserComponentTypeName">Microsoft.ADONETDestination</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\Hechos\Destino de ADO NET.Connections[IDbConnection]"
+                  connectionManagerID="{C95E5D1D-77B4-4935-8602-3FB4C32F85E0}:external"
+                  connectionManagerRefId="Project.ConnectionManagers[DESKTOP-2L9QP8S_SQLEXPRESS.DW_FlotaDeCamiones]"
+                  description="Administrador de conexiones administrado"
+                  name="IDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET]"
+                  errorRowDisposition="FailComponent"
+                  hasSideEffects="true"
+                  name="Entrada de destino de ADO NET">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[codigo]"
+                      cachedDataType="i4"
+                      cachedName="codigo"
+                      externalMetadataColumnId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigo]"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigo]" />
+                    <inputColumn
+                      refId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[codigoEmpleado]"
+                      cachedDataType="i4"
+                      cachedName="codigoEmpleado"
+                      externalMetadataColumnId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoEmpleado]"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoEmpleado]" />
+                    <inputColumn
+                      refId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[codigoTiempo]"
+                      cachedDataType="i4"
+                      cachedName="codigoTiempo"
+                      externalMetadataColumnId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoTiempo]"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoTiempo]" />
+                    <inputColumn
+                      refId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[codigoCamionesEmpleados]"
+                      cachedDataType="i4"
+                      cachedName="codigoCamionesEmpleados"
+                      externalMetadataColumnId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoCamionesEmpleados]"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoCamionesEmpleados]" />
+                    <inputColumn
+                      refId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[codigoProducto]"
+                      cachedDataType="i4"
+                      cachedName="codigoProducto"
+                      externalMetadataColumnId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoProducto]"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoProducto]" />
+                    <inputColumn
+                      refId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[codigoCamion]"
+                      cachedDataType="i4"
+                      cachedName="codigoCamion"
+                      externalMetadataColumnId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoCamion]"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoCamion]" />
+                    <inputColumn
+                      refId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].Columns[codigoCliente]"
+                      cachedDataType="i4"
+                      cachedName="codigoCliente"
+                      externalMetadataColumnId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoCliente]"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoCliente]" />
+                  </inputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigo]"
+                      dataType="i4"
+                      name="codigo" />
+                    <externalMetadataColumn
+                      refId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoEmpleado]"
+                      dataType="i4"
+                      name="codigoEmpleado" />
+                    <externalMetadataColumn
+                      refId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoTiempo]"
+                      dataType="i4"
+                      name="codigoTiempo" />
+                    <externalMetadataColumn
+                      refId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoCamionesEmpleados]"
+                      dataType="i4"
+                      name="codigoCamionesEmpleados" />
+                    <externalMetadataColumn
+                      refId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoProducto]"
+                      dataType="i4"
+                      name="codigoProducto" />
+                    <externalMetadataColumn
+                      refId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoCamion]"
+                      dataType="i4"
+                      name="codigoCamion" />
+                    <externalMetadataColumn
+                      refId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET].ExternalColumns[codigoCliente]"
+                      dataType="i4"
+                      name="codigoCliente" />
+                  </externalMetadataColumns>
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\Hechos\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="Salida de error de destino de ADO NET"
+                  synchronousInputId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Hechos\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\Hechos\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\Hechos\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\Hechos\Destino de ADO NET.Outputs[Salida de error de destino de ADO NET].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\Hechos\Origen de ADO NET"
+              componentClassID="Microsoft.ManagedComponentHost"
+              contactInfo="Consume datos de SQL Server, OLE DB, ODBC u Oracle mediante el correspondiente proveedor de datos de .NET Framework. Se usa una instrucción Transact-SQL para definir el conjunto de resultados. Por ejemplo, se extraen datos de SQL Server con el proveedor de datos de .NET Framework para SQL Server.;Microsoft Corporation; Microsoft SQL Server; © Microsoft Corporation; Todos los derechos reservados; http://www.microsoft.com/sql/support;4"
+              description="Consume datos de SQL Server, OLE DB, ODBC u Oracle mediante el correspondiente proveedor de datos de .NET Framework. Se usa una instrucción Transact-SQL para definir el conjunto de resultados. Por ejemplo, se extraen datos de SQL Server con el proveedor de datos de .NET Framework para SQL Server."
+              name="Origen de ADO NET"
+              usesDispositions="true"
+              version="4">
+              <properties>
+                <property
+                  dataType="System.String"
+                  description="Especifica la instrucción SQL utilizada por el componente para extraer datos."
+                  expressionType="Notify"
+                  name="SqlCommand"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT CAST(ROW_NUMBER() OVER (ORDER BY v.CodigoVentas, vd.CodigoProducto) AS INT) AS codigo,
+       v.CodigoEmpleado  AS codigoEmpleado,
+       YEAR(v.Fecha)*10000 + MONTH(v.Fecha)*100 + DAY(v.Fecha) AS codigoTiempo,
+       ce.Codigo         AS codigoCamionesEmpleados,
+       vd.CodigoProducto AS codigoProducto,
+       ce.CodigoCamion   AS codigoCamion,
+       v.CodigoCliente   AS codigoCliente
+FROM Ventas v
+INNER JOIN VentasDetalle vd ON vd.CodigoVentas = v.CodigoVentas
+CROSS APPLY (SELECT TOP 1 x.Codigo, x.CodigoCamion
+             FROM [Camiones-Empleados] x
+             WHERE x.CodigoEmpleado = v.CodigoEmpleado
+             ORDER BY x.Codigo) ce</property>
+                <property
+                  dataType="System.Int32"
+                  description="Número de segundos antes de que se agote el tiempo de espera de un comando. Un valor de 0 indica un tiempo de espera infinito."
+                  name="CommandTimeout">30</property>
+                <property
+                  dataType="System.Boolean"
+                  description="Indica si se debe permitir que columnas externas que no sean de cadenas se conviertan implícitamente en cadenas en las columnas de salida."
+                  name="AllowImplicitStringConversion">true</property>
+                <property
+                  dataType="System.String"
+                  description="Nombre de la tabla de la base de datos de origen."
+                  expressionType="Notify"
+                  name="TableOrViewName"
+                  UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+                <property
+                  dataType="System.Int32"
+                  description="Especificar el modo de recuperar información de columnas externas"
+                  name="AccessMode"
+                  typeConverter="Microsoft.SqlServer.Dts.Pipeline.DataReaderSourceAdapter+EnumToStringConverter">2</property>
+                <property
+                  dataType="System.String"
+                  name="UserComponentTypeName">Microsoft.DataReaderSourceAdapter</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\Hechos\Origen de ADO NET.Connections[IDbConnection]"
+                  connectionManagerID="{EAFEA7B8-FD61-4542-9B76-1471EE954613}:external"
+                  connectionManagerRefId="Project.ConnectionManagers[DESKTOP-2L9QP8S_SQLEXPRESS.FlotaDeCamiones]"
+                  description="Administrador de conexiones administrado"
+                  name="IDbConnection" />
+              </connections>
+              <outputs>
+                <output
+                  refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET]"
+                  name="Salida de origen de ADO NET">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigo]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigo]"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigo]"
+                      name="codigo"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoEmpleado]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoEmpleado]"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoEmpleado]"
+                      name="codigoEmpleado"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoTiempo]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoTiempo]"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoTiempo]"
+                      name="codigoTiempo"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoCamionesEmpleados]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoCamionesEmpleados]"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoCamionesEmpleados]"
+                      name="codigoCamionesEmpleados"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoProducto]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoProducto]"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoProducto]"
+                      name="codigoProducto"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoCamion]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoCamion]"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoCamion]"
+                      name="codigoCamion"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoCliente]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversión"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoCliente]"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].Columns[codigoCliente]"
+                      name="codigoCliente"
+                      truncationRowDisposition="FailComponent" />
+                  </outputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigo]"
+                      dataType="i4"
+                      name="codigo" />
+                    <externalMetadataColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoEmpleado]"
+                      dataType="i4"
+                      name="codigoEmpleado" />
+                    <externalMetadataColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoTiempo]"
+                      dataType="i4"
+                      name="codigoTiempo" />
+                    <externalMetadataColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoCamionesEmpleados]"
+                      dataType="i4"
+                      name="codigoCamionesEmpleados" />
+                    <externalMetadataColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoProducto]"
+                      dataType="i4"
+                      name="codigoProducto" />
+                    <externalMetadataColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoCamion]"
+                      dataType="i4"
+                      name="codigoCamion" />
+                    <externalMetadataColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET].ExternalColumns[codigoCliente]"
+                      dataType="i4"
+                      name="codigoCliente" />
+                  </externalMetadataColumns>
+                </output>
+                <output
+                  refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET]"
+                  isErrorOut="true"
+                  name="Salida de error de origen de ADO NET">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigo]"
+                      dataType="i4"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigo]"
+                      name="codigo" />
+                    <outputColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoEmpleado]"
+                      dataType="i4"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoEmpleado]"
+                      name="codigoEmpleado" />
+                    <outputColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoTiempo]"
+                      dataType="i4"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoTiempo]"
+                      name="codigoTiempo" />
+                    <outputColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoCamionesEmpleados]"
+                      dataType="i4"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoCamionesEmpleados]"
+                      name="codigoCamionesEmpleados" />
+                    <outputColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoProducto]"
+                      dataType="i4"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoProducto]"
+                      name="codigoProducto" />
+                    <outputColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoCamion]"
+                      dataType="i4"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoCamion]"
+                      name="codigoCamion" />
+                    <outputColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoCliente]"
+                      dataType="i4"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[codigoCliente]"
+                      name="codigoCliente" />
+                    <outputColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\Hechos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\Hechos\Origen de ADO NET.Outputs[Salida de error de origen de ADO NET].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+          </components>
+          <paths>
+            <path
+              refId="Package\Hechos.Paths[Salida de origen de ADO NET]"
+              endId="Package\Hechos\Destino de ADO NET.Inputs[Entrada de destino de ADO NET]"
+              name="Salida de origen de ADO NET"
+              startId="Package\Hechos\Origen de ADO NET.Outputs[Salida de origen de ADO NET]" />
+          </paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Limpiar DW"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Tarea Ejecutar SQL"
+      DTS:DTSID="{CDFE2DEA-DBB4-4D9B-A11A-E2168BE103C2}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Limpiar DW"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2025; © 2025 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{C95E5D1D-77B4-4935-8602-3FB4C32F85E0}"
+          SQLTask:SqlStatementSource="DROP TABLE IF EXISTS Hechos;&#xA;DROP TABLE IF EXISTS DW_Camiones;&#xA;DROP TABLE IF EXISTS DW_camionesEmpleados;&#xA;DROP TABLE IF EXISTS DW_Clientes;&#xA;DROP TABLE IF EXISTS DW_Empleados;&#xA;DROP TABLE IF EXISTS DW_Productos;&#xA;DROP TABLE IF EXISTS DW_Tiempo;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Restricción]"
+      DTS:CreationName=""
+      DTS:DTSID="{ABF016D8-94AD-4954-86D3-9DDC10151CAF}"
+      DTS:From="Package\Limpiar DW"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Restricción"
+      DTS:To="Package\Crear DW" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Restricción 1]"
+      DTS:CreationName=""
+      DTS:DTSID="{9A8B6040-4300-47A3-966E-13C4E392A660}"
+      DTS:From="Package\Crear DW"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Restricción 1"
+      DTS:To="Package\DW_Camiones" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Restricción 2]"
+      DTS:CreationName=""
+      DTS:DTSID="{F83ED292-7A9E-4C1C-B488-BF28B598DA65}"
+      DTS:From="Package\DW_Camiones"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Restricción 2"
+      DTS:To="Package\DW_camionesEmpleados" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Restricción 3]"
+      DTS:CreationName=""
+      DTS:DTSID="{0E8DA1B6-C2A3-47A4-B2ED-A534464B29C2}"
+      DTS:From="Package\DW_camionesEmpleados"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Restricción 3"
+      DTS:To="Package\DW_Clientes" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Restricción 4]"
+      DTS:CreationName=""
+      DTS:DTSID="{F2EF81D5-FE1E-423E-977A-B553115FBDFD}"
+      DTS:From="Package\DW_Clientes"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Restricción 4"
+      DTS:To="Package\DW_Empleados" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Restricción 5]"
+      DTS:CreationName=""
+      DTS:DTSID="{3FCC08C9-C658-4E34-964D-165A7380BAB7}"
+      DTS:From="Package\DW_Empleados"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Restricción 5"
+      DTS:To="Package\DW_Productos" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Restricción 6]"
+      DTS:CreationName=""
+      DTS:DTSID="{A6F8F484-2832-451E-B453-076CC24B6088}"
+      DTS:From="Package\DW_Productos"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Restricción 6"
+      DTS:To="Package\DW_Tiempo" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Restricción 7]"
+      DTS:CreationName=""
+      DTS:DTSID="{08B30E38-052D-4C5C-9626-AAC1877DF7A4}"
+      DTS:From="Package\DW_Tiempo"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Restricción 7"
+      DTS:To="Package\Hechos" />
+  </DTS:PrecedenceConstraints>
+  <DTS:DesignTimeProperties><![CDATA[<?xml version="1.0"?>
+<!--Esta sección CDATA contiene la información de diseño del paquete. Esta sección incluye información como, por ejemplo, las coordenadas (x,y), el ancho y el alto.-->
+<!--Si edita manualmente esta sección y comete un error, puede eliminarlo. -->
+<!--El paquete podrá cargarse normalmente, pero se perderá la información de diseño anterior y el diseñador reorganizará los elementos automáticamente en la superficie de diseño.-->
+<Objects
+  Version="8">
+  <!--Cada uno de los nodos siguientes contiene propiedades que no afectan al comportamiento en tiempo de ejecución.-->
+  <Package
+    design-time-name="Package">
+    <LayoutInfo>
+      <GraphLayout
+        Capacity="32" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+        <NodeLayout
+          Size="128,42"
+          Id="Package\Crear DW"
+          TopLeft="589,62" />
+        <NodeLayout
+          Size="153,42"
+          Id="Package\DW_Camiones"
+          TopLeft="373,62" />
+        <NodeLayout
+          Size="206,42"
+          Id="Package\DW_camionesEmpleados"
+          TopLeft="354.5,151.5" />
+        <NodeLayout
+          Size="143,42"
+          Id="Package\DW_Clientes"
+          TopLeft="380,247" />
+        <NodeLayout
+          Size="158,42"
+          Id="Package\DW_Empleados"
+          TopLeft="369,332" />
+        <NodeLayout
+          Size="153,42"
+          Id="Package\DW_Productos"
+          TopLeft="368,421" />
+        <NodeLayout
+          Size="140,42"
+          Id="Package\DW_Tiempo"
+          TopLeft="581,417" />
+        <NodeLayout
+          Size="116,42"
+          Id="Package\Hechos"
+          TopLeft="787,417" />
+        <NodeLayout
+          Size="136,42"
+          Id="Package\Limpiar DW"
+          TopLeft="772,58" />
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Restricción]"
+          TopLeft="772,81">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="-55,0"
+              Start="0,0"
+              End="-47.5,0">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="-47.5,0" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Restricción 1]"
+          TopLeft="589,83">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="-63,0"
+              Start="0,0"
+              End="-55.5,0">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="-55.5,0" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Restricción 2]"
+          TopLeft="449.5,104">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="8,47.5"
+              Start="0,0"
+              End="8,40">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,19.75" />
+                  <mssgle:CubicBezierSegment
+                    Point1="0,19.75"
+                    Point2="0,23.75"
+                    Point3="4,23.75" />
+                  <mssgle:LineSegment
+                    End="4,23.75" />
+                  <mssgle:CubicBezierSegment
+                    Point1="4,23.75"
+                    Point2="8,23.75"
+                    Point3="8,27.75" />
+                  <mssgle:LineSegment
+                    End="8,40" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Restricción 3]"
+          TopLeft="454.5,193.5">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="0,53.5"
+              Start="0,0"
+              End="0,46">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,46" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Restricción 4]"
+          TopLeft="449.75,289">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="0,43"
+              Start="0,0"
+              End="0,35.5">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,35.5" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Restricción 5]"
+          TopLeft="446.25,374">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="0,47"
+              Start="0,0"
+              End="0,39.5">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,39.5" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Restricción 6]"
+          TopLeft="521,440">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="60,0"
+              Start="0,0"
+              End="52.5,0">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="52.5,0" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Restricción 7]"
+          TopLeft="721,438">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="66,0"
+              Start="0,0"
+              End="58.5,0">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="58.5,0" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </Package>
+  <TaskHost
+    design-time-name="Package\DW_Camiones">
+    <LayoutInfo>
+      <GraphLayout
+        Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+        <NodeLayout
+          Size="183,42"
+          Id="Package\DW_Camiones\Destino de ADO NET"
+          TopLeft="548,261" />
+        <NodeLayout
+          Size="179,42"
+          Id="Package\DW_Camiones\Origen de ADO NET"
+          TopLeft="548,176" />
+        <EdgeLayout
+          Id="Package\DW_Camiones.Paths[Salida de origen de ADO NET]"
+          TopLeft="638.5,218">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="0,43"
+              Start="0,0"
+              End="0,35.5">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,35.5" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </TaskHost>
+  <PipelineComponentMetadata
+    design-time-name="Package\DW_Camiones\Destino de ADO NET">
+    <Properties>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <PipelineComponentMetadata
+    design-time-name="Package\DW_Camiones\Origen de ADO NET">
+    <Properties>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <TaskHost
+    design-time-name="Package\DW_camionesEmpleados">
+    <LayoutInfo>
+      <GraphLayout
+        Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mssgm="clr-namespace:Microsoft.SqlServer.Graph.Model;assembly=Microsoft.SqlServer.Graph">
+        <NodeLayout
+          Size="179,42"
+          Id="Package\DW_camionesEmpleados\Origen de ADO NET"
+          TopLeft="472,202" />
+        <NodeLayout
+          Size="183,42"
+          Id="Package\DW_camionesEmpleados\Destino de ADO NET"
+          TopLeft="730,209" />
+        <EdgeLayout
+          Id="Package\DW_camionesEmpleados.Paths[Salida de origen de ADO NET]"
+          TopLeft="651,226.5">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="79,0"
+              Start="0,0"
+              End="71.5,0">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="71.5,0" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <mssgm:EdgeLabel
+              BoundingBox="0,0,0,0"
+              RelativePosition="Any" />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </TaskHost>
+  <PipelineComponentMetadata
+    design-time-name="Package\DW_camionesEmpleados\Destino de ADO NET">
+    <Properties>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <PipelineComponentMetadata
+    design-time-name="Package\DW_camionesEmpleados\Origen de ADO NET">
+    <Properties>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <TaskHost
+    design-time-name="Package\DW_Clientes">
+    <LayoutInfo>
+      <GraphLayout
+        Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mssgm="clr-namespace:Microsoft.SqlServer.Graph.Model;assembly=Microsoft.SqlServer.Graph">
+        <NodeLayout
+          Size="183,42"
+          Id="Package\DW_Clientes\Destino de ADO NET"
+          TopLeft="748,182" />
+        <NodeLayout
+          Size="179,42"
+          Id="Package\DW_Clientes\Origen de ADO NET"
+          TopLeft="467,181" />
+        <EdgeLayout
+          Id="Package\DW_Clientes.Paths[Salida de origen de ADO NET]"
+          TopLeft="646,202.5">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="102,0"
+              Start="0,0"
+              End="94.5,0">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="94.5,0" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <mssgm:EdgeLabel
+              BoundingBox="0,0,0,0"
+              RelativePosition="Any" />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </TaskHost>
+  <PipelineComponentMetadata
+    design-time-name="Package\DW_Clientes\Destino de ADO NET">
+    <Properties>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <PipelineComponentMetadata
+    design-time-name="Package\DW_Clientes\Origen de ADO NET">
+    <Properties>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <TaskHost
+    design-time-name="Package\DW_Empleados">
+    <LayoutInfo>
+      <GraphLayout
+        Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mssgm="clr-namespace:Microsoft.SqlServer.Graph.Model;assembly=Microsoft.SqlServer.Graph">
+        <NodeLayout
+          Size="179,42"
+          Id="Package\DW_Empleados\Origen de ADO NET"
+          TopLeft="501,172" />
+        <NodeLayout
+          Size="183,42"
+          Id="Package\DW_Empleados\Destino de ADO NET"
+          TopLeft="755,172" />
+        <EdgeLayout
+          Id="Package\DW_Empleados.Paths[Salida de origen de ADO NET]"
+          TopLeft="680,193">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="75,0"
+              Start="0,0"
+              End="67.5,0">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="67.5,0" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <mssgm:EdgeLabel
+              BoundingBox="0,0,0,0"
+              RelativePosition="Any" />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </TaskHost>
+  <PipelineComponentMetadata
+    design-time-name="Package\DW_Empleados\Destino de ADO NET">
+    <Properties>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <PipelineComponentMetadata
+    design-time-name="Package\DW_Empleados\Origen de ADO NET">
+    <Properties>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <TaskHost
+    design-time-name="Package\DW_Productos">
+    <LayoutInfo>
+      <GraphLayout
+        Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mssgm="clr-namespace:Microsoft.SqlServer.Graph.Model;assembly=Microsoft.SqlServer.Graph">
+        <NodeLayout
+          Size="183,42"
+          Id="Package\DW_Productos\Destino de ADO NET"
+          TopLeft="733,201" />
+        <NodeLayout
+          Size="179,42"
+          Id="Package\DW_Productos\Origen de ADO NET"
+          TopLeft="453,195" />
+        <EdgeLayout
+          Id="Package\DW_Productos.Paths[Salida de origen de ADO NET]"
+          TopLeft="632,219">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="101,0"
+              Start="0,0"
+              End="93.5,0">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="93.5,0" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <mssgm:EdgeLabel
+              BoundingBox="0,0,0,0"
+              RelativePosition="Any" />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </TaskHost>
+  <PipelineComponentMetadata
+    design-time-name="Package\DW_Productos\Destino de ADO NET">
+    <Properties>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <PipelineComponentMetadata
+    design-time-name="Package\DW_Productos\Origen de ADO NET">
+    <Properties>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <TaskHost
+    design-time-name="Package\DW_Tiempo">
+    <LayoutInfo>
+      <GraphLayout
+        Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mssgm="clr-namespace:Microsoft.SqlServer.Graph.Model;assembly=Microsoft.SqlServer.Graph">
+        <NodeLayout
+          Size="183,42"
+          Id="Package\DW_Tiempo\Destino de ADO NET"
+          TopLeft="749,187" />
+        <NodeLayout
+          Size="179,42"
+          Id="Package\DW_Tiempo\Origen de ADO NET"
+          TopLeft="469,184" />
+        <EdgeLayout
+          Id="Package\DW_Tiempo.Paths[Salida de origen de ADO NET]"
+          TopLeft="648,206.5">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="101,0"
+              Start="0,0"
+              End="93.5,0">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="93.5,0" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <mssgm:EdgeLabel
+              BoundingBox="0,0,0,0"
+              RelativePosition="Any" />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </TaskHost>
+  <PipelineComponentMetadata
+    design-time-name="Package\DW_Tiempo\Destino de ADO NET">
+    <Properties>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <PipelineComponentMetadata
+    design-time-name="Package\DW_Tiempo\Origen de ADO NET">
+    <Properties>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <TaskHost
+    design-time-name="Package\Hechos">
+    <LayoutInfo>
+      <GraphLayout
+        Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mssgm="clr-namespace:Microsoft.SqlServer.Graph.Model;assembly=Microsoft.SqlServer.Graph">
+        <NodeLayout
+          Size="179,42"
+          Id="Package\Hechos\Origen de ADO NET"
+          TopLeft="486,215" />
+        <NodeLayout
+          Size="183,42"
+          Id="Package\Hechos\Destino de ADO NET"
+          TopLeft="778,237" />
+        <EdgeLayout
+          Id="Package\Hechos.Paths[Salida de origen de ADO NET]"
+          TopLeft="665,236">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="113,22"
+              Start="0,0"
+              End="105.5,22">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="52.5,0" />
+                  <mssgle:CubicBezierSegment
+                    Point1="52.5,0"
+                    Point2="56.5,0"
+                    Point3="56.5,4" />
+                  <mssgle:LineSegment
+                    End="56.5,18" />
+                  <mssgle:CubicBezierSegment
+                    Point1="56.5,18"
+                    Point2="56.5,22"
+                    Point3="60.5,22" />
+                  <mssgle:LineSegment
+                    End="105.5,22" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <mssgm:EdgeLabel
+              BoundingBox="0,0,0,0"
+              RelativePosition="Any" />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+      </GraphLayout>
+    </LayoutInfo>
+  </TaskHost>
+  <PipelineComponentMetadata
+    design-time-name="Package\Hechos\Destino de ADO NET">
+    <Properties>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <PipelineComponentMetadata
+    design-time-name="Package\Hechos\Origen de ADO NET">
+    <Properties>
+      <Property>
+        <Name>DataSourceViewID</Name>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+</Objects>]]></DTS:DesignTimeProperties>
+</DTS:Executable>

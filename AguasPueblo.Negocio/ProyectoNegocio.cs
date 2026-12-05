@@ -7,6 +7,7 @@ public class ProyectoNegocio
 {
     private readonly ProyectoDatos _proyectoDatos = new ProyectoDatos();
     private readonly UsuarioDatos _usuarioDatos = new UsuarioDatos();
+    private readonly SubproyectoDatos _subproyectoDatos = new SubproyectoDatos();
     private readonly CategoriaDatos _categoriaDatos = new CategoriaDatos();
     private readonly AuditoriaNegocio _auditoria = new AuditoriaNegocio();
 
@@ -47,6 +48,8 @@ public class ProyectoNegocio
 
         Proyecto limpio = ValidarYLimpiar(proyecto);
         limpio.CodigoProyecto = proyecto.CodigoProyecto;
+
+        ValidarFechaContraSubproyectos(proyecto.CodigoProyecto, limpio.Fecha);
 
         int filas;
         try
@@ -131,6 +134,38 @@ public class ProyectoNegocio
             AuditoriaNegocio.Modulos.Proyectos, codigoProyecto);
     }
 
+    // La fecha del proyecto no puede quedar después de la fecha de alguno de sus subproyectos
+    // (un subproyecto no puede haber empezado antes que el proyecto).
+    private void ValidarFechaContraSubproyectos(int codigoProyecto, DateTime fechaProyecto)
+    {
+        List<Subproyecto> subproyectos;
+        try
+        {
+            subproyectos = _subproyectoDatos.Listar(codigoProyecto, null, null);
+        }
+        catch (DatosException ex)
+        {
+            throw NegocioException.Desde(ex);
+        }
+
+        bool hayAlguno = false;
+        DateTime masAntigua = DateTime.MinValue;
+        foreach (Subproyecto subproyecto in subproyectos)
+        {
+            if (!hayAlguno || subproyecto.Fecha < masAntigua)
+            {
+                masAntigua = subproyecto.Fecha;
+                hayAlguno = true;
+            }
+        }
+
+        if (hayAlguno && fechaProyecto.Date > masAntigua.Date)
+        {
+            throw new NegocioException("La fecha del proyecto no puede ser posterior a la de su subproyecto más antiguo ("
+                + masAntigua.ToString("dd/MM/yyyy") + ").");
+        }
+    }
+
     // Si el proyecto tiene subproyectos Activos, no se puede desactivar ni finalizar.
     private void ValidarSinSubproyectosActivos(int codigoProyecto, string estado)
     {
@@ -206,6 +241,7 @@ public class ProyectoNegocio
         string nombre = Validador.NombrePersona(proyecto.Nombre,
             "Ingrese el nombre del proyecto.", 100,
             "El nombre no puede tener más de 100 caracteres.");
+        Validador.LargoMinimo(nombre, 4, "El nombre del proyecto debe tener al menos 4 caracteres.");
 
         string? descripcion = Validador.TextoOpcional(proyecto.Descripcion, 255,
             "La descripción no puede tener más de 255 caracteres.");
