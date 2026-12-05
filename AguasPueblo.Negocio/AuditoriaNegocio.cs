@@ -69,6 +69,10 @@ public class AuditoriaNegocio
 
         // Configuracion
         public const string GenerarRespaldo = "Generacion de respaldo";
+
+        // Verificacion en dos pasos
+        public const string ActivarDosPasos = "Activacion de verificacion en dos pasos";
+        public const string RestablecerDosPasos = "Restablecimiento de dos pasos";
     }
 
     public static class Modulos

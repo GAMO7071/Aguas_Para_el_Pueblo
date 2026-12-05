@@ -88,6 +88,9 @@
                     <Button x:Name="btnNuevo" Content="Nuevo" Height="34" Padding="20,0" Margin="0,0,10,0"
                             Style="{StaticResource EstiloBotonSecundario}"
                             Click="btnNuevo_Click"/>
+                    <Button x:Name="btnRestablecerDosPasos" Content="Restablecer 2 pasos" Height="34" Padding="20,0" Margin="0,0,10,0"
+                            Style="{StaticResource EstiloBotonSecundario}"
+                            Click="btnRestablecerDosPasos_Click"/>
                     <Button x:Name="btnGuardar" Content="Guardar" Height="34" Padding="20,0"
                             Style="{StaticResource EstiloBotonPrimario}"
                             Click="btnGuardar_Click"/>

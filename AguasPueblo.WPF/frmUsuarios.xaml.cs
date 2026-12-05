@@ -9,6 +9,7 @@ namespace AguasPueblo.WPF;
 public partial class frmUsuarios : UserControl
 {
     private readonly UsuarioNegocio _usuarioNegocio = new UsuarioNegocio();
+    private readonly DosPasosNegocio _dosPasosNegocio = new DosPasosNegocio();
     private int _codigoSeleccionado = 0;          // 0 = usuario nuevo
     private string _estadoOriginal = Estados.Activo;
 
@@ -118,6 +119,29 @@ public partial class frmUsuarios : UserControl
     {
         lblMensaje.Text = "";
         CargarLista();
+    }
+
+    // Borra la clave del autenticador del usuario seleccionado (perdió o cambió de celular).
+    // En su próximo inicio de sesión vuelve a enlazar el celular.
+    private void btnRestablecerDosPasos_Click(object sender, RoutedEventArgs e)
+    {
+        lblMensaje.Text = "";
+
+        if (_codigoSeleccionado <= 0)
+        {
+            MostrarMensaje("Seleccione un usuario de la lista.", true);
+            return;
+        }
+
+        try
+        {
+            _dosPasosNegocio.Restablecer(_codigoSeleccionado);
+            MostrarMensaje("Verificación en dos pasos restablecida. El usuario enlazará su celular de nuevo al iniciar sesión.", false);
+        }
+        catch (NegocioException ex)
+        {
+            MostrarMensaje(ex.Message, true);
+        }
     }
 
     private void btnNuevo_Click(object sender, RoutedEventArgs e)

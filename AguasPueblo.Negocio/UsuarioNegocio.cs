@@ -8,8 +8,18 @@ public class UsuarioNegocio
     private readonly UsuarioDatos _usuarioDatos = new UsuarioDatos();
     private readonly AuditoriaNegocio _auditoria = new AuditoriaNegocio();
 
-    // CU-01 Iniciar sesión. Devuelve el usuario o lanza NegocioException con el mensaje a mostrar.
+    // CU-01 Iniciar sesión (sin verificación en dos pasos). Devuelve el usuario o lanza
+    // NegocioException con el mensaje a mostrar.
     public Usuario IniciarSesion(string email, string contrasena)
+    {
+        Usuario usuario = ValidarCredenciales(email, contrasena);
+        CompletarInicioSesion(usuario);
+        return usuario;
+    }
+
+    // Primer paso del inicio de sesión: comprueba correo, contraseña y estado.
+    // No abre la sesión todavía; así la pantalla puede pedir antes el segundo paso.
+    public Usuario ValidarCredenciales(string email, string contrasena)
     {
         email = email.Trim();
 
@@ -47,13 +57,17 @@ public class UsuarioNegocio
         }
 
         usuario.Contrasena = string.Empty; // el hash no se queda en memoria
+        return usuario;
+    }
 
+    // Último paso del inicio de sesión: registra la auditoría y abre la sesión.
+    public void CompletarInicioSesion(Usuario usuario)
+    {
         _auditoria.Registrar(usuario.CodigoUsuario,
             AuditoriaNegocio.Acciones.InicioSesion,
             AuditoriaNegocio.Modulos.Acceso);
 
         Sesion.Iniciar(usuario);
-        return usuario;
     }
 
     // CU-02 Crear usuario. La contraseña llega en texto y aquí se convierte en hash BCrypt.
