@@ -6,12 +6,18 @@ using AguasPueblo.Negocio;
 
 namespace AguasPueblo.WPF;
 
+/// <summary>
+/// Pantalla de gestión de categorías (CU-15).
+/// </summary>
 public partial class frmCategorias : UserControl
 {
     private readonly CategoriaNegocio _categoriaNegocio = new CategoriaNegocio();
     private int _codigoSeleccionado = 0;          // 0 = categoría nueva
     private string _estadoOriginal = Estados.Activo;
 
+    /// <summary>
+    /// Inicializa una nueva instancia de «frmCategorias».
+    /// </summary>
     public frmCategorias()
     {
         InitializeComponent();

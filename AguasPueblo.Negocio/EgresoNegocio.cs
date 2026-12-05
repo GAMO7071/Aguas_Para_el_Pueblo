@@ -3,6 +3,9 @@ using AguasPueblo.Entidades;
 
 namespace AguasPueblo.Negocio;
 
+/// <summary>
+/// Reglas de negocio de los egresos (CU-10 a CU-13).
+/// </summary>
 public class EgresoNegocio
 {
     private readonly EgresoDatos _egresoDatos = new EgresoDatos();
@@ -13,6 +16,12 @@ public class EgresoNegocio
     private readonly AuditoriaNegocio _auditoria = new AuditoriaNegocio();
 
     // CU-10: registra un egreso. El monto llega como texto. Devuelve el código nuevo.
+    /// <summary>
+    /// Valida los datos del egreso, aplica las reglas de negocio y lo registra. Se audita la acción.
+    /// </summary>
+    /// <param name="egreso">Egreso.</param>
+    /// <param name="textoMonto">Monto tal como lo escribió el usuario.</param>
+    /// <returns>Código generado para el registro nuevo.</returns>
     public int Insertar(Egreso egreso, string textoMonto)
     {
         Usuario usuario = ValidarPermiso();
@@ -44,6 +53,11 @@ public class EgresoNegocio
     }
 
     // CU-11: modifica un egreso Activo.
+    /// <summary>
+    /// Valida y guarda los cambios del egreso. Se audita la acción.
+    /// </summary>
+    /// <param name="egreso">Egreso.</param>
+    /// <param name="textoMonto">Monto tal como lo escribió el usuario.</param>
     public void Modificar(Egreso egreso, string textoMonto)
     {
         Usuario usuario = ValidarPermiso();
@@ -91,6 +105,11 @@ public class EgresoNegocio
     }
 
     // CU-13: "eliminar" un egreso es anularlo (Inactivo). También se puede reactivar.
+    /// <summary>
+    /// Cambia el estado del egreso (Activo, Inactivo o Finalizado) tras comprobar las reglas. Se audita la acción.
+    /// </summary>
+    /// <param name="codigoEgreso">Código del egreso.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
     public void CambiarEstado(int codigoEgreso, string estado)
     {
         Usuario usuario = ValidarPermiso();
@@ -141,6 +160,13 @@ public class EgresoNegocio
     }
 
     // CU-12: consultar egresos (de un proyecto o de todos). Consultar no se audita.
+    /// <summary>
+    /// Lista los egresos según los filtros; los filtros se limpian antes de consultar.
+    /// </summary>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
+    /// <param name="texto">Texto a buscar; vacío para no filtrar.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<Egreso> Listar(int? codigoProyecto, string? texto, string? estado)
     {
         ValidarPermiso();
@@ -158,6 +184,11 @@ public class EgresoNegocio
         }
     }
 
+    /// <summary>
+    /// Obtiene el egreso por su código.
+    /// </summary>
+    /// <param name="codigoEgreso">Código del egreso.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public Egreso? ObtenerPorCodigo(int codigoEgreso)
     {
         ValidarPermiso();

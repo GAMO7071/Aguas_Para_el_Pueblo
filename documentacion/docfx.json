@@ -1,0 +1,30 @@
+{
+  "metadata": [
+    {
+      "src": [
+        {
+          "src": "..",
+          "files": [
+            "AguasPueblo.Entidades/*.csproj",
+            "AguasPueblo.Datos/*.csproj",
+            "AguasPueblo.Negocio/*.csproj",
+            "AguasPueblo.WPF/*.csproj"
+          ]
+        }
+      ],
+      "dest": "api"
+    }
+  ],
+  "build": {
+    "content": [
+      { "files": [ "api/**.yml", "api/index.md" ] },
+      { "files": [ "toc.yml", "index.md" ] }
+    ],
+    "dest": "_site",
+    "globalMetadata": {
+      "_appTitle": "Agua para el Pueblo - Documentación del código",
+      "_enableSearch": true
+    },
+    "template": [ "default", "modern" ]
+  }
+}

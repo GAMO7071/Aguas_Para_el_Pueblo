@@ -4,9 +4,17 @@ using Microsoft.Data.SqlClient;
 
 namespace AguasPueblo.Datos;
 
+/// <summary>
+/// Acceso a datos de los egresos mediante procedimientos almacenados.
+/// </summary>
 public class EgresoDatos
 {
     // Llama a Egreso_Insertar. Devuelve el código nuevo.
+    /// <summary>
+    /// Inserta un egreso en la base de datos mediante el procedimiento Egreso_Insertar.
+    /// </summary>
+    /// <param name="egreso">Egreso.</param>
+    /// <returns>Código generado para el registro nuevo.</returns>
     public int Insertar(Egreso egreso)
     {
         try
@@ -43,6 +51,11 @@ public class EgresoDatos
     }
 
     // Llama a Egreso_Modificar. Devuelve las filas cambiadas (0 = el código no existe).
+    /// <summary>
+    /// Modifica los datos del egreso mediante el procedimiento Egreso_Modificar.
+    /// </summary>
+    /// <param name="egreso">Egreso.</param>
+    /// <returns>Número de filas afectadas.</returns>
     public int Modificar(Egreso egreso)
     {
         try
@@ -79,6 +92,12 @@ public class EgresoDatos
     }
 
     // Llama a Egreso_CambiarEstado (anular o reactivar). Devuelve las filas cambiadas.
+    /// <summary>
+    /// Cambia el estado del egreso mediante el procedimiento Egreso_CambiarEstado.
+    /// </summary>
+    /// <param name="codigoEgreso">Código del egreso.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Número de filas afectadas.</returns>
     public int CambiarEstado(int codigoEgreso, string estado)
     {
         try
@@ -104,6 +123,13 @@ public class EgresoDatos
     }
 
     // Llama a Egreso_Listar. Los filtros son opcionales (null = sin filtro).
+    /// <summary>
+    /// Lista los egresos con los filtros indicados mediante el procedimiento Egreso_Listar.
+    /// </summary>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
+    /// <param name="texto">Texto a buscar en los campos principales; null para no filtrar.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<Egreso> Listar(int? codigoProyecto, string? texto, string? estado)
     {
         try
@@ -144,6 +170,11 @@ public class EgresoDatos
     }
 
     // Llama a Egreso_ObtenerPorCodigo. Devuelve null si no existe.
+    /// <summary>
+    /// Busca el egreso por su código mediante el procedimiento Egreso_ObtenerPorCodigo.
+    /// </summary>
+    /// <param name="codigoEgreso">Código del egreso.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public Egreso? ObtenerPorCodigo(int codigoEgreso)
     {
         try
@@ -177,6 +208,12 @@ public class EgresoDatos
 
     // Llama a Egreso_TotalPorSubproyecto: suma de los egresos Activos del subproyecto.
     // codigoEgresoExcluir = el egreso que se está modificando (null = no excluir ninguno).
+    /// <summary>
+    /// Suma los egresos activos de un subproyecto (ejecutado), sin contar el egreso que se está modificando.
+    /// </summary>
+    /// <param name="codigoSubproyecto">Código del subproyecto.</param>
+    /// <param name="codigoEgresoExcluir">Egreso que no se cuenta (al modificarlo); null si no hay.</param>
+    /// <returns>Monto calculado.</returns>
     public decimal TotalPorSubproyecto(int codigoSubproyecto, int? codigoEgresoExcluir)
     {
         try

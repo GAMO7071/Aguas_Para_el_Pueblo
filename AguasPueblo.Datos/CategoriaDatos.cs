@@ -4,9 +4,17 @@ using Microsoft.Data.SqlClient;
 
 namespace AguasPueblo.Datos;
 
+/// <summary>
+/// Acceso a datos de las categorías mediante procedimientos almacenados.
+/// </summary>
 public class CategoriaDatos
 {
     // Llama a Categoria_Insertar. Devuelve el código nuevo.
+    /// <summary>
+    /// Inserta una categoría en la base de datos mediante el procedimiento Categoria_Insertar.
+    /// </summary>
+    /// <param name="categoria">Categoría.</param>
+    /// <returns>Código generado para el registro nuevo.</returns>
     public int Insertar(Categoria categoria)
     {
         try
@@ -34,6 +42,11 @@ public class CategoriaDatos
     }
 
     // Llama a Categoria_Modificar. Devuelve las filas cambiadas (0 = el código no existe).
+    /// <summary>
+    /// Modifica los datos de la categoría mediante el procedimiento Categoria_Modificar.
+    /// </summary>
+    /// <param name="categoria">Categoría.</param>
+    /// <returns>Número de filas afectadas.</returns>
     public int Modificar(Categoria categoria)
     {
         try
@@ -61,6 +74,12 @@ public class CategoriaDatos
     }
 
     // Llama a Categoria_CambiarEstado (desactivar o reactivar). Devuelve las filas cambiadas.
+    /// <summary>
+    /// Cambia el estado de la categoría mediante el procedimiento Categoria_CambiarEstado.
+    /// </summary>
+    /// <param name="codigoCategoria">Código de la categoría.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Número de filas afectadas.</returns>
     public int CambiarEstado(int codigoCategoria, string estado)
     {
         try
@@ -87,6 +106,13 @@ public class CategoriaDatos
 
     // Llama a Categoria_Listar. Los tres filtros son opcionales (null = sin filtro).
     // Sirve también para llenar combos de otras pantallas: Listar(null, TiposCategoria.Egreso, Estados.Activo).
+    /// <summary>
+    /// Lista las categorías con los filtros indicados mediante el procedimiento Categoria_Listar.
+    /// </summary>
+    /// <param name="texto">Texto a buscar en los campos principales; null para no filtrar.</param>
+    /// <param name="tipo">Tipo.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<Categoria> Listar(string? texto, string? tipo, string? estado)
     {
         try
@@ -121,6 +147,11 @@ public class CategoriaDatos
     }
 
     // Llama a Categoria_ObtenerPorCodigo. Devuelve null si no existe.
+    /// <summary>
+    /// Busca la categoría por su código mediante el procedimiento Categoria_ObtenerPorCodigo.
+    /// </summary>
+    /// <param name="codigoCategoria">Código de la categoría.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public Categoria? ObtenerPorCodigo(int codigoCategoria)
     {
         try

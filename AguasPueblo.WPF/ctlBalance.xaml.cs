@@ -4,16 +4,25 @@ using AguasPueblo.Negocio;
 
 namespace AguasPueblo.WPF;
 
+/// <summary>
+/// Control que muestra el balance de un proyecto.
+/// </summary>
 public partial class ctlBalance : UserControl
 {
     private readonly BalanceNegocio _balanceNegocio = new BalanceNegocio();
 
+    /// <summary>
+    /// Inicializa una nueva instancia de «ctlBalance».
+    /// </summary>
     public ctlBalance()
     {
         InitializeComponent();
     }
 
     // Deja el recuadro sin cifras (cuando no hay proyecto elegido).
+    /// <summary>
+    /// Borra los valores mostrados.
+    /// </summary>
     public void Limpiar()
     {
         lblTotalIngresos.Text = "-";
@@ -23,6 +32,10 @@ public partial class ctlBalance : UserControl
     }
 
     // Calcula y muestra el balance del proyecto elegido.
+    /// <summary>
+    /// Muestra el balance del proyecto indicado.
+    /// </summary>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
     public void Mostrar(int codigoProyecto)
     {
         if (codigoProyecto <= 0)

@@ -3,10 +3,16 @@ using AguasPueblo.Negocio;
 
 namespace AguasPueblo.WPF;
 
+/// <summary>
+/// Ventana de inicio de sesión (CU-01).
+/// </summary>
 public partial class frmLogin : Window
 {
     private readonly UsuarioNegocio _usuarioNegocio = new UsuarioNegocio();
 
+    /// <summary>
+    /// Inicializa una nueva instancia de «frmLogin».
+    /// </summary>
     public frmLogin()
     {
         InitializeComponent();

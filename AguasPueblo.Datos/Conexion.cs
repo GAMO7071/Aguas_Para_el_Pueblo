@@ -3,9 +3,16 @@ using Microsoft.Data.SqlClient;
 
 namespace AguasPueblo.Datos;
 
+/// <summary>
+/// Crea las conexiones a SQL Server con la cadena de conexión de App.config.
+/// </summary>
 public static class Conexion
 {
     // Crea la conexión con la cadena 'AguasPueblo' de App.config.
+    /// <summary>
+    /// Crea una conexión nueva a SQL Server con la cadena de conexión de App.config.
+    /// </summary>
+    /// <returns>Resultado de la operación.</returns>
     public static SqlConnection Crear()
     {
         string? cadena = null;

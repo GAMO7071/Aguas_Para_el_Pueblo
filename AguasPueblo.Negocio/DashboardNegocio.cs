@@ -4,6 +4,9 @@ using AguasPueblo.Entidades;
 
 namespace AguasPueblo.Negocio;
 
+/// <summary>
+/// Arma los indicadores de la pantalla de inicio según el perfil.
+/// </summary>
 public class DashboardNegocio
 {
     // Cuántos movimientos de auditoría se muestran en el dashboard.
@@ -11,6 +14,10 @@ public class DashboardNegocio
 
     private readonly DashboardDatos _dashboardDatos = new DashboardDatos();
 
+    /// <summary>
+    /// Arma los indicadores del inicio con lo que el perfil de la sesión puede ver.
+    /// </summary>
+    /// <returns>Resultado de la operación.</returns>
     public ResumenDashboard ObtenerResumen()
     {
         if (Sesion.UsuarioActual == null)

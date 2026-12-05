@@ -4,9 +4,19 @@ using Microsoft.Data.SqlClient;
 
 namespace AguasPueblo.Datos;
 
+/// <summary>
+/// Acceso a datos de los reportes y de las líneas de ingresos y egresos.
+/// </summary>
 public class ReporteDatos
 {
     // Llama a Reporte_Ingresos: ingresos Activos del período (y del proyecto, si se indica).
+    /// <summary>
+    /// Lista los ingresos activos del periodo, de todos los proyectos o de uno.
+    /// </summary>
+    /// <param name="desde">Fecha inicial.</param>
+    /// <param name="hasta">Fecha final.</param>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<LineaReporte> ListarIngresos(DateTime desde, DateTime hasta, int? codigoProyecto)
     {
         List<LineaReporte> lista = new List<LineaReporte>();
@@ -63,6 +73,13 @@ public class ReporteDatos
     }
 
     // Llama a Reporte_Egresos: egresos Activos del período (y del proyecto, si se indica).
+    /// <summary>
+    /// Lista los egresos activos del periodo, de todos los proyectos o de uno.
+    /// </summary>
+    /// <param name="desde">Fecha inicial.</param>
+    /// <param name="hasta">Fecha final.</param>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<LineaReporte> ListarEgresos(DateTime desde, DateTime hasta, int? codigoProyecto)
     {
         List<LineaReporte> lista = new List<LineaReporte>();
@@ -123,6 +140,11 @@ public class ReporteDatos
     }
 
     // Llama a Reporte_Insertar. Devuelve el código del reporte nuevo.
+    /// <summary>
+    /// Inserta un reporte en la base de datos mediante el procedimiento Reporte_Insertar.
+    /// </summary>
+    /// <param name="reporte">Reporte.</param>
+    /// <returns>Código generado para el registro nuevo.</returns>
     public int Insertar(Reporte reporte)
     {
         try
@@ -153,6 +175,13 @@ public class ReporteDatos
 
     // Llama a Reporte_Listar. Los tres filtros son opcionales (null = sin filtro).
     // Las fechas filtran por el día en que se generó el reporte.
+    /// <summary>
+    /// Lista los reportes con los filtros indicados mediante el procedimiento Reporte_Listar.
+    /// </summary>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
+    /// <param name="desde">Fecha inicial; null para no filtrar.</param>
+    /// <param name="hasta">Fecha final; null para no filtrar.</param>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<Reporte> Listar(int? codigoProyecto, DateTime? desde, DateTime? hasta)
     {
         List<Reporte> lista = new List<Reporte>();
@@ -189,6 +218,11 @@ public class ReporteDatos
     }
 
     // Llama a Reporte_ObtenerPorCodigo. Devuelve null si no existe.
+    /// <summary>
+    /// Busca el reporte por su código mediante el procedimiento Reporte_ObtenerPorCodigo.
+    /// </summary>
+    /// <param name="codigoReporte">Código del reporte.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public Reporte? ObtenerPorCodigo(int codigoReporte)
     {
         try

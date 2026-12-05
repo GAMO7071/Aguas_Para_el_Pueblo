@@ -6,13 +6,24 @@ namespace AguasPueblo.Negocio;
 
 // Validaciones que se repiten en todos los módulos.
 // Cada método devuelve el valor ya limpio o lanza NegocioException con el mensaje a mostrar.
+/// <summary>
+/// Validaciones repetidas del sistema (textos, montos, correo, RTN, teléfono y contraseña).
+/// </summary>
 public static class Validador
 {
     // Monto mínimo (en lempiras) para ingresos y para el presupuesto de un proyecto.
     // Los egresos no tienen mínimo.
+    /// <summary>
+    /// Monto mínimo permitido en ingresos y presupuestos (L 100.00).
+    /// </summary>
     public const decimal MontoMinimoPermitido = 100m;
 
     // Texto vacío o con solo espacios = null. Si trae texto, lo devuelve sin espacios sobrantes.
+    /// <summary>
+    /// Quita los espacios de los extremos; devuelve null si el texto queda vacío.
+    /// </summary>
+    /// <param name="texto">Texto a buscar; vacío para no filtrar.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public static string? Vacio(string? texto)
     {
         if (string.IsNullOrWhiteSpace(texto))
@@ -26,6 +37,14 @@ public static class Validador
 
     // Texto que no puede quedar vacío ni pasar del largo máximo.
     // Usa Vacio para limpiar el texto, así la limpieza vive en un solo método.
+    /// <summary>
+    /// Valida un texto obligatorio: largo, un solo espacio entre palabras y no más de dos letras iguales seguidas.
+    /// </summary>
+    /// <param name="valor">Valor escrito por el usuario.</param>
+    /// <param name="mensajeVacio">Mensaje si el valor está vacío.</param>
+    /// <param name="maximo">Largo máximo permitido.</param>
+    /// <param name="mensajeLargo">Mensaje si el valor es demasiado largo.</param>
+    /// <returns>Texto resultante.</returns>
     public static string TextoObligatorio(string? valor, string mensajeVacio, int maximo, string mensajeLargo)
     {
         string? limpio = Vacio(valor);
@@ -44,6 +63,13 @@ public static class Validador
     }
 
     // Texto que puede quedar vacío (devuelve null), pero no pasar del largo máximo.
+    /// <summary>
+    /// Valida un texto opcional con las mismas reglas; devuelve null si está vacío.
+    /// </summary>
+    /// <param name="valor">Valor escrito por el usuario.</param>
+    /// <param name="maximo">Largo máximo permitido.</param>
+    /// <param name="mensajeLargo">Mensaje si el valor es demasiado largo.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public static string? TextoOpcional(string? valor, int maximo, string mensajeLargo)
     {
         string? limpio = Vacio(valor);
@@ -101,6 +127,14 @@ public static class Validador
 
     // Nombre de una persona: obligatorio, con largo máximo y que no sea solo números o símbolos
     // (debe tener al menos una letra).
+    /// <summary>
+    /// Valida el nombre de una persona o proveedor: solo letras y mínimo 2.
+    /// </summary>
+    /// <param name="valor">Valor escrito por el usuario.</param>
+    /// <param name="mensajeVacio">Mensaje si el valor está vacío.</param>
+    /// <param name="maximo">Largo máximo permitido.</param>
+    /// <param name="mensajeLargo">Mensaje si el valor es demasiado largo.</param>
+    /// <returns>Texto resultante.</returns>
     public static string NombrePersona(string? valor, string mensajeVacio, int maximo, string mensajeLargo)
     {
         string nombre = TextoObligatorio(valor, mensajeVacio, maximo, mensajeLargo);
@@ -127,6 +161,12 @@ public static class Validador
     }
 
     // Revisa que un texto ya limpio tenga al menos el largo mínimo indicado.
+    /// <summary>
+    /// Lanza una NegocioException si el texto es más corto que el mínimo.
+    /// </summary>
+    /// <param name="texto">Texto a buscar; vacío para no filtrar.</param>
+    /// <param name="minimo">Valor o largo mínimo permitido.</param>
+    /// <param name="mensaje">Mensaje a mostrar.</param>
     public static void LargoMinimo(string texto, int minimo, string mensaje)
     {
         if (texto.Length < minimo)
@@ -136,6 +176,11 @@ public static class Validador
     }
 
     // RTN: obligatorio y exactamente 14 números (sin guiones, espacios ni letras).
+    /// <summary>
+    /// Valida el RTN: 14 números que no pueden ser todos iguales.
+    /// </summary>
+    /// <param name="valor">Valor escrito por el usuario.</param>
+    /// <returns>Texto resultante.</returns>
     public static string Rtn(string? valor)
     {
         string? rtn = Vacio(valor);
@@ -178,6 +223,12 @@ public static class Validador
 
     // Teléfono obligatorio: exactamente 8 números, solo números, y el primero debe ser
     // 2, 3, 8 o 9 (números de Honduras).
+    /// <summary>
+    /// Valida el teléfono: 8 números que empiezan con 2, 3, 8 o 9.
+    /// </summary>
+    /// <param name="valor">Valor escrito por el usuario.</param>
+    /// <param name="mensajeVacio">Mensaje si el valor está vacío.</param>
+    /// <returns>Texto resultante.</returns>
     public static string TelefonoObligatorio(string? valor, string mensajeVacio)
     {
         string? telefono = Vacio(valor);
@@ -210,6 +261,10 @@ public static class Validador
     }
 
     // Contraseña: de 8 a 72 caracteres y que no esté formada solo por espacios.
+    /// <summary>
+    /// Valida la contraseña: de 8 a 72 caracteres y no formada solo por espacios.
+    /// </summary>
+    /// <param name="contrasena">Contraseña escrita por el usuario.</param>
     public static void Contrasena(string contrasena)
     {
         if (contrasena.Trim().Length == 0)
@@ -227,6 +282,12 @@ public static class Validador
     }
 
     // Correo que no puede quedar vacío, de hasta 100 caracteres y con formato válido.
+    /// <summary>
+    /// Valida un correo obligatorio.
+    /// </summary>
+    /// <param name="valor">Valor escrito por el usuario.</param>
+    /// <param name="mensajeVacio">Mensaje si el valor está vacío.</param>
+    /// <returns>Texto resultante.</returns>
     public static string CorreoObligatorio(string? valor, string mensajeVacio)
     {
         string? correo = Vacio(valor);
@@ -241,6 +302,11 @@ public static class Validador
     }
 
     // Correo que puede quedar vacío (devuelve null); si trae texto, se valida igual.
+    /// <summary>
+    /// Valida un correo opcional; devuelve null si está vacío.
+    /// </summary>
+    /// <param name="valor">Valor escrito por el usuario.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public static string? CorreoOpcional(string? valor)
     {
         string? correo = Vacio(valor);
@@ -255,6 +321,12 @@ public static class Validador
 
     // Convierte el texto de un monto en número. Para ingresos y egresos permitirCero = false;
     // para presupuestos, donde el monto puede ser 0, permitirCero = true.
+    /// <summary>
+    /// Convierte el texto a monto positivo con máximo 2 decimales.
+    /// </summary>
+    /// <param name="texto">Texto a buscar; vacío para no filtrar.</param>
+    /// <param name="permitirCero">Indica si se acepta el monto cero.</param>
+    /// <returns>Monto calculado.</returns>
     public static decimal Monto(string? texto, bool permitirCero)
     {
         string? limpio = Vacio(texto);
@@ -291,6 +363,12 @@ public static class Validador
     }
 
     // Igual que Monto(texto, false), pero además exige un mínimo (por ejemplo L 100.00).
+    /// <summary>
+    /// Convierte el texto a monto y exige que no sea menor al mínimo.
+    /// </summary>
+    /// <param name="texto">Texto a buscar; vacío para no filtrar.</param>
+    /// <param name="minimo">Valor o largo mínimo permitido.</param>
+    /// <returns>Monto calculado.</returns>
     public static decimal MontoConMinimo(string? texto, decimal minimo)
     {
         decimal monto = Monto(texto, false);
@@ -410,6 +488,11 @@ public static class Validador
     }
 
     // La forma de pago debe ser una de FormasPago. Devuelve el valor sin espacios sobrantes.
+    /// <summary>
+    /// Valida que la forma de pago sea una de las permitidas.
+    /// </summary>
+    /// <param name="texto">Texto a buscar; vacío para no filtrar.</param>
+    /// <returns>Texto resultante.</returns>
     public static string FormaPago(string? texto)
     {
         string forma = "";

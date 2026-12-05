@@ -4,9 +4,17 @@ using Microsoft.Data.SqlClient;
 
 namespace AguasPueblo.Datos;
 
+/// <summary>
+/// Acceso a datos de los proveedores asignados a cada subproyecto.
+/// </summary>
 public class SubproyectoProveedorDatos
 {
     // Llama a Subproyecto_Proveedor_Agregar. Si ya estaba asignado, no hace nada.
+    /// <summary>
+    /// Asigna un proveedor a un subproyecto.
+    /// </summary>
+    /// <param name="codigoSubproyecto">Código del subproyecto.</param>
+    /// <param name="codigoProveedor">Código del proveedor.</param>
     public void Agregar(int codigoSubproyecto, int codigoProveedor)
     {
         try
@@ -31,6 +39,12 @@ public class SubproyectoProveedorDatos
     }
 
     // Llama a Subproyecto_Proveedor_Quitar. Devuelve las filas borradas (0 = no estaba asignado).
+    /// <summary>
+    /// Quita un proveedor de un subproyecto.
+    /// </summary>
+    /// <param name="codigoSubproyecto">Código del subproyecto.</param>
+    /// <param name="codigoProveedor">Código del proveedor.</param>
+    /// <returns>Número de filas afectadas.</returns>
     public int Quitar(int codigoSubproyecto, int codigoProveedor)
     {
         try
@@ -56,6 +70,11 @@ public class SubproyectoProveedorDatos
     }
 
     // Llama a Subproyecto_Proveedor_Listar. Devuelve los proveedores asignados al subproyecto.
+    /// <summary>
+    /// Lista los proveedores asignados a un subproyecto.
+    /// </summary>
+    /// <param name="codigoSubproyecto">Código del subproyecto.</param>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<Proveedor> Listar(int codigoSubproyecto)
     {
         try
@@ -88,6 +107,12 @@ public class SubproyectoProveedorDatos
     }
 
     // Llama a Subproyecto_Proveedor_Existe. True si el proveedor ya está asignado.
+    /// <summary>
+    /// Indica si el proveedor ya está asignado al subproyecto.
+    /// </summary>
+    /// <param name="codigoSubproyecto">Código del subproyecto.</param>
+    /// <param name="codigoProveedor">Código del proveedor.</param>
+    /// <returns>true si se cumple la condición; false si no.</returns>
     public bool Existe(int codigoSubproyecto, int codigoProveedor)
     {
         try
@@ -114,6 +139,12 @@ public class SubproyectoProveedorDatos
     }
 
     // Llama a Subproyecto_Proveedor_ContarEgresos: egresos Activos del proveedor en ese subproyecto.
+    /// <summary>
+    /// Cuenta los egresos del subproyecto hechos con ese proveedor.
+    /// </summary>
+    /// <param name="codigoSubproyecto">Código del subproyecto.</param>
+    /// <param name="codigoProveedor">Código del proveedor.</param>
+    /// <returns>Valor entero resultante.</returns>
     public int ContarEgresos(int codigoSubproyecto, int codigoProveedor)
     {
         try

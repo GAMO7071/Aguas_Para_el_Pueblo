@@ -5,6 +5,9 @@ using AguasPueblo.Negocio;
 
 namespace AguasPueblo.WPF;
 
+/// <summary>
+/// Pantalla de gestión de egresos (CU-10 a CU-13).
+/// </summary>
 public partial class frmEgresos : UserControl
 {
     private readonly EgresoNegocio _egresoNegocio = new EgresoNegocio();
@@ -15,6 +18,9 @@ public partial class frmEgresos : UserControl
     private string _estadoOriginal = Estados.Activo;
     private int _codigoProyectoBalance = 0;       // último proyecto cuyo balance se muestra
 
+    /// <summary>
+    /// Inicializa una nueva instancia de «frmEgresos».
+    /// </summary>
     public frmEgresos()
     {
         InitializeComponent();

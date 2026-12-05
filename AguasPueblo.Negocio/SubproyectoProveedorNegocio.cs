@@ -3,6 +3,9 @@ using AguasPueblo.Entidades;
 
 namespace AguasPueblo.Negocio;
 
+/// <summary>
+/// Reglas para asignar y quitar proveedores de un subproyecto.
+/// </summary>
 public class SubproyectoProveedorNegocio
 {
     private readonly SubproyectoProveedorDatos _datos = new SubproyectoProveedorDatos();
@@ -11,6 +14,11 @@ public class SubproyectoProveedorNegocio
     private readonly AuditoriaNegocio _auditoria = new AuditoriaNegocio();
 
     // Asigna un proveedor a un subproyecto Activo. El proveedor debe estar Activo y no repetirse.
+    /// <summary>
+    /// Asigna un proveedor Activo a un subproyecto y lo audita.
+    /// </summary>
+    /// <param name="codigoSubproyecto">Código del subproyecto.</param>
+    /// <param name="codigoProveedor">Código del proveedor.</param>
     public void Agregar(int codigoSubproyecto, int codigoProveedor)
     {
         Usuario usuario = ValidarPermiso();
@@ -63,6 +71,11 @@ public class SubproyectoProveedorNegocio
     }
 
     // Quita un proveedor del subproyecto. No se puede si ya tiene egresos activos ahí.
+    /// <summary>
+    /// Quita el proveedor del subproyecto si no tiene egresos y lo audita.
+    /// </summary>
+    /// <param name="codigoSubproyecto">Código del subproyecto.</param>
+    /// <param name="codigoProveedor">Código del proveedor.</param>
     public void Quitar(int codigoSubproyecto, int codigoProveedor)
     {
         Usuario usuario = ValidarPermiso();
@@ -115,6 +128,11 @@ public class SubproyectoProveedorNegocio
     }
 
     // Proveedores asignados a un subproyecto. Consultar no se audita.
+    /// <summary>
+    /// Lista los proveedores asignados a un subproyecto.
+    /// </summary>
+    /// <param name="codigoSubproyecto">Código del subproyecto.</param>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<Proveedor> Listar(int codigoSubproyecto)
     {
         ValidarPermiso();

@@ -3,11 +3,18 @@ using AguasPueblo.Entidades;
 
 namespace AguasPueblo.Negocio;
 
+/// <summary>
+/// Reglas para consultar la auditoría (filtros y permisos).
+/// </summary>
 public class AuditoriaConsultaNegocio
 {
     private readonly AuditoriaConsultaDatos _auditoriaConsultaDatos = new AuditoriaConsultaDatos();
 
     // Consulta el historial con filtros. Un código en 0 o un texto vacío significa "sin filtro".
+    /// <summary>
+    /// Lista la auditoría para Gerente y Administrador; limpia los filtros antes de consultar.
+    /// </summary>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<RegistroAuditoria> Listar(DateTime? desde, DateTime? hasta, int codigoUsuario,
         int codigoProyecto, string? modulo, string? texto)
     {

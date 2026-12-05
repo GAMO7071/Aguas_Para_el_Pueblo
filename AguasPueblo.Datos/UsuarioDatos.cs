@@ -4,10 +4,18 @@ using Microsoft.Data.SqlClient;
 
 namespace AguasPueblo.Datos;
 
+/// <summary>
+/// Acceso a datos de los usuarios mediante procedimientos almacenados.
+/// </summary>
 public class UsuarioDatos
 {
     // Llama a Usuarios_ObtenerParaLogin. Devuelve null si el correo no existe.
     // Es el único método que trae el hash de la contraseña.
+    /// <summary>
+    /// Busca al usuario por correo para iniciar sesión; es el único método que devuelve el hash de la contraseña.
+    /// </summary>
+    /// <param name="email">Correo electrónico.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public Usuario? ObtenerParaLogin(string email)
     {
         try
@@ -43,6 +51,12 @@ public class UsuarioDatos
 
     // Llama a Usuarios_Insertar. contrasenaHash es el hash BCrypt (se genera en Negocio).
     // Devuelve el código nuevo.
+    /// <summary>
+    /// Inserta un usuario en la base de datos mediante el procedimiento Usuarios_Insertar.
+    /// </summary>
+    /// <param name="usuario">Usuario.</param>
+    /// <param name="contrasenaHash">Hash BCrypt de la contraseña.</param>
+    /// <returns>Código generado para el registro nuevo.</returns>
     public int Insertar(Usuario usuario, string contrasenaHash)
     {
         try
@@ -72,6 +86,12 @@ public class UsuarioDatos
 
     // Llama a Usuarios_Modificar. Si contrasenaHash es null, la contraseña no cambia.
     // Devuelve las filas cambiadas (0 = el código no existe).
+    /// <summary>
+    /// Modifica los datos del usuario mediante el procedimiento Usuarios_Modificar.
+    /// </summary>
+    /// <param name="usuario">Usuario.</param>
+    /// <param name="contrasenaHash">Hash BCrypt de la contraseña.</param>
+    /// <returns>Número de filas afectadas.</returns>
     public int Modificar(Usuario usuario, string? contrasenaHash)
     {
         try
@@ -100,6 +120,12 @@ public class UsuarioDatos
     }
 
     // Llama a Usuarios_CambiarEstado (desactivar o reactivar). Devuelve las filas cambiadas.
+    /// <summary>
+    /// Cambia el estado del usuario mediante el procedimiento Usuarios_CambiarEstado.
+    /// </summary>
+    /// <param name="codigoUsuario">Código del usuario.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Número de filas afectadas.</returns>
     public int CambiarEstado(int codigoUsuario, string estado)
     {
         try
@@ -126,6 +152,13 @@ public class UsuarioDatos
 
     // Llama a Usuarios_Listar. Los tres filtros son opcionales (null = sin filtro).
     // La lista nunca trae la contraseña.
+    /// <summary>
+    /// Lista los usuarios con los filtros indicados mediante el procedimiento Usuarios_Listar.
+    /// </summary>
+    /// <param name="texto">Texto a buscar en los campos principales; null para no filtrar.</param>
+    /// <param name="perfil">Perfil del usuario.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<Usuario> Listar(string? texto, string? perfil, string? estado)
     {
         try
@@ -160,6 +193,11 @@ public class UsuarioDatos
     }
 
     // Llama a Usuarios_ObtenerPorCodigo. Devuelve null si no existe.
+    /// <summary>
+    /// Busca el usuario por su código mediante el procedimiento Usuarios_ObtenerPorCodigo.
+    /// </summary>
+    /// <param name="codigoUsuario">Código del usuario.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public Usuario? ObtenerPorCodigo(int codigoUsuario)
     {
         try

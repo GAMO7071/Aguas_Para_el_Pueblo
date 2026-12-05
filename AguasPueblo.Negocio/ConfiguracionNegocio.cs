@@ -3,11 +3,18 @@ using AguasPueblo.Entidades;
 
 namespace AguasPueblo.Negocio;
 
+/// <summary>
+/// Reglas de negocio de la configuración del sistema.
+/// </summary>
 public class ConfiguracionNegocio
 {
     private readonly ConfiguracionDatos _configuracionDatos = new ConfiguracionDatos();
 
     // Devuelve la configuración actual.
+    /// <summary>
+    /// Obtiene la configuración vigente; si no existe devuelve los valores por defecto.
+    /// </summary>
+    /// <returns>Resultado de la operación.</returns>
     public Configuracion Obtener()
     {
         ValidarPermiso();
@@ -31,6 +38,10 @@ public class ConfiguracionNegocio
     }
 
     // Guarda los cambios de la configuración. La pantalla de Configuración no se audita.
+    /// <summary>
+    /// Valida y guarda la configuración (solo con permiso de gestión) y recarga el formato.
+    /// </summary>
+    /// <param name="configuracion">Configuración.</param>
     public void Actualizar(Configuracion configuracion)
     {
         ValidarPermiso();

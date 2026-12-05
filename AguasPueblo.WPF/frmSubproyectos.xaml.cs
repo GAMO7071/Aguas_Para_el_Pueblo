@@ -5,6 +5,9 @@ using AguasPueblo.Negocio;
 
 namespace AguasPueblo.WPF;
 
+/// <summary>
+/// Pantalla de gestión de subproyectos de un proyecto y de sus proveedores (CU-18 a CU-21).
+/// </summary>
 public partial class frmSubproyectos : UserControl
 {
     private readonly SubproyectoNegocio _subproyectoNegocio = new SubproyectoNegocio();
@@ -16,8 +19,15 @@ public partial class frmSubproyectos : UserControl
     private string _estadoOriginal = Estados.Activo;
 
     // Se avisa a frmProyectos cuando el usuario pulsa "Volver a proyectos".
+    /// <summary>
+    /// Se produce cuando el usuario pide volver a la pantalla de proyectos.
+    /// </summary>
     public event RoutedEventHandler? Volver;
 
+    /// <summary>
+    /// Inicializa una nueva instancia de «frmSubproyectos».
+    /// </summary>
+    /// <param name="proyecto">Proyecto.</param>
     public frmSubproyectos(Proyecto proyecto)
     {
         InitializeComponent();

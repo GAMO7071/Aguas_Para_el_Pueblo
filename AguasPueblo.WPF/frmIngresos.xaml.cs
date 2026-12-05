@@ -5,6 +5,9 @@ using AguasPueblo.Negocio;
 
 namespace AguasPueblo.WPF;
 
+/// <summary>
+/// Pantalla de gestión de ingresos (CU-06 a CU-09).
+/// </summary>
 public partial class frmIngresos : UserControl
 {
     private readonly IngresoNegocio _ingresoNegocio = new IngresoNegocio();
@@ -14,6 +17,9 @@ public partial class frmIngresos : UserControl
     private string _estadoOriginal = Estados.Activo;
     private int _codigoProyectoBalance = 0;       // último proyecto cuyo balance se muestra
 
+    /// <summary>
+    /// Inicializa una nueva instancia de «frmIngresos».
+    /// </summary>
     public frmIngresos()
     {
         InitializeComponent();

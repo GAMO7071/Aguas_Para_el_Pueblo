@@ -3,6 +3,9 @@ using AguasPueblo.Entidades;
 
 namespace AguasPueblo.Negocio;
 
+/// <summary>
+/// Reglas de negocio del respaldo de la base de datos.
+/// </summary>
 public class RespaldoNegocio
 {
     private readonly RespaldoDatos _respaldoDatos = new RespaldoDatos();
@@ -10,6 +13,10 @@ public class RespaldoNegocio
 
     // Genera un respaldo completo de la base de datos y devuelve la ruta del archivo.
     // Solo Gerente y Administrador (los que gestionan la configuración). La restauración sigue siendo manual.
+    /// <summary>
+    /// Exige permiso de gestión de Configuración, genera el respaldo y lo audita. Devuelve la ruta del archivo.
+    /// </summary>
+    /// <returns>Texto resultante.</returns>
     public string Generar()
     {
         Usuario usuario = Permisos.ExigirGestion(OpcionMenu.Configuracion, "No tiene permiso para generar respaldos.");

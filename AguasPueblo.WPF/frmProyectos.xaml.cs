@@ -5,6 +5,9 @@ using AguasPueblo.Negocio;
 
 namespace AguasPueblo.WPF;
 
+/// <summary>
+/// Pantalla de gestión de proyectos (CU-16, CU-17, CU-22 y CU-23).
+/// </summary>
 public partial class frmProyectos : UserControl
 {
     private readonly ProyectoNegocio _proyectoNegocio = new ProyectoNegocio();
@@ -13,6 +16,9 @@ public partial class frmProyectos : UserControl
     private int _codigoSeleccionado = 0;          // 0 = proyecto nuevo
     private string _estadoOriginal = Estados.Activo;
 
+    /// <summary>
+    /// Inicializa una nueva instancia de «frmProyectos».
+    /// </summary>
     public frmProyectos()
     {
         InitializeComponent();

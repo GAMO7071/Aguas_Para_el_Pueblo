@@ -3,6 +3,9 @@ using AguasPueblo.Entidades;
 
 namespace AguasPueblo.Negocio;
 
+/// <summary>
+/// Reglas de negocio de los proyectos (CU-16, CU-17, CU-22 y CU-23).
+/// </summary>
 public class ProyectoNegocio
 {
     private readonly ProyectoDatos _proyectoDatos = new ProyectoDatos();
@@ -12,6 +15,11 @@ public class ProyectoNegocio
     private readonly AuditoriaNegocio _auditoria = new AuditoriaNegocio();
 
     // CU-16: crea el proyecto, agrega al responsable a Detalle_Proyecto y devuelve el código nuevo.
+    /// <summary>
+    /// Valida los datos del proyecto, aplica las reglas de negocio y lo registra. Se audita la acción.
+    /// </summary>
+    /// <param name="proyecto">Proyecto.</param>
+    /// <returns>Código generado para el registro nuevo.</returns>
     public int Insertar(Proyecto proyecto)
     {
         Usuario usuario = ValidarPermiso();
@@ -37,6 +45,10 @@ public class ProyectoNegocio
     }
 
     // CU-17: modifica el proyecto. Si cambió el responsable, el nuevo también se agrega a Detalle_Proyecto.
+    /// <summary>
+    /// Valida y guarda los cambios del proyecto. Se audita la acción.
+    /// </summary>
+    /// <param name="proyecto">Proyecto.</param>
     public void Modificar(Proyecto proyecto)
     {
         Usuario usuario = ValidarPermiso();
@@ -78,6 +90,11 @@ public class ProyectoNegocio
 
     // CU-23: "eliminar" un proyecto es cambiarle el estado. Solo el Gerente lo desactiva.
     // Un proyecto no se desactiva ni se finaliza mientras tenga subproyectos Activos.
+    /// <summary>
+    /// Cambia el estado del proyecto (Activo, Inactivo o Finalizado) tras comprobar las reglas. Se audita la acción.
+    /// </summary>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
     public void CambiarEstado(int codigoProyecto, string estado)
     {
         Usuario usuario = ValidarPermiso();
@@ -198,6 +215,12 @@ public class ProyectoNegocio
     }
 
     // CU-22: consultar proyectos. Consultar no se audita.
+    /// <summary>
+    /// Lista los proyectos según los filtros; los filtros se limpian antes de consultar.
+    /// </summary>
+    /// <param name="texto">Texto a buscar; vacío para no filtrar.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<Proyecto> Listar(string? texto, string? estado)
     {
         ValidarPermiso();
@@ -215,6 +238,11 @@ public class ProyectoNegocio
         }
     }
 
+    /// <summary>
+    /// Obtiene el proyecto por su código.
+    /// </summary>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public Proyecto? ObtenerPorCodigo(int codigoProyecto)
     {
         ValidarPermiso();

@@ -6,11 +6,17 @@ using AguasPueblo.Negocio;
 
 namespace AguasPueblo.WPF;
 
+/// <summary>
+/// Pantalla de configuración del sistema y generación de respaldos.
+/// </summary>
 public partial class frmConfiguracion : UserControl
 {
     private readonly ConfiguracionNegocio _configuracionNegocio = new ConfiguracionNegocio();
     private readonly RespaldoNegocio _respaldoNegocio = new RespaldoNegocio();
 
+    /// <summary>
+    /// Inicializa una nueva instancia de «frmConfiguracion».
+    /// </summary>
     public frmConfiguracion()
     {
         InitializeComponent();

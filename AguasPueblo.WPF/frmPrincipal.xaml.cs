@@ -4,8 +4,14 @@ using AguasPueblo.Negocio;
 
 namespace AguasPueblo.WPF;
 
+/// <summary>
+/// Ventana principal con el menú lateral y el área donde se muestra cada módulo.
+/// </summary>
 public partial class frmPrincipal : Window
 {
+    /// <summary>
+    /// Inicializa una nueva instancia de «frmPrincipal».
+    /// </summary>
     public frmPrincipal()
     {
         InitializeComponent();

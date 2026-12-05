@@ -3,6 +3,9 @@ using AguasPueblo.Entidades;
 
 namespace AguasPueblo.Negocio;
 
+/// <summary>
+/// Reglas de negocio de los reportes (CU-26 a CU-28).
+/// </summary>
 public class ReporteNegocio
 {
     private readonly ReporteDatos _reporteDatos = new ReporteDatos();
@@ -11,6 +14,14 @@ public class ReporteNegocio
     // CU-26: genera el reporte del tipo elegido (financiero, de ingresos o de egresos)
     // para el período (y el proyecto, si se elige), lo guarda en el historial y registra la auditoría.
     // codigoProyecto = 0 significa todos los proyectos.
+    /// <summary>
+    /// Valida el periodo, calcula totales y balance, guarda el reporte en el historial y lo audita.
+    /// </summary>
+    /// <param name="tipo">Tipo.</param>
+    /// <param name="desde">Fecha inicial; null para no filtrar.</param>
+    /// <param name="hasta">Fecha final; null para no filtrar.</param>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
+    /// <returns>Resultado de la operación.</returns>
     public ReporteFinanciero Generar(string tipo, DateTime? desde, DateTime? hasta, int codigoProyecto)
     {
         Usuario usuario = Permisos.ExigirGestion(OpcionMenu.Reportes,
@@ -87,6 +98,11 @@ public class ReporteNegocio
 
     // CU-27: vuelve a mostrar un reporte del historial (solo lectura).
     // Se arma de nuevo con el tipo, el período y el proyecto guardados. Consultar no se audita.
+    /// <summary>
+    /// Vuelve a armar un reporte guardado para verlo en solo lectura.
+    /// </summary>
+    /// <param name="codigoReporte">Código del reporte.</param>
+    /// <returns>Resultado de la operación.</returns>
     public ReporteFinanciero Visualizar(int codigoReporte)
     {
         ValidarVer();
@@ -130,6 +146,13 @@ public class ReporteNegocio
 
     // CU-28: historial de reportes generados. codigoProyecto = 0 significa todos.
     // Las fechas filtran por el día en que se generó el reporte. Consultar no se audita.
+    /// <summary>
+    /// Lista los reportes generados con filtros de proyecto y fechas.
+    /// </summary>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
+    /// <param name="desde">Fecha inicial; null para no filtrar.</param>
+    /// <param name="hasta">Fecha final; null para no filtrar.</param>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<Reporte> ListarHistorial(int codigoProyecto, DateTime? desde, DateTime? hasta)
     {
         ValidarVer();

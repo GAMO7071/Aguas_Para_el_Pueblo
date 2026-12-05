@@ -3,6 +3,9 @@ using AguasPueblo.Entidades;
 
 namespace AguasPueblo.Negocio;
 
+/// <summary>
+/// Reglas de negocio de las categorías (CU-15).
+/// </summary>
 public class CategoriaNegocio
 {
     private readonly CategoriaDatos _categoriaDatos = new CategoriaDatos();
@@ -27,6 +30,11 @@ public class CategoriaNegocio
         return actual;
     }
 
+    /// <summary>
+    /// Valida los datos de la categoría, aplica las reglas de negocio y la registra. Se audita la acción.
+    /// </summary>
+    /// <param name="categoria">Categoría.</param>
+    /// <returns>Código generado para el registro nuevo.</returns>
     public int Insertar(Categoria categoria)
     {
         Usuario actual = ValidarPermiso();
@@ -49,6 +57,10 @@ public class CategoriaNegocio
         return codigo;
     }
 
+    /// <summary>
+    /// Valida y guarda los cambios de la categoría. Se audita la acción.
+    /// </summary>
+    /// <param name="categoria">Categoría.</param>
     public void Modificar(Categoria categoria)
     {
         Usuario actual = ValidarPermiso();
@@ -82,6 +94,11 @@ public class CategoriaNegocio
     }
 
     // Desactiva o reactiva una categoría según el estado que reciba.
+    /// <summary>
+    /// Cambia el estado de la categoría (Activo, Inactivo o Finalizado) tras comprobar las reglas. Se audita la acción.
+    /// </summary>
+    /// <param name="codigoCategoria">Código de la categoría.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
     public void CambiarEstado(int codigoCategoria, string estado)
     {
         Usuario actual = ValidarPermiso();
@@ -120,6 +137,13 @@ public class CategoriaNegocio
     }
 
     // Consultar no se audita.
+    /// <summary>
+    /// Lista las categorías según los filtros; los filtros se limpian antes de consultar.
+    /// </summary>
+    /// <param name="texto">Texto a buscar; vacío para no filtrar.</param>
+    /// <param name="tipo">Tipo.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<Categoria> Listar(string? texto, string? tipo, string? estado)
     {
         ValidarPermiso();
@@ -138,6 +162,11 @@ public class CategoriaNegocio
         }
     }
 
+    /// <summary>
+    /// Obtiene la categoría por su código.
+    /// </summary>
+    /// <param name="codigoCategoria">Código de la categoría.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public Categoria? ObtenerPorCodigo(int codigoCategoria)
     {
         ValidarPermiso();

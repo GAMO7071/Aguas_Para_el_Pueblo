@@ -5,8 +5,15 @@ using AguasPueblo.Entidades;
 
 namespace AguasPueblo.Datos;
 
+/// <summary>
+/// Acceso a datos de los indicadores de la pantalla de inicio.
+/// </summary>
 public class DashboardDatos
 {
+    /// <summary>
+    /// Obtiene los totales y conteos que se muestran en el inicio.
+    /// </summary>
+    /// <returns>Resultado de la operación.</returns>
     public ResumenDashboard ObtenerResumen()
     {
         try

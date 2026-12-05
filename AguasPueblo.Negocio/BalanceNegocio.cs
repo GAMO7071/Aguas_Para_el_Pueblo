@@ -3,11 +3,19 @@ using AguasPueblo.Entidades;
 
 namespace AguasPueblo.Negocio;
 
+/// <summary>
+/// Reglas para obtener el balance de un proyecto.
+/// </summary>
 public class BalanceNegocio
 {
     private readonly BalanceDatos _balanceDatos = new BalanceDatos();
 
     // Devuelve ingresos, egresos y balance (ingresos - egresos) de un proyecto.
+    /// <summary>
+    /// Obtiene el balance (ingresos, egresos y diferencia) de un proyecto.
+    /// </summary>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
+    /// <returns>Resultado de la operación.</returns>
     public BalanceProyecto Obtener(int codigoProyecto)
     {
         Usuario? actual = Sesion.UsuarioActual;

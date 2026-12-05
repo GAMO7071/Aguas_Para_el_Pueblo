@@ -8,9 +8,17 @@ using AguasPueblo.Negocio;
 namespace AguasPueblo.WPF;
 
 // Arma el reporte como un documento y lo manda a imprimir con el cuadro de impresión de Windows.
+/// <summary>
+/// Imprime el reporte que se muestra en pantalla.
+/// </summary>
 public static class ImpresionReporte
 {
     // Abre el cuadro de impresión. Devuelve true si el usuario aceptó e imprimió.
+    /// <summary>
+    /// Abre el cuadro de impresión y manda el reporte a la impresora. Devuelve true si se imprimió.
+    /// </summary>
+    /// <param name="reporte">Reporte.</param>
+    /// <returns>true si se cumple la condición; false si no.</returns>
     public static bool Imprimir(ReporteFinanciero reporte)
     {
         PrintDialog dialogo = new PrintDialog();

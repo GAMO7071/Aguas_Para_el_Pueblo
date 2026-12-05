@@ -3,6 +3,9 @@ using AguasPueblo.Entidades;
 
 namespace AguasPueblo.Negocio;
 
+/// <summary>
+/// Calcula porcentajes y alertas del monitoreo de presupuesto (CU-25).
+/// </summary>
 public class MonitoreoNegocio
 {
     private readonly MonitoreoDatos _monitoreoDatos = new MonitoreoDatos();
@@ -14,6 +17,10 @@ public class MonitoreoNegocio
     private const decimal PorcentajeMaximo = 100;
 
     // Monitoreo por proyecto.
+    /// <summary>
+    /// Lista los proyectos con porcentaje (máximo 100 %) y alerta.
+    /// </summary>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<MonitoreoPresupuesto> ListarProyectos()
     {
         ValidarPermiso();
@@ -37,6 +44,10 @@ public class MonitoreoNegocio
     }
 
     // Monitoreo por subproyecto (todos los que no están inactivos).
+    /// <summary>
+    /// Lista los subproyectos con porcentaje (máximo 100 %) y alerta.
+    /// </summary>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<MonitoreoPresupuesto> ListarSubproyectos()
     {
         ValidarPermiso();

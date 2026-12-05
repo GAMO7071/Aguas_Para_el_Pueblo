@@ -6,12 +6,18 @@ using AguasPueblo.Negocio;
 
 namespace AguasPueblo.WPF;
 
+/// <summary>
+/// Pantalla de gestión de usuarios (CU-02 a CU-05).
+/// </summary>
 public partial class frmUsuarios : UserControl
 {
     private readonly UsuarioNegocio _usuarioNegocio = new UsuarioNegocio();
     private int _codigoSeleccionado = 0;          // 0 = usuario nuevo
     private string _estadoOriginal = Estados.Activo;
 
+    /// <summary>
+    /// Inicializa una nueva instancia de «frmUsuarios».
+    /// </summary>
     public frmUsuarios()
     {
         InitializeComponent();

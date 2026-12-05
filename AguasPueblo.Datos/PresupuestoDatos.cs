@@ -4,9 +4,17 @@ using Microsoft.Data.SqlClient;
 
 namespace AguasPueblo.Datos;
 
+/// <summary>
+/// Acceso a datos de los presupuestos mediante procedimientos almacenados.
+/// </summary>
 public class PresupuestoDatos
 {
     // Llama a Presupuesto_Insertar. Devuelve el código nuevo.
+    /// <summary>
+    /// Inserta un presupuesto en la base de datos mediante el procedimiento Presupuesto_Insertar.
+    /// </summary>
+    /// <param name="presupuesto">Presupuesto.</param>
+    /// <returns>Código generado para el registro nuevo.</returns>
     public int Insertar(Presupuesto presupuesto)
     {
         try
@@ -40,6 +48,11 @@ public class PresupuestoDatos
     }
 
     // Llama a Presupuesto_Modificar. Devuelve las filas cambiadas (0 = el código no existe).
+    /// <summary>
+    /// Modifica los datos del presupuesto mediante el procedimiento Presupuesto_Modificar.
+    /// </summary>
+    /// <param name="presupuesto">Presupuesto.</param>
+    /// <returns>Número de filas afectadas.</returns>
     public int Modificar(Presupuesto presupuesto)
     {
         try
@@ -72,6 +85,12 @@ public class PresupuestoDatos
     }
 
     // Llama a Presupuesto_CambiarEstado (desactivar o reactivar). Devuelve las filas cambiadas.
+    /// <summary>
+    /// Cambia el estado del presupuesto mediante el procedimiento Presupuesto_CambiarEstado.
+    /// </summary>
+    /// <param name="codigoPresupuesto">Código del presupuesto.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Número de filas afectadas.</returns>
     public int CambiarEstado(int codigoPresupuesto, string estado)
     {
         try
@@ -97,6 +116,12 @@ public class PresupuestoDatos
     }
 
     // Llama a Presupuesto_Listar. Los dos filtros son opcionales (null = sin filtro).
+    /// <summary>
+    /// Lista los presupuestos con los filtros indicados mediante el procedimiento Presupuesto_Listar.
+    /// </summary>
+    /// <param name="texto">Texto a buscar en los campos principales; null para no filtrar.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<Presupuesto> Listar(string? texto, string? estado)
     {
         try
@@ -130,6 +155,11 @@ public class PresupuestoDatos
     }
 
     // Llama a Presupuesto_ObtenerPorCodigo. Devuelve null si no existe.
+    /// <summary>
+    /// Busca el presupuesto por su código mediante el procedimiento Presupuesto_ObtenerPorCodigo.
+    /// </summary>
+    /// <param name="codigoPresupuesto">Código del presupuesto.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public Presupuesto? ObtenerPorCodigo(int codigoPresupuesto)
     {
         try
@@ -162,6 +192,11 @@ public class PresupuestoDatos
     }
 
     // Llama a Presupuesto_ObtenerPorProyecto. Devuelve null si el proyecto no tiene presupuesto.
+    /// <summary>
+    /// Busca el presupuesto de un proyecto mediante el procedimiento Presupuesto_ObtenerPorProyecto.
+    /// </summary>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public Presupuesto? ObtenerPorProyecto(int codigoProyecto)
     {
         try

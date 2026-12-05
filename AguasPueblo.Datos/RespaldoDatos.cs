@@ -3,9 +3,16 @@ using Microsoft.Data.SqlClient;
 
 namespace AguasPueblo.Datos;
 
+/// <summary>
+/// Acceso a datos para generar el respaldo de la base de datos.
+/// </summary>
 public class RespaldoDatos
 {
     // Llama a Respaldo_Generar. Devuelve la ruta completa del archivo .bak creado.
+    /// <summary>
+    /// Genera el respaldo con Respaldo_Generar (BACKUP con CHECKSUM y RESTORE VERIFYONLY). Devuelve la ruta del archivo .bak.
+    /// </summary>
+    /// <returns>Texto resultante.</returns>
     public string Generar()
     {
         try

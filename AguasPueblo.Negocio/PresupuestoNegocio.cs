@@ -3,6 +3,9 @@ using AguasPueblo.Entidades;
 
 namespace AguasPueblo.Negocio;
 
+/// <summary>
+/// Reglas de negocio de los presupuestos (CU-24).
+/// </summary>
 public class PresupuestoNegocio
 {
     private readonly PresupuestoDatos _presupuestoDatos = new PresupuestoDatos();
@@ -11,6 +14,12 @@ public class PresupuestoNegocio
 
     // CU-24 Formular presupuesto de un proyecto (un solo presupuesto por proyecto).
     // El monto llega como texto. Devuelve el código nuevo.
+    /// <summary>
+    /// Valida los datos del presupuesto, aplica las reglas de negocio y lo registra. Se audita la acción.
+    /// </summary>
+    /// <param name="presupuesto">Presupuesto.</param>
+    /// <param name="textoMonto">Monto tal como lo escribió el usuario.</param>
+    /// <returns>Código generado para el registro nuevo.</returns>
     public int Insertar(Presupuesto presupuesto, string textoMonto)
     {
         Usuario usuario = ValidarPermiso();
@@ -50,6 +59,11 @@ public class PresupuestoNegocio
 
     // Modifica el presupuesto (el monto puede subir o bajar, pero no quedar por debajo de lo ya
     // asignado a los subproyectos). El proyecto del presupuesto no cambia.
+    /// <summary>
+    /// Valida y guarda los cambios del presupuesto. Se audita la acción.
+    /// </summary>
+    /// <param name="presupuesto">Presupuesto.</param>
+    /// <param name="textoMonto">Monto tal como lo escribió el usuario.</param>
     public void Modificar(Presupuesto presupuesto, string textoMonto)
     {
         Usuario usuario = ValidarPermiso();
@@ -91,6 +105,11 @@ public class PresupuestoNegocio
     }
 
     // Desactiva o reactiva un presupuesto. No se desactiva si tiene montos asignados.
+    /// <summary>
+    /// Cambia el estado del presupuesto (Activo, Inactivo o Finalizado) tras comprobar las reglas. Se audita la acción.
+    /// </summary>
+    /// <param name="codigoPresupuesto">Código del presupuesto.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
     public void CambiarEstado(int codigoPresupuesto, string estado)
     {
         Usuario usuario = ValidarPermiso();
@@ -136,6 +155,12 @@ public class PresupuestoNegocio
     }
 
     // Consultar presupuestos. Calcula el disponible de cada uno. Consultar no se audita.
+    /// <summary>
+    /// Lista los presupuestos según los filtros; los filtros se limpian antes de consultar.
+    /// </summary>
+    /// <param name="texto">Texto a buscar; vacío para no filtrar.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<Presupuesto> Listar(string? texto, string? estado)
     {
         ValidarPermiso();
@@ -161,6 +186,11 @@ public class PresupuestoNegocio
         return lista;
     }
 
+    /// <summary>
+    /// Obtiene el presupuesto por su código.
+    /// </summary>
+    /// <param name="codigoPresupuesto">Código del presupuesto.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public Presupuesto? ObtenerPorCodigo(int codigoPresupuesto)
     {
         ValidarPermiso();
@@ -184,6 +214,11 @@ public class PresupuestoNegocio
     }
 
     // El presupuesto de un proyecto (null si todavía no tiene).
+    /// <summary>
+    /// Obtiene el presupuesto de un proyecto, o null si no tiene.
+    /// </summary>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public Presupuesto? ObtenerPorProyecto(int codigoProyecto)
     {
         ValidarPermiso();

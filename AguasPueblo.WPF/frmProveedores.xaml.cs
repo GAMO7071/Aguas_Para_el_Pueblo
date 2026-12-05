@@ -6,12 +6,18 @@ using AguasPueblo.Negocio;
 
 namespace AguasPueblo.WPF;
 
+/// <summary>
+/// Pantalla de gestión de proveedores (CU-14).
+/// </summary>
 public partial class frmProveedores : UserControl
 {
     private readonly ProveedorNegocio _proveedorNegocio = new ProveedorNegocio();
     private int _codigoSeleccionado = 0;          // 0 = proveedor nuevo
     private string _estadoOriginal = Estados.Activo;
 
+    /// <summary>
+    /// Inicializa una nueva instancia de «frmProveedores».
+    /// </summary>
     public frmProveedores()
     {
         InitializeComponent();

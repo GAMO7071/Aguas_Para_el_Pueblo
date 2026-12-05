@@ -3,9 +3,19 @@ using Microsoft.Data.SqlClient;
 
 namespace AguasPueblo.Datos;
 
+/// <summary>
+/// Acceso a datos para registrar acciones en la auditoría.
+/// </summary>
 public class AuditoriaDatos
 {
     // Llama a Auditoria_Insertar. La fecha la pone la base de datos.
+    /// <summary>
+    /// Guarda un registro de auditoría mediante Auditoria_Insertar.
+    /// </summary>
+    /// <param name="codigoUsuario">Código del usuario.</param>
+    /// <param name="accion">Texto de la acción.</param>
+    /// <param name="modulo">Nombre del módulo.</param>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
     public void Insertar(int codigoUsuario, string accion, string modulo, int? codigoProyecto = null)
     {
         try

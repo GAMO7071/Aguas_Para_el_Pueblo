@@ -5,11 +5,17 @@ using AguasPueblo.Negocio;
 
 namespace AguasPueblo.WPF;
 
+/// <summary>
+/// Pantalla de monitoreo de presupuesto y alertas (CU-25).
+/// </summary>
 public partial class frmMonitoreo : UserControl
 {
     private readonly MonitoreoNegocio _monitoreoNegocio = new MonitoreoNegocio();
     private List<MonitoreoPresupuesto> _subproyectos = new List<MonitoreoPresupuesto>();
 
+    /// <summary>
+    /// Inicializa una nueva instancia de «frmMonitoreo».
+    /// </summary>
     public frmMonitoreo()
     {
         InitializeComponent();

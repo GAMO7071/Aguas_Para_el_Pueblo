@@ -4,9 +4,17 @@ using Microsoft.Data.SqlClient;
 
 namespace AguasPueblo.Datos;
 
+/// <summary>
+/// Acceso a datos de los proveedores mediante procedimientos almacenados.
+/// </summary>
 public class ProveedorDatos
 {
     // Llama a Proveedores_Insertar. Devuelve el código nuevo.
+    /// <summary>
+    /// Inserta un proveedor en la base de datos mediante el procedimiento Proveedores_Insertar.
+    /// </summary>
+    /// <param name="proveedor">Proveedor.</param>
+    /// <returns>Código generado para el registro nuevo.</returns>
     public int Insertar(Proveedor proveedor)
     {
         try
@@ -35,6 +43,11 @@ public class ProveedorDatos
     }
 
     // Llama a Proveedores_Modificar. Devuelve las filas cambiadas (0 = el código no existe).
+    /// <summary>
+    /// Modifica los datos del proveedor mediante el procedimiento Proveedores_Modificar.
+    /// </summary>
+    /// <param name="proveedor">Proveedor.</param>
+    /// <returns>Número de filas afectadas.</returns>
     public int Modificar(Proveedor proveedor)
     {
         try
@@ -63,6 +76,12 @@ public class ProveedorDatos
     }
 
     // Llama a Proveedores_CambiarEstado. Devuelve las filas cambiadas.
+    /// <summary>
+    /// Cambia el estado del proveedor mediante el procedimiento Proveedores_CambiarEstado.
+    /// </summary>
+    /// <param name="codigoProveedor">Código del proveedor.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Número de filas afectadas.</returns>
     public int CambiarEstado(int codigoProveedor, string estado)
     {
         try
@@ -88,6 +107,12 @@ public class ProveedorDatos
     }
 
     // Llama a Proveedores_Listar. Texto y estado son opcionales (null = sin filtro).
+    /// <summary>
+    /// Lista los proveedores con los filtros indicados mediante el procedimiento Proveedores_Listar.
+    /// </summary>
+    /// <param name="texto">Texto a buscar en los campos principales; null para no filtrar.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<Proveedor> Listar(string? texto, string? estado)
     {
         try
@@ -121,6 +146,11 @@ public class ProveedorDatos
     }
 
     // Llama a Proveedores_ObtenerPorCodigo. Devuelve null si no existe.
+    /// <summary>
+    /// Busca el proveedor por su código mediante el procedimiento Proveedores_ObtenerPorCodigo.
+    /// </summary>
+    /// <param name="codigoProveedor">Código del proveedor.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public Proveedor? ObtenerPorCodigo(int codigoProveedor)
     {
         try

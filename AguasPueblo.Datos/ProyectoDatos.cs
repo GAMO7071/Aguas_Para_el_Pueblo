@@ -4,9 +4,17 @@ using Microsoft.Data.SqlClient;
 
 namespace AguasPueblo.Datos;
 
+/// <summary>
+/// Acceso a datos de los proyectos mediante procedimientos almacenados.
+/// </summary>
 public class ProyectoDatos
 {
     // Llama a Proyecto_Insertar. Devuelve el código nuevo.
+    /// <summary>
+    /// Inserta un proyecto en la base de datos mediante el procedimiento Proyecto_Insertar.
+    /// </summary>
+    /// <param name="proyecto">Proyecto.</param>
+    /// <returns>Código generado para el registro nuevo.</returns>
     public int Insertar(Proyecto proyecto)
     {
         try
@@ -36,6 +44,11 @@ public class ProyectoDatos
     }
 
     // Llama a Proyecto_Modificar. Devuelve las filas cambiadas (0 = el código no existe).
+    /// <summary>
+    /// Modifica los datos del proyecto mediante el procedimiento Proyecto_Modificar.
+    /// </summary>
+    /// <param name="proyecto">Proyecto.</param>
+    /// <returns>Número de filas afectadas.</returns>
     public int Modificar(Proyecto proyecto)
     {
         try
@@ -65,6 +78,12 @@ public class ProyectoDatos
     }
 
     // Llama a Proyecto_CambiarEstado (desactivar, reactivar o finalizar). Devuelve las filas cambiadas.
+    /// <summary>
+    /// Cambia el estado del proyecto mediante el procedimiento Proyecto_CambiarEstado.
+    /// </summary>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Número de filas afectadas.</returns>
     public int CambiarEstado(int codigoProyecto, string estado)
     {
         try
@@ -90,6 +109,12 @@ public class ProyectoDatos
     }
 
     // Llama a Proyecto_Listar. Los dos filtros son opcionales (null = sin filtro).
+    /// <summary>
+    /// Lista los proyectos con los filtros indicados mediante el procedimiento Proyecto_Listar.
+    /// </summary>
+    /// <param name="texto">Texto a buscar en los campos principales; null para no filtrar.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<Proyecto> Listar(string? texto, string? estado)
     {
         try
@@ -123,6 +148,11 @@ public class ProyectoDatos
     }
 
     // Llama a Proyecto_ObtenerPorCodigo. Devuelve null si no existe.
+    /// <summary>
+    /// Busca el proyecto por su código mediante el procedimiento Proyecto_ObtenerPorCodigo.
+    /// </summary>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public Proyecto? ObtenerPorCodigo(int codigoProyecto)
     {
         try
@@ -156,6 +186,11 @@ public class ProyectoDatos
 
     // Llama a Detalle_Proyecto_Agregar: asigna un usuario al proyecto.
     // Si ya estaba asignado, no hace nada.
+    /// <summary>
+    /// Agrega al usuario responsable al detalle del proyecto (Detalle_Proyecto).
+    /// </summary>
+    /// <param name="codigoUsuario">Código del usuario.</param>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
     public void AgregarUsuario(int codigoUsuario, int codigoProyecto)
     {
         try
@@ -180,6 +215,11 @@ public class ProyectoDatos
     }
 
     // Llama a Proyecto_ContarSubproyectosActivos. Devuelve cuántos subproyectos Activos tiene el proyecto.
+    /// <summary>
+    /// Cuenta los subproyectos activos de un proyecto.
+    /// </summary>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
+    /// <returns>Valor entero resultante.</returns>
     public int ContarSubproyectosActivos(int codigoProyecto)
     {
         try

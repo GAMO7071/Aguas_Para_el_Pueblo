@@ -3,6 +3,9 @@ using AguasPueblo.Entidades;
 
 namespace AguasPueblo.Negocio;
 
+/// <summary>
+/// Reglas de negocio de los subproyectos (CU-18 a CU-21).
+/// </summary>
 public class SubproyectoNegocio
 {
     private readonly SubproyectoDatos _subproyectoDatos = new SubproyectoDatos();
@@ -17,6 +20,13 @@ public class SubproyectoNegocio
     // CU-18: agrega un subproyecto a un proyecto activo que ya tenga presupuesto activo.
     // Se crea con su monto, que sale del presupuesto del proyecto, y con su proveedor (el que dio
     // la cotización). La fecha no puede ser anterior a la del proyecto. Devuelve el código nuevo.
+    /// <summary>
+    /// Valida los datos del subproyecto, aplica las reglas de negocio y lo registra. Se audita la acción.
+    /// </summary>
+    /// <param name="subproyecto">Subproyecto.</param>
+    /// <param name="textoMonto">Monto tal como lo escribió el usuario.</param>
+    /// <param name="codigoProveedor">Código del proveedor.</param>
+    /// <returns>Código generado para el registro nuevo.</returns>
     public int Insertar(Subproyecto subproyecto, string textoMonto, int codigoProveedor)
     {
         Usuario usuario = ValidarPermiso();
@@ -59,6 +69,11 @@ public class SubproyectoNegocio
 
     // CU-19: modifica nombre, fecha y descripción. Si el subproyecto está Activo, también su monto
     // asignado (que sale del presupuesto del proyecto). El proyecto no cambia.
+    /// <summary>
+    /// Valida y guarda los cambios del subproyecto. Se audita la acción.
+    /// </summary>
+    /// <param name="subproyecto">Subproyecto.</param>
+    /// <param name="textoMonto">Monto tal como lo escribió el usuario.</param>
     public void Modificar(Subproyecto subproyecto, string textoMonto)
     {
         Usuario usuario = ValidarPermiso();
@@ -118,6 +133,11 @@ public class SubproyectoNegocio
     }
 
     // CU-21: "eliminar" un subproyecto es cambiarle el estado (Inactivo o Finalizado).
+    /// <summary>
+    /// Cambia el estado del subproyecto (Activo, Inactivo o Finalizado) tras comprobar las reglas. Se audita la acción.
+    /// </summary>
+    /// <param name="codigoSubproyecto">Código del subproyecto.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
     public void CambiarEstado(int codigoSubproyecto, string estado)
     {
         Usuario usuario = ValidarPermiso();
@@ -181,6 +201,11 @@ public class SubproyectoNegocio
     // CU-24 Asignar presupuesto a un subproyecto activo. El monto sale del presupuesto de su
     // proyecto y reemplaza la asignación anterior. La suma de los subproyectos no puede pasar
     // del monto aprobado del proyecto.
+    /// <summary>
+    /// Cambia el monto del subproyecto: debe caber en el presupuesto del proyecto y no ser menor a lo ejecutado.
+    /// </summary>
+    /// <param name="codigoSubproyecto">Código del subproyecto.</param>
+    /// <param name="textoMonto">Monto tal como lo escribió el usuario.</param>
     public void AsignarPresupuesto(int codigoSubproyecto, string textoMonto)
     {
         Usuario usuario = ValidarPermiso();
@@ -220,6 +245,13 @@ public class SubproyectoNegocio
     }
 
     // CU-20: consultar subproyectos (de un proyecto o de todos). Consultar no se audita.
+    /// <summary>
+    /// Lista los subproyectos según los filtros; los filtros se limpian antes de consultar.
+    /// </summary>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
+    /// <param name="texto">Texto a buscar; vacío para no filtrar.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<Subproyecto> Listar(int? codigoProyecto, string? texto, string? estado)
     {
         ValidarPermiso();
@@ -237,6 +269,11 @@ public class SubproyectoNegocio
         }
     }
 
+    /// <summary>
+    /// Obtiene el subproyecto por su código.
+    /// </summary>
+    /// <param name="codigoSubproyecto">Código del subproyecto.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public Subproyecto? ObtenerPorCodigo(int codigoSubproyecto)
     {
         ValidarPermiso();

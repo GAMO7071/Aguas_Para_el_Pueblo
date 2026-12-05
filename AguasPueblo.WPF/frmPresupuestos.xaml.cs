@@ -5,6 +5,9 @@ using AguasPueblo.Negocio;
 
 namespace AguasPueblo.WPF;
 
+/// <summary>
+/// Pantalla de gestión de presupuestos (CU-24).
+/// </summary>
 public partial class frmPresupuestos : UserControl
 {
     private readonly PresupuestoNegocio _presupuestoNegocio = new PresupuestoNegocio();
@@ -12,6 +15,9 @@ public partial class frmPresupuestos : UserControl
     private int _codigoSeleccionado = 0;          // 0 = presupuesto nuevo
     private string _estadoOriginal = Estados.Activo;
 
+    /// <summary>
+    /// Inicializa una nueva instancia de «frmPresupuestos».
+    /// </summary>
     public frmPresupuestos()
     {
         InitializeComponent();

@@ -4,9 +4,16 @@ using Microsoft.Data.SqlClient;
 
 namespace AguasPueblo.Datos;
 
+/// <summary>
+/// Acceso a datos del monitoreo de presupuesto.
+/// </summary>
 public class MonitoreoDatos
 {
     // Llama a Monitoreo_Proyectos. Devuelve aprobado, asignado y ejecutado de cada proyecto.
+    /// <summary>
+    /// Lista por proyecto lo aprobado, asignado y ejecutado.
+    /// </summary>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<MonitoreoPresupuesto> ListarProyectos()
     {
         List<MonitoreoPresupuesto> lista = new List<MonitoreoPresupuesto>();
@@ -53,6 +60,10 @@ public class MonitoreoDatos
     }
 
     // Llama a Monitoreo_Subproyectos (sin filtro: trae todos los subproyectos no inactivos).
+    /// <summary>
+    /// Lista por subproyecto lo asignado y lo ejecutado.
+    /// </summary>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<MonitoreoPresupuesto> ListarSubproyectos()
     {
         List<MonitoreoPresupuesto> lista = new List<MonitoreoPresupuesto>();

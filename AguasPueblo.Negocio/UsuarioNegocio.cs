@@ -3,12 +3,21 @@ using AguasPueblo.Entidades;
 
 namespace AguasPueblo.Negocio;
 
+/// <summary>
+/// Reglas de negocio de los usuarios y del inicio de sesión (CU-01 a CU-05).
+/// </summary>
 public class UsuarioNegocio
 {
     private readonly UsuarioDatos _usuarioDatos = new UsuarioDatos();
     private readonly AuditoriaNegocio _auditoria = new AuditoriaNegocio();
 
     // CU-01 Iniciar sesión. Devuelve el usuario o lanza NegocioException con el mensaje a mostrar.
+    /// <summary>
+    /// Valida correo y contraseña (BCrypt) y que el usuario esté Activo; guarda la sesión y audita el inicio.
+    /// </summary>
+    /// <param name="email">Correo electrónico.</param>
+    /// <param name="contrasena">Contraseña escrita por el usuario.</param>
+    /// <returns>Resultado de la operación.</returns>
     public Usuario IniciarSesion(string email, string contrasena)
     {
         email = email.Trim();
@@ -58,6 +67,12 @@ public class UsuarioNegocio
 
     // CU-02 Crear usuario. La contraseña llega en texto y aquí se convierte en hash BCrypt.
     // Devuelve el código nuevo.
+    /// <summary>
+    /// Valida los datos del usuario, aplica las reglas de negocio y lo registra. Se audita la acción.
+    /// </summary>
+    /// <param name="usuario">Usuario.</param>
+    /// <param name="contrasena">Contraseña escrita por el usuario.</param>
+    /// <returns>Código generado para el registro nuevo.</returns>
     public int Insertar(Usuario usuario, string contrasena)
     {
         Usuario actual = ValidarGestion();
@@ -88,6 +103,11 @@ public class UsuarioNegocio
     }
 
     // CU-03 Modificar usuario. Si la contraseña viene vacía, no se cambia.
+    /// <summary>
+    /// Valida y guarda los cambios del usuario. Se audita la acción.
+    /// </summary>
+    /// <param name="usuario">Usuario.</param>
+    /// <param name="contrasena">Contraseña escrita por el usuario.</param>
     public void Modificar(Usuario usuario, string contrasena)
     {
         Usuario actual = ValidarGestion();
@@ -132,6 +152,11 @@ public class UsuarioNegocio
     }
 
     // CU-04 Desactivar usuario (o reactivarlo, según el estado que reciba).
+    /// <summary>
+    /// Cambia el estado del usuario (Activo, Inactivo o Finalizado) tras comprobar las reglas. Se audita la acción.
+    /// </summary>
+    /// <param name="codigoUsuario">Código del usuario.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
     public void CambiarEstado(int codigoUsuario, string estado)
     {
         Usuario actual = ValidarGestion();
@@ -175,6 +200,13 @@ public class UsuarioNegocio
     }
 
     // CU-05 Consultar usuarios. Consultar no se audita.
+    /// <summary>
+    /// Lista los usuarios según los filtros; los filtros se limpian antes de consultar.
+    /// </summary>
+    /// <param name="texto">Texto a buscar; vacío para no filtrar.</param>
+    /// <param name="perfil">Perfil del usuario.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<Usuario> Listar(string? texto, string? perfil, string? estado)
     {
         ValidarConsulta();
@@ -193,6 +225,11 @@ public class UsuarioNegocio
         }
     }
 
+    /// <summary>
+    /// Obtiene el usuario por su código.
+    /// </summary>
+    /// <param name="codigoUsuario">Código del usuario.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public Usuario? ObtenerPorCodigo(int codigoUsuario)
     {
         ValidarConsulta();

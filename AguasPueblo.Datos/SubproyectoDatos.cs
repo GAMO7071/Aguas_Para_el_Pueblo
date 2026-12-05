@@ -4,10 +4,19 @@ using Microsoft.Data.SqlClient;
 
 namespace AguasPueblo.Datos;
 
+/// <summary>
+/// Acceso a datos de los subproyectos mediante procedimientos almacenados.
+/// </summary>
 public class SubproyectoDatos
 {
     // Llama a Subproyecto_Insertar. Nace con el monto indicado, tomado del presupuesto activo del
     // proyecto (todo o nada). Devuelve el código nuevo.
+    /// <summary>
+    /// Inserta un subproyecto en la base de datos mediante el procedimiento Subproyecto_Insertar.
+    /// </summary>
+    /// <param name="subproyecto">Subproyecto.</param>
+    /// <param name="monto">Monto a asignar.</param>
+    /// <returns>Código generado para el registro nuevo.</returns>
     public int Insertar(Subproyecto subproyecto, decimal monto)
     {
         try
@@ -41,6 +50,11 @@ public class SubproyectoDatos
     }
 
     // Llama a Subproyecto_Modificar. Devuelve las filas cambiadas (0 = el código no existe).
+    /// <summary>
+    /// Modifica los datos del subproyecto mediante el procedimiento Subproyecto_Modificar.
+    /// </summary>
+    /// <param name="subproyecto">Subproyecto.</param>
+    /// <returns>Número de filas afectadas.</returns>
     public int Modificar(Subproyecto subproyecto)
     {
         try
@@ -68,6 +82,12 @@ public class SubproyectoDatos
     }
 
     // Llama a Subproyecto_CambiarEstado (desactivar, reactivar o finalizar). Devuelve las filas cambiadas.
+    /// <summary>
+    /// Cambia el estado del subproyecto mediante el procedimiento Subproyecto_CambiarEstado.
+    /// </summary>
+    /// <param name="codigoSubproyecto">Código del subproyecto.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Número de filas afectadas.</returns>
     public int CambiarEstado(int codigoSubproyecto, string estado)
     {
         try
@@ -93,6 +113,13 @@ public class SubproyectoDatos
     }
 
     // Llama a Subproyecto_Listar. Los tres filtros son opcionales (null = sin filtro).
+    /// <summary>
+    /// Lista los subproyectos con los filtros indicados mediante el procedimiento Subproyecto_Listar.
+    /// </summary>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
+    /// <param name="texto">Texto a buscar en los campos principales; null para no filtrar.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<Subproyecto> Listar(int? codigoProyecto, string? texto, string? estado)
     {
         try
@@ -133,6 +160,11 @@ public class SubproyectoDatos
     }
 
     // Llama a Subproyecto_ObtenerPorCodigo. Devuelve null si no existe.
+    /// <summary>
+    /// Busca el subproyecto por su código mediante el procedimiento Subproyecto_ObtenerPorCodigo.
+    /// </summary>
+    /// <param name="codigoSubproyecto">Código del subproyecto.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public Subproyecto? ObtenerPorCodigo(int codigoSubproyecto)
     {
         try
@@ -166,6 +198,12 @@ public class SubproyectoDatos
 
     // Llama a Subproyecto_AsignarPresupuesto. El monto sale del presupuesto del proyecto.
     // Devuelve las filas cambiadas (0 = el subproyecto no existe).
+    /// <summary>
+    /// Cambia el monto asignado al subproyecto (Subproyecto_AsignarPresupuesto).
+    /// </summary>
+    /// <param name="codigoSubproyecto">Código del subproyecto.</param>
+    /// <param name="monto">Monto a asignar.</param>
+    /// <returns>Número de filas afectadas.</returns>
     public int AsignarPresupuesto(int codigoSubproyecto, decimal monto)
     {
         try

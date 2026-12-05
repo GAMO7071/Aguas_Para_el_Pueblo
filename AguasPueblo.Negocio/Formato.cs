@@ -6,6 +6,9 @@ namespace AguasPueblo.Negocio;
 
 // Da formato a montos y fechas según la pantalla de Configuración.
 // Todas las pantallas usan esta clase; nadie escribe "N2" ni "dd/MM/yyyy" a mano.
+/// <summary>
+/// Da formato a montos y fechas según la configuración del sistema.
+/// </summary>
 public static class Formato
 {
     private static string _formatoFecha = OpcionesConfiguracion.FechaDiaMesAnio;
@@ -14,6 +17,9 @@ public static class Formato
     private static bool _cargado = false;
 
     // Vuelve a leer la configuración guardada. Si falla, se quedan los valores por defecto.
+    /// <summary>
+    /// Vuelve a leer la configuración para actualizar moneda y formatos.
+    /// </summary>
     public static void Recargar()
     {
         try
@@ -47,6 +53,11 @@ public static class Formato
     }
 
     // Devuelve el monto con dos decimales y los separadores elegidos.
+    /// <summary>
+    /// Da formato a un monto según el formato de número de la configuración.
+    /// </summary>
+    /// <param name="monto">Monto a asignar.</param>
+    /// <returns>Texto resultante.</returns>
     public static string Monto(decimal monto)
     {
         AsegurarCarga();
@@ -67,6 +78,10 @@ public static class Formato
     }
 
     // Devuelve el símbolo de la moneda elegida: "L" o "$".
+    /// <summary>
+    /// Devuelve el símbolo de la moneda configurada (L o $).
+    /// </summary>
+    /// <returns>Texto resultante.</returns>
     public static string Simbolo()
     {
         AsegurarCarga();
@@ -80,12 +95,22 @@ public static class Formato
     }
 
     // Devuelve el monto con el símbolo delante, por ejemplo "L 1,500.00".
+    /// <summary>
+    /// Da formato a un monto y le antepone el símbolo de la moneda.
+    /// </summary>
+    /// <param name="monto">Monto a asignar.</param>
+    /// <returns>Texto resultante.</returns>
     public static string MontoConSimbolo(decimal monto)
     {
         return Simbolo() + " " + Monto(monto);
     }
 
     // Devuelve la fecha con el formato elegido.
+    /// <summary>
+    /// Da formato a una fecha según el formato de fecha de la configuración.
+    /// </summary>
+    /// <param name="fecha">Fecha.</param>
+    /// <returns>Texto resultante.</returns>
     public static string Fecha(DateTime fecha)
     {
         AsegurarCarga();
@@ -93,6 +118,11 @@ public static class Formato
     }
 
     // Devuelve la fecha y la hora con el formato elegido.
+    /// <summary>
+    /// Da formato a una fecha con hora según la configuración.
+    /// </summary>
+    /// <param name="fecha">Fecha.</param>
+    /// <returns>Texto resultante.</returns>
     public static string FechaHora(DateTime fecha)
     {
         AsegurarCarga();

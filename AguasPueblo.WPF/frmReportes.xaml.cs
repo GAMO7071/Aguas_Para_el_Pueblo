@@ -5,6 +5,9 @@ using AguasPueblo.Negocio;
 
 namespace AguasPueblo.WPF;
 
+/// <summary>
+/// Pantalla de generación, visualización e historial de reportes (CU-26 a CU-28).
+/// </summary>
 public partial class frmReportes : UserControl
 {
     private readonly ReporteNegocio _reporteNegocio = new ReporteNegocio();
@@ -13,6 +16,9 @@ public partial class frmReportes : UserControl
     // El reporte que se está viendo en la pestaña "Reporte" (generado o abierto del historial).
     private ReporteFinanciero? _reporteActual = null;
 
+    /// <summary>
+    /// Inicializa una nueva instancia de «frmReportes».
+    /// </summary>
     public frmReportes()
     {
         InitializeComponent();

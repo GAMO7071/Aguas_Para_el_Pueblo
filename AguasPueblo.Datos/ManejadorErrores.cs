@@ -2,9 +2,17 @@
 
 namespace AguasPueblo.Datos;
 
+/// <summary>
+/// Traduce los errores de SQL Server a excepciones de la capa de datos.
+/// </summary>
 public static class ManejadorErrores
 {
     // Convierte un error tecnico de SQL Server en uno que la capa de negocio entienda.
+    /// <summary>
+    /// Convierte un error de SQL Server (por ejemplo, claves duplicadas 2627 y 2601 o THROW 50001 a 50006) en una DatosException con mensaje claro.
+    /// </summary>
+    /// <param name="ex">Excepción original.</param>
+    /// <returns>Resultado de la operación.</returns>
     public static DatosException Convertir(SqlException ex)
     {
         switch (ex.Number)

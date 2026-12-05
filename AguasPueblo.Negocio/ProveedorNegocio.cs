@@ -3,6 +3,9 @@ using AguasPueblo.Entidades;
 
 namespace AguasPueblo.Negocio;
 
+/// <summary>
+/// Reglas de negocio de los proveedores (CU-14).
+/// </summary>
 public class ProveedorNegocio
 {
     private readonly ProveedorDatos _proveedorDatos = new ProveedorDatos();
@@ -26,6 +29,11 @@ public class ProveedorNegocio
         return usuario;
     }
 
+    /// <summary>
+    /// Valida los datos del proveedor, aplica las reglas de negocio y lo registra. Se audita la acción.
+    /// </summary>
+    /// <param name="proveedor">Proveedor.</param>
+    /// <returns>Código generado para el registro nuevo.</returns>
     public int Insertar(Proveedor proveedor)
     {
         Usuario usuario = ValidarPermiso();
@@ -48,6 +56,10 @@ public class ProveedorNegocio
         return codigo;
     }
 
+    /// <summary>
+    /// Valida y guarda los cambios del proveedor. Se audita la acción.
+    /// </summary>
+    /// <param name="proveedor">Proveedor.</param>
     public void Modificar(Proveedor proveedor)
     {
         Usuario usuario = ValidarPermiso();
@@ -81,6 +93,11 @@ public class ProveedorNegocio
     }
 
     // Desactiva o reactiva un proveedor según el estado que reciba.
+    /// <summary>
+    /// Cambia el estado del proveedor (Activo, Inactivo o Finalizado) tras comprobar las reglas. Se audita la acción.
+    /// </summary>
+    /// <param name="codigoProveedor">Código del proveedor.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
     public void CambiarEstado(int codigoProveedor, string estado)
     {
         Usuario usuario = ValidarPermiso();
@@ -119,6 +136,12 @@ public class ProveedorNegocio
     }
 
     // Consultar no se audita.
+    /// <summary>
+    /// Lista los proveedores según los filtros; los filtros se limpian antes de consultar.
+    /// </summary>
+    /// <param name="texto">Texto a buscar; vacío para no filtrar.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<Proveedor> Listar(string? texto, string? estado)
     {
         ValidarPermiso();
@@ -136,6 +159,11 @@ public class ProveedorNegocio
         }
     }
 
+    /// <summary>
+    /// Obtiene el proveedor por su código.
+    /// </summary>
+    /// <param name="codigoProveedor">Código del proveedor.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public Proveedor? ObtenerPorCodigo(int codigoProveedor)
     {
         ValidarPermiso();

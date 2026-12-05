@@ -3,6 +3,9 @@ using AguasPueblo.Entidades;
 
 namespace AguasPueblo.Negocio;
 
+/// <summary>
+/// Reglas de negocio de los ingresos (CU-06 a CU-09).
+/// </summary>
 public class IngresoNegocio
 {
     private readonly IngresoDatos _ingresoDatos = new IngresoDatos();
@@ -11,6 +14,12 @@ public class IngresoNegocio
     private readonly AuditoriaNegocio _auditoria = new AuditoriaNegocio();
 
     // CU-06: registra un ingreso. El monto llega como texto. Devuelve el código nuevo.
+    /// <summary>
+    /// Valida los datos del ingreso, aplica las reglas de negocio y lo registra. Se audita la acción.
+    /// </summary>
+    /// <param name="ingreso">Ingreso.</param>
+    /// <param name="textoMonto">Monto tal como lo escribió el usuario.</param>
+    /// <returns>Código generado para el registro nuevo.</returns>
     public int Insertar(Ingreso ingreso, string textoMonto)
     {
         Usuario usuario = ValidarPermiso();
@@ -35,6 +44,11 @@ public class IngresoNegocio
     }
 
     // CU-07: modifica un ingreso Activo.
+    /// <summary>
+    /// Valida y guarda los cambios del ingreso. Se audita la acción.
+    /// </summary>
+    /// <param name="ingreso">Ingreso.</param>
+    /// <param name="textoMonto">Monto tal como lo escribió el usuario.</param>
     public void Modificar(Ingreso ingreso, string textoMonto)
     {
         Usuario usuario = ValidarPermiso();
@@ -75,6 +89,11 @@ public class IngresoNegocio
     }
 
     // CU-09: "eliminar" un ingreso es anularlo (Inactivo). También se puede reactivar.
+    /// <summary>
+    /// Cambia el estado del ingreso (Activo, Inactivo o Finalizado) tras comprobar las reglas. Se audita la acción.
+    /// </summary>
+    /// <param name="codigoIngreso">Código del ingreso.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
     public void CambiarEstado(int codigoIngreso, string estado)
     {
         Usuario usuario = ValidarPermiso();
@@ -116,6 +135,13 @@ public class IngresoNegocio
     }
 
     // CU-08: historial de ingresos (de un proyecto o de todos). Consultar no se audita.
+    /// <summary>
+    /// Lista los ingresos según los filtros; los filtros se limpian antes de consultar.
+    /// </summary>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
+    /// <param name="texto">Texto a buscar; vacío para no filtrar.</param>
+    /// <param name="estado">Estado a filtrar o a asignar (Activo, Inactivo o Finalizado).</param>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<Ingreso> Listar(int? codigoProyecto, string? texto, string? estado)
     {
         ValidarPermiso();
@@ -133,6 +159,11 @@ public class IngresoNegocio
         }
     }
 
+    /// <summary>
+    /// Obtiene el ingreso por su código.
+    /// </summary>
+    /// <param name="codigoIngreso">Código del ingreso.</param>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public Ingreso? ObtenerPorCodigo(int codigoIngreso)
     {
         ValidarPermiso();

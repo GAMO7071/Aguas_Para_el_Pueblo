@@ -7,8 +7,14 @@ using AguasPueblo.Negocio;
 
 namespace AguasPueblo.WPF;
 
+/// <summary>
+/// Control con los indicadores de la pantalla de inicio.
+/// </summary>
 public partial class ctlDashboard : UserControl
 {
+    /// <summary>
+    /// Inicializa una nueva instancia de «ctlDashboard».
+    /// </summary>
     public ctlDashboard()
     {
         InitializeComponent();

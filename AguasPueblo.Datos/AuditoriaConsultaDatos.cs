@@ -4,9 +4,16 @@ using Microsoft.Data.SqlClient;
 
 namespace AguasPueblo.Datos;
 
+/// <summary>
+/// Acceso a datos para consultar el registro de auditoría.
+/// </summary>
 public class AuditoriaConsultaDatos
 {
     // Llama a Auditoria_Listar. Cada filtro en null significa "sin filtro".
+    /// <summary>
+    /// Lista los registros de auditoría con los filtros indicados mediante Auditoria_Listar.
+    /// </summary>
+    /// <returns>Lista de resultados (vacía si no hay).</returns>
     public List<RegistroAuditoria> Listar(DateTime? desde, DateTime? hasta, int? codigoUsuario,
         int? codigoProyecto, string? modulo, string? texto)
     {

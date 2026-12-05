@@ -6,8 +6,19 @@ namespace AguasPueblo.WPF;
 
 // Muestra un monto con el formato de la configuración.
 // Si se manda un ConverterParameter, ese texto se pone delante (por ejemplo "disponible ").
+/// <summary>
+/// Convierte un monto a texto con el formato de la configuración.
+/// </summary>
 public class ConvMonto : IValueConverter
 {
+    /// <summary>
+    /// Convierte el monto a texto.
+    /// </summary>
+    /// <param name="value">Valor a convertir.</param>
+    /// <param name="targetType">Tipo de destino.</param>
+    /// <param name="parameter">Parámetro opcional.</param>
+    /// <param name="culture">Cultura de la conversión.</param>
+    /// <returns>Resultado de la operación.</returns>
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (value == null)
@@ -30,6 +41,14 @@ public class ConvMonto : IValueConverter
         return texto;
     }
 
+    /// <summary>
+    /// No se usa: la conversión es solo de ida.
+    /// </summary>
+    /// <param name="value">Valor a convertir.</param>
+    /// <param name="targetType">Tipo de destino.</param>
+    /// <param name="parameter">Parámetro opcional.</param>
+    /// <param name="culture">Cultura de la conversión.</param>
+    /// <returns>Resultado de la operación.</returns>
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         return Binding.DoNothing;
@@ -37,8 +56,19 @@ public class ConvMonto : IValueConverter
 }
 
 // Muestra una fecha con el formato de la configuración.
+/// <summary>
+/// Convierte una fecha a texto con el formato de la configuración.
+/// </summary>
 public class ConvFecha : IValueConverter
 {
+    /// <summary>
+    /// Convierte la fecha a texto.
+    /// </summary>
+    /// <param name="value">Valor a convertir.</param>
+    /// <param name="targetType">Tipo de destino.</param>
+    /// <param name="parameter">Parámetro opcional.</param>
+    /// <param name="culture">Cultura de la conversión.</param>
+    /// <returns>Resultado de la operación.</returns>
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (value == null)
@@ -50,6 +80,14 @@ public class ConvFecha : IValueConverter
         return Formato.Fecha(fecha);
     }
 
+    /// <summary>
+    /// No se usa: la conversión es solo de ida.
+    /// </summary>
+    /// <param name="value">Valor a convertir.</param>
+    /// <param name="targetType">Tipo de destino.</param>
+    /// <param name="parameter">Parámetro opcional.</param>
+    /// <param name="culture">Cultura de la conversión.</param>
+    /// <returns>Resultado de la operación.</returns>
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         return Binding.DoNothing;
@@ -57,8 +95,19 @@ public class ConvFecha : IValueConverter
 }
 
 // Muestra una fecha con hora con el formato de la configuración.
+/// <summary>
+/// Convierte una fecha y hora a texto con el formato de la configuración.
+/// </summary>
 public class ConvFechaHora : IValueConverter
 {
+    /// <summary>
+    /// Convierte la fecha y hora a texto.
+    /// </summary>
+    /// <param name="value">Valor a convertir.</param>
+    /// <param name="targetType">Tipo de destino.</param>
+    /// <param name="parameter">Parámetro opcional.</param>
+    /// <param name="culture">Cultura de la conversión.</param>
+    /// <returns>Resultado de la operación.</returns>
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (value == null)
@@ -70,6 +119,14 @@ public class ConvFechaHora : IValueConverter
         return Formato.FechaHora(fecha);
     }
 
+    /// <summary>
+    /// No se usa: la conversión es solo de ida.
+    /// </summary>
+    /// <param name="value">Valor a convertir.</param>
+    /// <param name="targetType">Tipo de destino.</param>
+    /// <param name="parameter">Parámetro opcional.</param>
+    /// <param name="culture">Cultura de la conversión.</param>
+    /// <returns>Resultado de la operación.</returns>
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {
         return Binding.DoNothing;

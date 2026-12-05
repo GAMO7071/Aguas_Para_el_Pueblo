@@ -5,12 +5,18 @@ using AguasPueblo.Negocio;
 
 namespace AguasPueblo.WPF;
 
+/// <summary>
+/// Pantalla de consulta de auditoría (CU-29).
+/// </summary>
 public partial class frmAuditoria : UserControl
 {
     private readonly AuditoriaConsultaNegocio _auditoriaNegocio = new AuditoriaConsultaNegocio();
     private readonly UsuarioNegocio _usuarioNegocio = new UsuarioNegocio();
     private readonly ProyectoNegocio _proyectoNegocio = new ProyectoNegocio();
 
+    /// <summary>
+    /// Inicializa una nueva instancia de «frmAuditoria».
+    /// </summary>
     public frmAuditoria()
     {
         InitializeComponent();

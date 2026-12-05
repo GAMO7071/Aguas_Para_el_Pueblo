@@ -4,9 +4,16 @@ using Microsoft.Data.SqlClient;
 
 namespace AguasPueblo.Datos;
 
+/// <summary>
+/// Acceso a datos de la configuración del sistema.
+/// </summary>
 public class ConfiguracionDatos
 {
     // Llama a Configuracion_Obtener. Devuelve null si la tabla no tiene su fila.
+    /// <summary>
+    /// Obtiene la configuración del sistema, o null si no existe.
+    /// </summary>
+    /// <returns>El registro encontrado, o null si no existe.</returns>
     public Configuracion? Obtener()
     {
         try
@@ -51,6 +58,11 @@ public class ConfiguracionDatos
     }
 
     // Llama a Configuracion_Actualizar. Devuelve las filas cambiadas (0 = la tabla no tiene su fila).
+    /// <summary>
+    /// Actualiza la configuración del sistema.
+    /// </summary>
+    /// <param name="configuracion">Configuración.</param>
+    /// <returns>Valor entero resultante.</returns>
     public int Actualizar(Configuracion configuracion)
     {
         try

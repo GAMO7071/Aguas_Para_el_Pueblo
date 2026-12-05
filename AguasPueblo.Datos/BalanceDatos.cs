@@ -4,9 +4,17 @@ using Microsoft.Data.SqlClient;
 
 namespace AguasPueblo.Datos;
 
+/// <summary>
+/// Acceso a datos del balance de un proyecto.
+/// </summary>
 public class BalanceDatos
 {
     // Llama a Proyecto_Balance. Devuelve los dos totales; el balance lo calcula Negocio.
+    /// <summary>
+    /// Obtiene los totales de ingresos y egresos de un proyecto mediante Proyecto_Balance.
+    /// </summary>
+    /// <param name="codigoProyecto">Código del proyecto.</param>
+    /// <returns>Resultado de la operación.</returns>
     public BalanceProyecto Obtener(int codigoProyecto)
     {
         try
